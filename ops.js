@@ -34,7 +34,7 @@
 
   const S = {
     session: readSession(), owner: null, loading: false, loadedAt: 0,
-    revenue: [], targets: [], events: [], settlements: [], sourcing: [], withholding: [], meta: {}, alerts: [],
+    revenue: [], targets: [], events: [], settlements: [], sourcing: [], withholding: [], meta: {}, alerts: [], leads: [],
     month: monthOf(), sub: lsGet(SUB_KEY) || 'dm', setFilter: 'open', setMonth: monthOf(), srcCat: '전체', srcStage: '전체',
     editRevenue: null, editSourcing: null,
   };
@@ -47,7 +47,7 @@
     lsSet(SESSION_KEY, JSON.stringify(S.session));
   }
   function logout() {
-    Object.assign(S, { session: null, owner: null, loadedAt: 0, revenue: [], targets: [], events: [], settlements: [], sourcing: [], withholding: [], meta: {}, alerts: [] });
+    Object.assign(S, { session: null, owner: null, loadedAt: 0, revenue: [], targets: [], events: [], settlements: [], sourcing: [], withholding: [], meta: {}, alerts: [], leads: [] });
     lsSet(SESSION_KEY, null);
     renderAll();
   }
@@ -83,6 +83,21 @@
   const insert = (t, row) => rest(t, { method: 'POST', body: row, prefer: 'return=minimal' });
   const upsert = (t, key, row) => rest(t + '?on_conflict=' + key, { method: 'POST', body: row, prefer: 'resolution=merge-duplicates,return=minimal' });
   const patch = (t, id, row) => rest(t + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: row, prefer: 'return=minimal' });
+  // 상태가 expect일 때만 바꾼다. 오래 열린 화면이 이미 바뀐 행을 덮어쓰지 않게, 0행이면 실패로 본다
+  // since(updated_at)을 주면 그 뒤로 아무것도 안 바뀐 행만 바꾼다(메모 등 덮어쓰기 방지)
+  async function patchIf(t, id, expect, row, since) {
+    const rows = await rest(t + '?id=eq.' + encodeURIComponent(id) + '&status=eq.' + encodeURIComponent(expect) + (since ? '&updated_at=eq.' + encodeURIComponent(since) : '') + '&select=id', { method: 'PATCH', body: row, prefer: 'return=representation' });
+    if (!rows || !rows.length) { await loadAll(true); throw new Error('다른 화면에서 이미 상태가 바뀌었어요. 새로고침된 목록을 확인해 주세요.'); }
+  }
+  // PostgREST 한 번 응답은 최대 1,000행(max-rows). 빈 페이지가 나올 때까지 이어 받는다
+  async function getAll(path) {
+    const out = [];
+    for (;;) {
+      const rows = await rest(path + '&limit=1000&offset=' + out.length);
+      if (!rows.length) return out;
+      out.push(...rows);
+    }
+  }
   const remove = (t, id) => rest(t + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' });
 
   async function login(email, password) {
@@ -109,6 +124,9 @@
         ]);
         Object.assign(S, { revenue, targets, events, settlements, sourcing, withholding, alerts, loadedAt: Date.now() });
         S.meta = Object.fromEntries(meta.map((m) => [m.key, m.value]));
+        // 따로 불러온다: 테이블이 아직 없어도 다른 탭은 살린다
+        S.leadsErr = '';
+        S.leads = await getAll('ops_onsess_leads?select=*&order=created_at.asc,id.asc').catch((e) => { S.leadsErr = e.message || '알 수 없는 오류'; return []; });
       }
     } catch (e) {
       showToast('업무 데이터 불러오기 실패: ' + e.message.slice(0, 80));
@@ -453,6 +471,70 @@
     </div>`;
   }
 
+  // ---------- 온세스 영업 (2026-11-28) ----------
+  const LEAD_DAILY = 10;
+  const LEAD_STATUS = { review: '검수대기', pass: '통과', fail: '탈락', sent: '발송완료', replied: '회신/상담' };
+  function leadRow(r, buttons) {
+    const url = safeUrl(r.website);
+    const contact = [r.email, r.instagram].filter(Boolean).join(' · ');
+    return `<div class="ops-row">
+      <div class="ops-row-main"><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(r.company || r.website)} ↗</a>` : esc(r.company || r.lead_key)}</b>
+        <span class="ops-muted">${esc([r.industry, r.region, contact].filter(Boolean).join(' · '))}</span>
+        ${r.reason ? `<span class="ops-muted">${esc(r.reason)}</span>` : ''}
+        ${r.sent_at ? `<span class="ops-muted">발송 ${kstDay(r.sent_at)}${r.replied_at ? ' · 회신 ' + kstDay(r.replied_at) : ''}</span>` : ''}</div>
+      <span class="ops-pill">${LEAD_STATUS[r.status]}</span>
+      <div class="ops-row-actions">${buttons.map(([a, t, cls]) => `<button class="ops-btn${cls ? ' ' + cls : ''}" data-ops="${a}" data-id="${r.id}">${t}</button>`).join('')}</div></div>`;
+  }
+  function renderOnsess() {
+    const el = document.getElementById('ops-onsess');
+    if (!el) return;
+    if (!ready()) { el.innerHTML = loginCard(); return; }
+    // 조회 실패를 '보낼 곳 없음'으로 보이지 않게 한다
+    if (S.leadsErr) { el.innerHTML = `<div class="panel-card ops-card"><p class="ops-empty">영업 리드를 불러오지 못했어요: ${esc(S.leadsErr.slice(0, 120))}</p></div>`; return; }
+    const t = todayStr();
+    const by = (st) => S.leads.filter((r) => r.status === st);
+    const sentToday = S.leads.filter((r) => (r.status === 'sent' || r.status === 'replied') && kstDay(r.sent_at) === t).length;
+    const queue = by('pass').slice(0, Math.max(0, LEAD_DAILY - sentToday)); // 통과 건만, 오래된 순(created_at.asc), 하루 10건
+    const sent = by('sent').sort((a, b) => (b.sent_at || '').localeCompare(a.sent_at || ''));
+    const replied = by('replied').sort((a, b) => (b.replied_at || '').localeCompare(a.replied_at || ''));
+    const todayBtns = [['lead-copy', 'DM 복사', 'ops-btn--primary'], ['lead-sent', '발송 완료'], ['lead-fail', '✕ 제외', 'ops-btn--danger']];
+    el.innerHTML = `<div class="panel-card ops-card">
+      <div class="panel-header"><div class="panel-title"><span>📮</span><span>오늘 보낼 곳 ${queue.length}건</span></div>
+        <span class="ops-muted">오늘 발송 ${sentToday}/${LEAD_DAILY} · 통과 대기 ${by('pass').length} · 검수대기 ${by('review').length} · 탈락 ${by('fail').length}</span></div>
+      <p class="ops-muted">검수를 통과한 곳만 오래된 순으로 하루 ${LEAD_DAILY}건 보여 줍니다. 대시보드는 보내지 않아요. 복사해서 직접 보낸 뒤 [발송 완료]를 눌러 주세요.</p>
+      ${queue.length ? queue.map((r) => leadRow(r, todayBtns)).join('') : `<p class="ops-empty">${sentToday >= LEAD_DAILY ? '오늘 몫을 다 보냈어요.' : '보낼 통과 건이 없어요.'}</p>`}
+    </div>
+    <div class="panel-card ops-card">
+      <div class="panel-header"><div class="panel-title"><span>⏳</span><span>회신 대기 ${sent.length}건</span></div></div>
+      ${sent.length ? sent.map((r) => leadRow(r, [['lead-replied', '회신/상담', 'ops-btn--primary']])).join('') : '<p class="ops-empty">없음</p>'}
+    </div>
+    <div class="panel-card ops-card">
+      <div class="panel-header"><div class="panel-title"><span>💬</span><span>회신/상담 ${replied.length}건</span></div></div>
+      ${replied.length ? replied.map((r) => leadRow(r, [])).join('') : '<p class="ops-empty">없음</p>'}
+    </div>`;
+  }
+  function leadAct(a, id) {
+    const r = S.leads.find((x) => x.id === id);
+    if (!r) return;
+    const now = new Date().toISOString();
+    if (a === 'lead-copy') {
+      if (!r.dm_text) return showToast('이 곳은 DM 초안이 비어 있어요.');
+      return navigator.clipboard.writeText(r.dm_text)
+        .then(() => showToast('📋 복사했어요. 직접 보낸 뒤 [발송 완료]를 눌러 주세요.'))
+        .catch(() => showToast('복사 실패: 브라우저 권한을 확인해 주세요.'));
+    }
+    if (a === 'lead-sent') return act(() => patchIf('ops_onsess_leads', id, r.status, { status: 'sent', sent_at: now }), '발송 완료로 옮겼어요.');
+    if (a === 'lead-fail') {
+      if (confirm('이 곳을 제외(탈락)할까요?')) act(() => patchIf('ops_onsess_leads', id, r.status, { status: 'fail', note: (r.note ? r.note + ' / ' : '') + '대시보드 제외 ' + todayStr() }, r.updated_at), '제외했어요.');
+      return;
+    }
+    if (a === 'lead-replied') {
+      // 발송 완료 건만: 발송 전 건에 발송 시각을 지어 넣지 않는다
+      if (r.status !== 'sent' || !r.sent_at) return showToast('발송 완료한 곳만 회신/상담으로 옮길 수 있어요.');
+      return act(() => patchIf('ops_onsess_leads', id, 'sent', { status: 'replied', replied_at: now }), '회신/상담으로 옮겼어요.');
+    }
+  }
+
   // ---------- 공동구매 하위 메뉴 ----------
   function renderSubnav() {
     document.querySelectorAll('#ops-gonggu-subnav [data-sub]').forEach((b) => b.classList.toggle('active', b.dataset.sub === S.sub));
@@ -469,7 +551,7 @@
   }
 
   function renderAll() {
-    renderAlerts(); renderSales(); renderEvents(); renderSettlements(); renderSourcing(); renderWithholding(); renderSubnav();
+    renderAlerts(); renderSales(); renderEvents(); renderSettlements(); renderSourcing(); renderWithholding(); renderOnsess(); renderSubnav();
   }
 
   // ---------- 이벤트 ----------
@@ -511,6 +593,7 @@
       return;
     }
     if (a === 'sub') return setSub(btn.dataset.sub);
+    if (a.startsWith('lead-')) return leadAct(a, id);
   });
 
   document.addEventListener('change', (ev) => {
@@ -577,7 +660,7 @@
 
   // app.js 의 화면 전환에서 호출된다
   window.opsOnView = (viewId) => {
-    if (viewId === 'sales-view' || viewId === 'gonggu-view') loadAll(false);
+    if (viewId === 'sales-view' || viewId === 'gonggu-view' || viewId === 'onsess-view') loadAll(false);
   };
 
   function init() { renderAll(); loadAll(true); }

@@ -68,6 +68,10 @@
           <span class="nav-icon">💰</span>
           <span class="nav-label">정산·매출</span>
         </li>
+        <li class="nav-item" data-view="onsess-view">
+          <span class="nav-icon">📮</span>
+          <span class="nav-label">온세스 영업</span>
+        </li>
       </ul>
 
       <!-- User Profile at Sidebar Footer -->
@@ -148,6 +152,7 @@
         <button class="mobile-tab-btn" data-view="work-status-view">📊 업무 현황</button>
         <button class="mobile-tab-btn" data-view="gonggu-view">🤝 공구 영업</button>
         <button class="mobile-tab-btn" data-view="sales-view">💰 정산·매출</button>
+        <button class="mobile-tab-btn" data-view="onsess-view">📮 온세스 영업</button>
       </nav>
 
       <main class="content-body">
@@ -593,6 +598,15 @@
           <div id="ops-sales"></div>
         </section>
 
+        <!-- VIEW 9: 온세스 영업 (2026-11-28 — 로그인 시 ops.js 가 채움) -->
+        <section class="view-section" id="onsess-view">
+          <div class="view-summary-banner">
+            <div>📮 <strong>온세스 영업</strong> · 검수 통과한 곳만 하루 10건 (발송은 직접)</div>
+            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
+          </div>
+          <div id="ops-onsess"></div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -631,6 +645,6 @@
   <div class="toast-notice" id="toast-notice">클립보드에 복사되었습니다.</div>
 
   <script src="app.js?v=20261125_ops"></script>
-  <script src="ops.js?v=20261126_ops6"></script>
+  <script src="ops.js?v=20261128_ops7"></script>
 </body>
 </html>
