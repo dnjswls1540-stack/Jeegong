@@ -1220,14 +1220,43 @@
           "color": "#6366F1"
         }
       ],
-      "emails": [],
-      "inquiries": [],
+      "emails": [
+        {
+          "id": "em-20261130-1",
+          "subject": "[액티브스] 공동구매 협력사 제안드립니다",
+          "from": "신광훈 <owen@actives.kr>",
+          "date": "11/30 15:41",
+          "status": "pending",
+          "account": "dnjsrns123@naver.com",
+          "service": "naver",
+          "draftFile": "drafts/Re: [액티브스] 공동구매 협력사 제안드립니다.eml",
+          "summary": "올쓰컴퍼니 공동구매 협력사 제안 — (주)액티브스(대기업 제약사·글로벌 K뷰티 파트너십, 유튜브 매체 기반) 신광훈 PM이 핵심 셀러 캠페인 협업 및 대면 미팅 가능 여부·시간 회신 요청. 12/2·12/3 오후 또는 12/7 이후 미팅 제안 초안 저장 완료."
+        }
+      ],
+      "inquiries": [
+        {
+          "id": "inq-20261130-1",
+          "channel": "네이버 메일",
+          "sender": "(주)액티브스 신광훈 PM",
+          "title": "[액티브스] 공동구매 협력사 제안드립니다",
+          "status": "초안 대기",
+          "receivedAt": "2026-11-30 15:41"
+        }
+      ],
       "attendance": {
         "status": "대기중",
         "checkIn": null,
         "checkOut": null
       },
       "agentPriorities": [
+        {
+          "id": "ap-20261130-actives",
+          "title": "[B2B 제안] (주)액티브스 공동구매 협력사 미팅 회신 검토",
+          "text": "신광훈 PM(owen@actives.kr)이 공동구매 협력사 제안 및 대면 미팅을 요청했습니다. 답장 초안 검토 후 발송 여부를 결정하세요.",
+          "priority": "높음",
+          "category": "B2B 협업",
+          "done": false
+        },
         {
           "id": "ap-20261127-1",
           "title": "[공구 진행] 보보홈 디어커스 뱀부·지수맘 아넬라 진행 중(~11/30)",
