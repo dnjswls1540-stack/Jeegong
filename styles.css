@@ -267,6 +267,11 @@ body {
   background-color: var(--bg-sidebar-hover);
   color: var(--text-sidebar-bright);
 }
+.nav-item:focus-visible,
+.mobile-menu-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 .nav-item.active {
   background-color: var(--bg-sidebar-active);
   color: #ffffff;
@@ -2011,11 +2016,13 @@ body.light-theme .inquiry-content-text {
     z-index: 1001;
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
     display: flex !important;
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
   }
   .sidebar.mobile-open {
     transform: translateX(0);
+    visibility: visible;
   }
   .sidebar-backdrop {
     display: block;
@@ -2047,6 +2054,15 @@ body.light-theme .inquiry-content-text {
   }
   .mobile-menu-trigger:hover {
     background-color: var(--bg-card-subtle);
+  }
+  .mobile-menu-close {
+    align-self: end;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--text-sidebar-bright);
+  }
+  .mobile-menu-close:hover {
+    background-color: var(--bg-sidebar-hover);
   }
 
   .mobile-nav-tabs {

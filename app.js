@@ -620,6 +620,12 @@ function setupNavigation() {
   const mobileTabBtns = document.querySelectorAll('.mobile-tab-btn');
   const viewSections = document.querySelectorAll('.view-section');
   const topTitle = document.getElementById('page-title');
+  const mobileToggleBtn = document.getElementById('btn-mobile-sidebar-toggle');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  const sidebarEl = document.getElementById('app-sidebar');
+  const sidebarCloseBtn = document.getElementById('btn-mobile-sidebar-close');
+  const mainWrapper = document.querySelector('.main-wrapper');
+  const mobileLayout = window.matchMedia('(max-width: 768px)');
 
   const titles = {
     'today-view': '홈',
@@ -629,18 +635,24 @@ function setupNavigation() {
     'inquiry-view': '실시간 문의',
     'work-status-view': '업무 현황',
     'gonggu-view': '올쓰컴퍼니 공동구매',
-    'sales-view': '정산·매출'
+    'sales-view': '정산·매출',
+    'onsess-view': '온세스 영업'
   };
 
   function switchView(viewId) {
     navItems.forEach(n => {
-      if (n.getAttribute('data-view') === viewId) n.classList.add('active');
-      else n.classList.remove('active');
+      const active = n.dataset.view === viewId;
+      n.classList.toggle('active', active);
+      if (active) n.setAttribute('aria-current', 'page');
+      else n.removeAttribute('aria-current');
     });
 
     mobileTabBtns.forEach(m => {
-      if (m.getAttribute('data-view') === viewId) m.classList.add('active');
-      else m.classList.remove('active');
+      const on = m.getAttribute('data-view') === viewId;
+      m.classList.toggle('active', on);
+      if (on) m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current');
+      // 탭이 9개라 가로로 넘친다: 현재 탭이 화면 밖에 숨지 않게
+      if (on) m.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
 
     viewSections.forEach(v => {
@@ -660,35 +672,74 @@ function setupNavigation() {
 
     if (topTitle) topTitle.textContent = '지공 출근 에이전트';
 
-    // Close mobile drawer on navigation
-    const sidebarEl = document.querySelector('.sidebar');
-    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-    if (sidebarEl) sidebarEl.classList.remove('mobile-open');
-    if (sidebarBackdrop) sidebarBackdrop.classList.remove('show');
+    setDrawer(false);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   window.switchNavView = switchView;
 
-  // Mobile drawer toggle button & backdrop
-  const mobileToggleBtn = document.getElementById('btn-mobile-sidebar-toggle');
-  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-  const sidebarEl = document.querySelector('.sidebar');
-  if (mobileToggleBtn && sidebarEl && sidebarBackdrop) {
-    mobileToggleBtn.addEventListener('click', () => {
-      sidebarEl.classList.toggle('mobile-open');
-      sidebarBackdrop.classList.toggle('show');
+  function setDrawer(open) {
+    if (!mobileToggleBtn || !sidebarEl || !sidebarBackdrop || !sidebarCloseBtn || !mainWrapper) return;
+    const wasOpen = sidebarEl.classList.contains('mobile-open');
+    sidebarEl.classList.toggle('mobile-open', open);
+    sidebarBackdrop.classList.toggle('show', open);
+    mobileToggleBtn.setAttribute('aria-expanded', String(open));
+    mainWrapper.inert = open;
+    sidebarEl.inert = mobileLayout.matches && !open;
+    if (open) {
+      sidebarEl.setAttribute('role', 'dialog');
+      sidebarEl.setAttribute('aria-modal', 'true');
+      sidebarCloseBtn.focus();
+    } else {
+      sidebarEl.removeAttribute('role');
+      sidebarEl.removeAttribute('aria-modal');
+      if (wasOpen && mobileLayout.matches) mobileToggleBtn.focus();
+    }
+  }
+
+  if (mobileToggleBtn && sidebarEl && sidebarBackdrop && sidebarCloseBtn) {
+    setDrawer(false);
+    mobileToggleBtn.addEventListener('click', () => setDrawer(true));
+    sidebarCloseBtn.addEventListener('click', () => setDrawer(false));
+    sidebarBackdrop.addEventListener('click', () => setDrawer(false));
+    mobileLayout.addEventListener('change', () => {
+      const focused = document.activeElement;
+      setDrawer(false);
+      if (mobileLayout.matches && sidebarEl.contains(focused)) mobileToggleBtn.focus();
+      if (!mobileLayout.matches && (focused === sidebarCloseBtn || focused === mobileToggleBtn)) {
+        sidebarEl.querySelector('.nav-item.active')?.focus();
+      }
     });
-    sidebarBackdrop.addEventListener('click', () => {
-      sidebarEl.classList.remove('mobile-open');
-      sidebarBackdrop.classList.remove('show');
+    sidebarEl.addEventListener('keydown', (event) => {
+      if (!sidebarEl.classList.contains('mobile-open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setDrawer(false);
+      }
+      if (event.key === 'Tab') {
+        const last = navItems[navItems.length - 1];
+        if (event.shiftKey && document.activeElement === sidebarCloseBtn) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          sidebarCloseBtn.focus();
+        }
+      }
     });
   }
 
   navItems.forEach(item => {
+    // <li> 메뉴를 키보드(Tab·Enter·Space)로도 쓸 수 있게
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    if (item.classList.contains('active')) item.setAttribute('aria-current', 'page');
     item.addEventListener('click', () => {
       switchView(item.getAttribute('data-view'));
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchView(item.getAttribute('data-view')); }
     });
   });
 
