@@ -108,7 +108,43 @@
       + `</div>`
       + card('요일별', '한국 시간', columns(d.weekday, (r) => WEEK[r.k]), '막대 = 요일별 CLASS 방문 수 합계, 숫자 = 결제 완료 건수.')
       + card('시간대별', '한국 시간 · 0~23시', columns(d.hour, (r) => String(r.k)), '막대 = 시간대별 CLASS 방문 수, 숫자 = 결제 완료 건수. 광고 예약 시간을 정할 때 참고하세요.')
-      + card('칸별 도달 · 머문 시간', 'CLASS 페이지 위 → 아래', secTable, '도달 비율 = 그 칸이 화면에 한 번이라도 보인 방문 ÷ 전체 방문. 평균 머문 시간 = 그 칸이 화면 가운데 있던 시간의 평균(도달한 방문만). 가장 깊이 내려간 위치는 "읽은 양"이 아닙니다.');
+      + card('칸별 도달 · 머문 시간', 'CLASS 페이지 위 → 아래', secTable, '도달 비율 = 그 칸이 화면에 한 번이라도 보인 방문 ÷ 전체 방문. 평균 머문 시간 = 그 칸이 화면 가운데 있던 시간의 평균(도달한 방문만). 가장 깊이 내려간 위치는 "읽은 양"이 아닙니다.')
+      + compareCard(d.compare);
+  }
+
+  // 구매 버튼 누른 방문 vs 안 누르고 나간 방문 — 칸별 비교 (전자책 부록 4 6단계)
+  function compareCard(c) {
+    if (!c) return '';
+    const nc = c.n_click, nn = c.n_none;
+    const rp = (r, n) => (n ? (r / n) * 100 : null);
+    const fmtP = (v) => (v == null ? '–' : Math.round(v * 10) / 10 + '%');
+    const rows = (c.rows || []).map((r) => {
+      const a = rp(r.reach_click, nc), b = rp(r.reach_none, nn);
+      return Object.assign({}, r, { pc: a, pn: b, gap: a == null || b == null ? null : a - b, dsec: r.sec_click - r.sec_none });
+    }).filter((r) => r.reach_click || r.reach_none);
+    if (!rows.length || !nc || !nn) {
+      return card('구매 버튼 누른 방문 vs 안 누르고 나간 방문', '칸별 비교',
+        `<p class="ops-empty">비교하려면 두 무리 모두 방문이 있어야 해요. (지금: 누른 방문 ${n0(nc)} · 안 누른 방문 ${n0(nn)})</p>`,
+        '구매 버튼 누른 방문 = CLASS 페이지에서 구매 버튼(PC·모바일·하단 바·상품 링크)을 한 번이라도 누른 방문. 안 누르고 나간 방문 = 한 번도 안 누른 방문.');
+    }
+    const top = rows.filter((r) => r.gap != null).sort((x, y) => Math.abs(y.gap) - Math.abs(x.gap) || Math.abs(y.dsec) - Math.abs(x.dsec)).slice(0, 3);
+    const sign = (v, unit) => (v > 0 ? '+' : '') + (Math.round(v * 10) / 10) + unit;
+    const topHtml = `<ol class="pn-top">${top.map((r) => `<li><b>${esc(r.label)}</b>
+        <span>도달 ${fmtP(r.pc)} vs ${fmtP(r.pn)} (차이 ${sign(r.gap, '%p')}) · 머문 시간 ${r.sec_click}초 vs ${r.sec_none}초 (차이 ${sign(r.dsec, '초')})</span></li>`).join('')}</ol>`;
+    const small = nc < 10 || nn < 10 ? `<p class="pn-warn">⚠️ 한 무리의 방문이 10건 미만이라 차이가 우연일 수 있어요. 참고만 하세요.</p>` : '';
+    const table = `<div class="pn-table pn-table--cmp" role="table">
+      <div class="pn-tr pn-th" role="row"><span>칸</span><span>도달 · 누름</span><span>도달 · 안 누름</span><span>차이</span><span>머문 시간 · 누름</span><span>머문 시간 · 안 누름</span></div>
+      ${rows.map((r) => `<div class="pn-tr${top.includes(r) ? ' pn-tr--hot' : ''}" role="row"><span>${esc(r.label)}</span>
+        <span>${fmtP(r.pc)}</span><span>${fmtP(r.pn)}</span><span>${r.gap == null ? '–' : sign(r.gap, '%p')}</span>
+        <span>${r.reach_click ? r.sec_click + '초' : '–'}</span><span>${r.reach_none ? r.sec_none + '초' : '–'}</span></div>`).join('')}
+    </div>`;
+    return card('구매 버튼 누른 방문 vs 안 누르고 나간 방문', `누름 ${n0(nc)}건 · 안 누름 ${n0(nn)}건`,
+      `${small}<h4 class="pn-sub">도달 비율 차이가 가장 큰 칸 3개</h4>${topHtml}<h4 class="pn-sub">칸별 전체 비교</h4>${table}`,
+      '누름 = CLASS 페이지에서 구매 버튼(PC·모바일·하단 바·상품 링크)을 한 번이라도 누른 방문 · 안 누름 = 한 번도 안 누르고 나간 방문<br>'
+      + '도달 비율 = 그 무리 방문 중 그 칸이 화면에 한 번이라도 보인 방문의 비율<br>'
+      + '차이(%p) = 누름 도달 비율 − 안 누름 도달 비율. 플러스면 버튼 누른 사람이 그 칸을 더 많이 봤다는 뜻<br>'
+      + '머문 시간 = 그 칸이 화면 가운데 있던 시간의 평균(그 칸에 도달한 방문만)<br>'
+      + '차이가 크다고 그 칸이 구매의 원인이라는 뜻은 아닙니다. 버튼을 누르러 내려가다 지나친 칸도 높게 나옵니다.');
   }
 
   function toolbar() {
