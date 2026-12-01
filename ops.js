@@ -65,6 +65,12 @@
     })().finally(() => { refreshing = null; });
     return refreshing;
   }
+  // app.js(출근 상태 저장)용: 로그인 토큰. 로그인 전이거나 만료 갱신 실패면 null
+  window.opsAuthToken = async () => {
+    if (!S.session) return null;
+    if (Date.now() / 1000 > S.session.expires_at - 60) { try { await refresh(); } catch (e) { return null; } }
+    return S.session ? S.session.access_token : null;
+  };
   async function call(url, { method = 'GET', body, prefer } = {}) {
     if (!S.session) throw new Error('로그인이 필요합니다.');
     if (Date.now() / 1000 > S.session.expires_at - 60) await refresh();

@@ -11,6 +11,12 @@ let isSyncing = false;
 const SUPABASE_URL = 'https://ipxbmrvadxrvuveujaaq.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlweGJtcnZhZHhydnV2ZXVqYWFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzOTc5MTQsImV4cCI6MjEwNzk3MzkxNH0.lbgUKo8ZVvYrSu7qaVzeWbUNrM-CJHfhtbEFgvTJIpg';
 const SUPABASE_STATE_ENDPOINT = `${SUPABASE_URL}/rest/v1/jeegong_state?id=eq.live`;
+// 출근 상태(jeegong_state)는 로그인한 소유자만 읽고 쓴다(2026-12-01). 로그인 전이면 null → 클라우드 동기화 건너뜀
+async function stateHeaders(extra) {
+  for (let i = 0; i < 40 && !window.opsAuthToken; i++) await new Promise((r) => setTimeout(r, 50)); // ops.js 로드 대기
+  const token = window.opsAuthToken ? await window.opsAuthToken() : null;
+  return token ? Object.assign({ 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token }, extra || {}) : null;
+}
 
 const SYNC_TOPIC = 'jeegong_sync_dnjswls1540_2026';
 const SYNC_ENDPOINT = 'https://ntfy.sh/' + SYNC_TOPIC;
@@ -483,13 +489,8 @@ async function initApp() {
 
   // 0. 클라우드 DB에서 최신 동기화 데이터를 최우선 로드하여 로컬 캐시 불일치 원천 차단
   try {
-    const sRes = await fetch(`${SUPABASE_STATE_ENDPOINT}&select=*`, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-      },
-      cache: 'no-store'
-    });
+    const sHeaders = await stateHeaders();
+    const sRes = sHeaders ? await fetch(`${SUPABASE_STATE_ENDPOINT}&select=*`, { headers: sHeaders, cache: 'no-store' }) : { ok: false };
     if (sRes.ok) {
       const sRows = await sRes.json();
       if (Array.isArray(sRows) && sRows.length > 0) {
@@ -2165,14 +2166,10 @@ window.refreshTodomateOnly = async function() {
   } catch (e) {}
 
   try {
-    await fetch(SUPABASE_STATE_ENDPOINT, {
+    const pHeaders = await stateHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' });
+    if (pHeaders) await fetch(SUPABASE_STATE_ENDPOINT, {
       method: 'PATCH',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
+      headers: pHeaders,
       body: JSON.stringify({
         work_date: dateKey,
         done_todos: []
@@ -2353,27 +2350,6 @@ function setupAiRoomWidget() {
 // REAL-TIME CLOUD SYNC (Mobile <-> PC Real-time Sync via ntfy SSE)
 // =========================================================
 
-// Parse ntfy payload supporting both inline JSON message and attachment files (>4KB)
-async function parseNtfyPayload(payload) {
-  if (!payload) return null;
-  if (payload.attachment && payload.attachment.url) {
-    try {
-      const aRes = await fetch(payload.attachment.url);
-      if (aRes.ok) return await aRes.json();
-    } catch (e) {
-      console.warn('Failed to fetch ntfy attachment:', e);
-    }
-  }
-  if (payload.message) {
-    try {
-      return JSON.parse(payload.message);
-    } catch (e) {
-      return null;
-    }
-  }
-  return null;
-}
-
 function setupRealtimeSync() {
   if (syncEventSource) {
     try { syncEventSource.close(); } catch (e) {}
@@ -2400,10 +2376,8 @@ function setupRealtimeSync() {
             }
             return;
           }
-          const remoteData = await parseNtfyPayload(payload);
-          if (remoteData && (remoteData.updatedAt || remoteData.timestamp)) {
-            applyRemoteSync(remoteData);
-          }
+          // 상태 내용은 공개 채널로 받지 않는다. 신호(state:changed 등)가 오면 DB에서 다시 읽는다
+          pullCloudState();
         }
       } catch (err) {
         console.warn('Realtime parse error:', err);
@@ -2438,13 +2412,9 @@ async function pullCloudState() {
 
   // 1. Supabase Cloud DB에서 직접 최신 상태 로드 (0% 유실 진실의 원천)
   try {
-    const res = await fetch(`${SUPABASE_STATE_ENDPOINT}&select=*`, {
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-      },
-      cache: 'no-store'
-    });
+    const headers = await stateHeaders();
+    if (!headers) return; // 로그인 전: 공개 채널(ntfy)의 상태는 믿지 않는다
+    const res = await fetch(`${SUPABASE_STATE_ENDPOINT}&select=*`, { headers, cache: 'no-store' });
     if (res.ok) {
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length > 0) {
@@ -2456,28 +2426,6 @@ async function pullCloudState() {
     }
   } catch (err) {
     console.warn('Supabase pull error, falling back to ntfy:', err);
-  }
-
-  // 2. ntfy 폴백
-  try {
-    const res2 = await fetch(`${SYNC_ENDPOINT}/json?poll=1`);
-    if (!res2.ok) return;
-    const text = await res2.text();
-    const lines = text.trim().split('\n').filter(Boolean);
-    if (lines.length === 0) return;
-
-    for (let i = lines.length - 1; i >= 0; i--) {
-      try {
-        const payload = JSON.parse(lines[i]);
-        const remoteData = await parseNtfyPayload(payload);
-        if (remoteData && (remoteData.updated_at || remoteData.updatedAt || remoteData.timestamp)) {
-          applyRemoteSync(remoteData);
-          break;
-        }
-      } catch (e) {}
-    }
-  } catch (err) {
-    console.warn('ntfy pull error:', err);
   }
 }
 
@@ -2716,28 +2664,12 @@ async function pushCloudState() {
       custom_todos: getCustomAddedTodos(kst.dateStr) || []
     };
 
-    // 1. Supabase Cloud DB에 즉시 영구 저장 (0% 유실 단일 진실 원천)
-    fetch(SUPABASE_STATE_ENDPOINT, {
-      method: 'PATCH',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(payload)
+    // 1. Supabase Cloud DB에 저장(로그인한 소유자만) → 2. ntfy에는 내용 없이 '바뀜' 신호만 보낸다(공개 채널)
+    stateHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }).then((h) => {
+      if (!h) return;
+      return fetch(SUPABASE_STATE_ENDPOINT, { method: 'PATCH', headers: h, body: JSON.stringify(payload) })
+        .then(() => fetch(`${SYNC_ENDPOINT}`, { method: 'POST', body: 'state:changed' }));
     }).catch(err => console.warn('Supabase state sync error:', err));
-
-    // 2. ntfy 실시간 스트림 브로드캐스트 (실시간 0.1초 릴레이)
-    fetch(`${SYNC_ENDPOINT}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'sync_state',
-        timestamp: nowTs,
-        ...payload
-      })
-    }).catch(err => console.warn('ntfy push error:', err));
 
   } catch (err) {
     console.warn('pushCloudState error:', err);
