@@ -87,7 +87,96 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261201-1",
+          "text": "가계부 작성",
+          "title": "가계부 작성",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-2",
+          "text": "디어커스 제안 25명",
+          "title": "디어커스 제안 25명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-3",
+          "text": "케이스니키 제안 15명",
+          "title": "케이스니키 제안 15명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-4",
+          "text": "상품 소싱 메일 제안",
+          "title": "상품 소싱 메일 제안",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-5",
+          "text": "바이어트 프로모션 요청",
+          "title": "바이어트 프로모션 요청",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-6",
+          "text": "네이버 블로그 업로드",
+          "title": "네이버 블로그 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-7",
+          "text": "보보홈 주문건 확인 및 정산서 작성",
+          "title": "보보홈 주문건 확인 및 정산서 작성",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-8",
+          "text": "스레드 업로드",
+          "title": "스레드 업로드",
+          "category": "사업or수익",
+          "done": true,
+          "isDone": true
+        },
+        {
+          "id": "t-20261201-9",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-10",
+          "text": "일본어 회화 1분 120일",
+          "title": "일본어 회화 1분 120일",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261201-11",
+          "text": "전자책 공부",
+          "title": "전자책 공부",
+          "category": "해야 할 일",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [],
       "calendarEvents": [
         {
