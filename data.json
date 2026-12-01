@@ -87,7 +87,80 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261202-1",
+          "text": "바이어트 결제링크 전달",
+          "title": "바이어트 결제링크 전달",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-2",
+          "text": "지수맘, 시원맘, 라복밤비, 단소네 결제링크 전달",
+          "title": "지수맘, 시원맘, 라복밤비, 단소네 결제링크 전달",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-3",
+          "text": "케이스니키 제안 15명",
+          "title": "케이스니키 제안 15명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-4",
+          "text": "카드뉴스 업로드",
+          "title": "카드뉴스 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-5",
+          "text": "지공의 페이노트 광고 세팅",
+          "title": "지공의 페이노트 광고 세팅",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-6",
+          "text": "디어커스 처마 제안 20명",
+          "title": "디어커스 처마 제안 20명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-7",
+          "text": "스레드 업로드",
+          "title": "스레드 업로드",
+          "category": "사업or수익",
+          "done": true,
+          "isDone": true
+        },
+        {
+          "id": "t-20261202-8",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261202-9",
+          "text": "러닝",
+          "title": "러닝",
+          "category": "해야 할 일",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [],
       "calendarEvents": [
         {
