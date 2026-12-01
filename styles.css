@@ -2395,16 +2395,17 @@ body.light-theme .inquiry-content-text {
   gap: 4px;
   padding: 6px 10px;
   font-size: 11.5px;
-  font-weight: 500;
-  background: var(--bg-card-subtle);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
+  font-weight: 600;
+  background: var(--accent-green);
+  color: #ffffff;
+  border: 1px solid var(--accent-green);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.12s ease;
 }
 .btn-gonggu-toggle-sent:hover {
-  background: var(--bg-card-hover);
+  opacity: 0.85;
+  transform: translateY(-1px);
 }
 .btn-gonggu-toggle-sent.is-sent {
   background: var(--accent-green-light);
