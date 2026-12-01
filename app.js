@@ -636,6 +636,7 @@ function setupNavigation() {
     'inquiry-view': '실시간 문의',
     'work-status-view': '업무 현황',
     'gonggu-view': '올쓰컴퍼니 공동구매',
+    'paynote-view': '지공의 페이노트',
     'sales-view': '정산·매출',
     'onsess-view': '온세스 영업'
   };

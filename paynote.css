@@ -1,0 +1,55 @@
+/* 지공의 페이노트 > 광고 (2026-12-01) — ops.css 의 색·간격 변수를 그대로 쓴다 */
+.pn-toolbar .pn-range { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.pn-toolbar input[type="date"] { width: auto; flex: none; padding: 6px 8px; font-size: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-primary); font-family: inherit; }
+[data-theme="dark"] .pn-toolbar input[type="date"] { color-scheme: dark; }
+.pn-check { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+.pn-check input { width: auto; margin: 0; }
+.pn-stats .ops-stat strong small { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.pn-prod { font-style: normal; font-size: 11.5px; color: var(--text-secondary); }
+.pn-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-tertiary, var(--text-secondary)); }
+.pn-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px 16px; margin: 0 0 14px; box-shadow: var(--shadow-sm); min-width: 0; }
+.pn-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.pn-card-head h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+.pn-card-head span { font-size: 11.5px; color: var(--text-secondary); }
+.pn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pn-grid .pn-card { margin-bottom: 14px; }
+@media (max-width: 900px) { .pn-grid { grid-template-columns: 1fr; gap: 0; } }
+
+/* 세로 막대 */
+.pn-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; overflow-x: auto; }
+.pn-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 14px; }
+.pn-col-bar { width: 100%; max-width: 26px; min-height: 1px; background: var(--accent-blue); border-radius: 3px 3px 0 0; }
+.pn-col-buy { font-size: 11px; font-weight: 800; color: var(--accent-green, #16a34a); line-height: 1.4; min-height: 15px; }
+.pn-col-label { font-size: 10.5px; color: var(--text-secondary); margin-top: 4px; white-space: nowrap; }
+.pn-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 11.5px; color: var(--text-secondary); }
+.pn-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.pn-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.pn-dot--visit { background: var(--accent-blue); }
+.pn-buy-sample { color: var(--accent-green, #16a34a); font-weight: 800; }
+
+/* 가로 막대 */
+.pn-bars { display: flex; flex-direction: column; gap: 9px; }
+.pn-bar-row { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text-primary); }
+.pn-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-bar-track { display: block; height: 8px; background: var(--bg-card-subtle); border-radius: 4px; overflow: hidden; }
+.pn-bar-fill { display: block; height: 100%; background: var(--accent-blue); border-radius: 4px; }
+.pn-bar-num { font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; }
+
+/* 표 */
+.pn-table { display: flex; flex-direction: column; }
+.pn-tr { display: grid; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-primary); }
+.pn-th { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); border-top: 0; padding-top: 0; }
+.pn-table--camp .pn-tr { grid-template-columns: minmax(140px, 2fr) repeat(6, minmax(52px, 1fr)); }
+.pn-table--sec .pn-tr { grid-template-columns: minmax(150px, 2.2fr) minmax(120px, 1.6fr) 90px; }
+.pn-camp b { display: block; font-weight: 700; }
+.pn-camp em { display: block; font-style: normal; font-size: 11.5px; color: var(--text-secondary); }
+.pn-reach { display: grid; grid-template-columns: 1fr 46px; gap: 8px; align-items: center; }
+.pn-reach b { font-size: 12px; font-weight: 700; text-align: right; }
+@media (max-width: 768px) {
+  .pn-table--camp { overflow-x: auto; }
+  .pn-table--camp .pn-tr { min-width: 560px; }
+  .pn-bar-row { grid-template-columns: 90px 1fr; }
+  .pn-bar-num { grid-column: 1 / -1; }
+  .pn-table--sec .pn-tr { grid-template-columns: 1fr 96px 56px; font-size: 12px; }
+  .pn-cols { height: 130px; }
+}
