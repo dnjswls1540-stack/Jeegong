@@ -3072,19 +3072,19 @@ function renderGongguCampaign() {
       </button>
     `;
 
-    // 맨 끝 오른쪽 제외 탭 (오답 분석 및 훈련)
-    tabsHtml += `
-      <button class="btn-campaign-tab btn-excluded-tab ${isExcludedTab ? 'active' : ''}" data-cid="excluded-tab" style="${isExcludedTab ? 'background: #dc2626; border-color: #dc2626; color: #fff;' : 'border-color: #f87171; color: #dc2626;'}">
-        <span>🚫 제외 큐</span>
-        <span class="tab-count-pill" style="background: ${isExcludedTab ? 'rgba(255,255,255,0.25)' : '#fee2e2'}; color: ${isExcludedTab ? '#fff' : '#b91c1c'};">${excludedList.length}건 분석</span>
-      </button>
-    `;
-
     // 맨 끝 진행 관리 탭 (제안 보냄 → 답장 옴 → 샘플 발송 → 공구 확정 → 공구 오픈)
     tabsHtml += `
       <button class="btn-campaign-tab btn-progress-tab ${isProgressTab ? 'active' : ''}" data-cid="progress-tab" style="${isProgressTab ? 'background: var(--accent-blue); border-color: var(--accent-blue); color: #fff;' : 'border-color: var(--accent-blue); color: var(--accent-blue-text);'}">
         <span>🤝 진행 관리</span>
         <span class="tab-count-pill" style="background: ${isProgressTab ? 'rgba(255,255,255,0.25)' : 'var(--accent-blue-light)'}; color: ${isProgressTab ? '#fff' : 'var(--accent-blue-text)'};">${progressList.length}명</span>
+      </button>
+    `;
+
+    // 맨 끝 오른쪽 제외 탭 (오답 분석 및 훈련)
+    tabsHtml += `
+      <button class="btn-campaign-tab btn-excluded-tab ${isExcludedTab ? 'active' : ''}" data-cid="excluded-tab" style="${isExcludedTab ? 'background: #dc2626; border-color: #dc2626; color: #fff;' : 'border-color: #f87171; color: #dc2626;'}">
+        <span>🚫 제외 큐</span>
+        <span class="tab-count-pill" style="background: ${isExcludedTab ? 'rgba(255,255,255,0.25)' : '#fee2e2'}; color: ${isExcludedTab ? '#fff' : '#b91c1c'};">${excludedList.length}건 분석</span>
       </button>
     `;
 
