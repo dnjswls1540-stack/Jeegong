@@ -550,8 +550,71 @@
     if (sub === 'dm' && typeof renderGongguCampaign === 'function') renderGongguCampaign();
   }
 
+  // ---------- 홈: 이번 달 수익 한 줄 요약 ----------
+  function renderHome() {
+    const el = document.getElementById('ops-home-revenue');
+    if (!el) return;
+    if (!ready()) {
+      el.innerHTML = `<button class="ops-home-lock" data-ops="goto-sales">💰 이번 달 매출·순수익·목표 달성률 <span>로그인하면 보여요 →</span></button>`;
+      return;
+    }
+    const cur = monthOf();
+    const months = [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(cur, n));
+    const sumOf = (ym, k) => S.revenue.filter((r) => r.month.slice(0, 7) === ym).reduce((a, r) => a + Number(r[k] || 0), 0);
+    const targetOf = (ym) => Number((S.targets.find((t) => t.month.slice(0, 7) === ym) || {}).target_net || 0);
+    const net = sumOf(cur, 'net_profit'), rev = sumOf(cur, 'revenue'), target = targetOf(cur);
+    const pct = target > 0 ? (net / target) * 100 : null;
+    const series = months.map((ym) => {
+      const n = sumOf(ym, 'net_profit'), t = targetOf(ym);
+      return { ym, net: n, target: t, pct: t > 0 ? (n / t) * 100 : null };
+    });
+    const man = (n) => (Math.abs(n) >= 10000 ? (n / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : n.toLocaleString('ko-KR'));
+    // 도넛: 이번 달 사업별 순수익 비중 (적자 사업은 비중 0으로 보고 금액만 표시)
+    const parts = Object.keys(BIZ).map((b) => ({ b, v: S.revenue.filter((r) => r.month.slice(0, 7) === cur && r.business === b).reduce((a, r) => a + Number(r.net_profit || 0), 0) }));
+    const pos = parts.reduce((a, p) => a + Math.max(0, p.v), 0);
+    let off = 0;
+    const arcs = pos > 0 ? parts.map((p) => {
+      const len = (Math.max(0, p.v) / pos) * 100;
+      const arc = len ? `<circle class="ops-donut-${p.b}" cx="21" cy="21" r="15.9" pathLength="100" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-off}"/>` : '';
+      off += len;
+      return arc;
+    }).join('') : '';
+    // 조합 차트: 막대 = 순수익(금액 표시), 선 = 목표 달성률
+    const maxNet = Math.max(1, ...series.map((s) => s.net));
+    const maxPct = Math.max(100, ...series.map((s) => s.pct || 0));
+    const pts = series.map((s, i) => (s.pct == null ? null : { x: ((i + 0.5) / 6) * 100, y: 100 - (Math.max(0, s.pct) / maxPct) * 100, s }));
+    const line = pts.filter(Boolean).map((p) => `${p.x},${p.y}`).join(' ');
+    el.innerHTML = `<div class="ops-home-row" data-ops="goto-sales" role="link" tabindex="0" aria-label="정산·매출 탭 열기">
+      <div class="ops-home-card ops-home-donut">
+        <div class="ops-home-chart-title">${Number(cur.slice(5))}월 순수익 <span>· 사업별</span></div>
+        <div class="ops-home-donut-body">
+          <div class="ops-donut"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="ops-donut-bg" cx="21" cy="21" r="15.9"/>${arcs}</svg>
+            <div class="ops-donut-center"><span>순수익</span><strong>${man(net)}</strong></div></div>
+          <ul class="ops-donut-legend">${parts.map((p) => `<li><i class="ops-donut-dot ops-donut-${p.b}"></i>${BIZ[p.b]}<b>${pos > 0 ? Math.round((Math.max(0, p.v) / pos) * 100) : 0}%</b><em>${man(p.v)}</em></li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="ops-home-card ops-home-stats">
+        <div><span>매출</span><strong>${man(rev)}<small>원</small></strong></div>
+        <div><span>목표 순수익</span><strong>${target ? man(target) + '<small>원</small>' : '<em>미설정</em>'}</strong></div>
+        <div><span>목표 달성률</span><strong>${pct == null ? '–' : pct.toFixed(1) + '<small>%</small>'}</strong>
+          ${pct == null ? '' : `<div class="ops-bar"><i style="width:${Math.min(pct, 100)}%"></i></div>`}</div>
+      </div>
+      <div class="ops-home-card ops-home-chart" aria-label="최근 6개월 순수익과 목표 달성률">
+        <div class="ops-home-chart-head"><div class="ops-home-chart-title">월별 순수익</div>
+          <div class="ops-home-chart-legend"><span><i class="is-bar"></i>순수익</span><span><i class="is-line"></i>목표 달성률</span></div></div>
+        <div class="ops-combo">
+          <div class="ops-combo-bars">${series.map((s) => `<div class="ops-combo-col${s.ym === cur ? ' is-cur' : ''}" title="${s.ym} 순수익 ${won(s.net)}${s.target ? ' · 목표 ' + won(s.target) + ' · 달성률 ' + s.pct.toFixed(1) + '%' : ''}">
+            <b>${s.net ? man(s.net) : ''}</b><i style="height:calc((100% - 16px) * ${Math.max(0, s.net / maxNet).toFixed(3)})"></i></div>`).join('')}</div>
+          ${line ? `<div class="ops-combo-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}"/></svg>
+            ${pts.filter(Boolean).map((p) => `<i style="left:${p.x}%;top:${p.y}%"></i>`).join('')}</div>` : ''}
+        </div>
+        <div class="ops-combo-months">${series.map((s) => `<span${s.ym === cur ? ' class="is-cur"' : ''}>${Number(s.ym.slice(5))}월</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }
+
   function renderAll() {
-    renderAlerts(); renderSales(); renderEvents(); renderSettlements(); renderSourcing(); renderWithholding(); renderOnsess(); renderSubnav();
+    renderHome(); renderAlerts(); renderSales(); renderEvents(); renderSettlements(); renderSourcing(); renderWithholding(); renderOnsess(); renderSubnav();
   }
 
   // ---------- 이벤트 ----------
@@ -562,6 +625,7 @@
     if (!btn) return;
     const { ops: a, id } = btn.dataset;
     if (a === 'logout') return logout();
+    if (a === 'goto-sales') return window.switchNavView && window.switchNavView('sales-view');
     if (a === 'goto') { if (window.switchNavView) window.switchNavView('gonggu-view'); return setSub(btn.dataset.sub); }
     if (a === 'month') { S.month = shiftMonth(S.month, Number(btn.dataset.n)); return renderSales(); }
     if (a === 'month-now') { S.month = monthOf(); return renderSales(); }
@@ -594,6 +658,10 @@
     }
     if (a === 'sub') return setSub(btn.dataset.sub);
     if (a.startsWith('lead-')) return leadAct(a, id);
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('.ops-home-row')) window.switchNavView && window.switchNavView('sales-view');
   });
 
   document.addEventListener('change', (ev) => {
@@ -660,7 +728,7 @@
 
   // app.js 의 화면 전환에서 호출된다
   window.opsOnView = (viewId) => {
-    if (viewId === 'sales-view' || viewId === 'gonggu-view' || viewId === 'onsess-view') loadAll(false);
+    if (viewId === 'today-view' || viewId === 'sales-view' || viewId === 'gonggu-view' || viewId === 'onsess-view') loadAll(false);
   };
 
   function init() { renderAll(); loadAll(true); }

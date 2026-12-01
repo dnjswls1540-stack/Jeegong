@@ -142,3 +142,66 @@
   .ops-th { display: none; }
   .ops-month input { width: 130px; }
 }
+
+/* 홈: 이번 달 수익 한 줄 요약 (2026-12-01) */
+.ops-home { margin-bottom: 16px; }
+.ops-home-lock { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 16px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-primary); background: var(--bg-card); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); cursor: pointer; text-align: left; }
+.ops-home-lock span { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+.ops-home-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 1.95fr); gap: 10px; cursor: pointer; }
+.ops-home-row:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 3px; border-radius: var(--radius-md); }
+.ops-home-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px; min-height: 132px; box-sizing: border-box; min-width: 0; }
+.ops-home-chart-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.ops-home-chart-title span { font-weight: 500; }
+/* 도넛 */
+.ops-home-donut-body { flex: 1; display: flex; align-items: center; gap: 14px; }
+.ops-donut { position: relative; width: 96px; height: 96px; flex: none; }
+.ops-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ops-donut circle { fill: none; stroke-width: 6; }
+.ops-donut .ops-donut-bg { stroke: var(--border-subtle); }
+.ops-donut-gonggu { stroke: var(--accent-blue); background: var(--accent-blue); }
+.ops-donut-paynote { stroke: var(--accent-green); background: var(--accent-green); }
+.ops-donut-onsess { stroke: var(--accent-purple, #8b5cf6); background: var(--accent-purple, #8b5cf6); }
+.ops-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.ops-donut-center span { font-size: 11px; color: var(--text-secondary); }
+.ops-donut-center strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+.ops-donut-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.ops-donut-legend li { display: grid; grid-template-columns: 8px 1fr auto; column-gap: 7px; align-items: center; font-size: 12px; color: var(--text-primary); }
+.ops-donut-legend b { font-weight: 700; }
+.ops-donut-legend em { grid-column: 2 / -1; font-style: normal; font-size: 11px; color: var(--text-secondary); }
+.ops-donut-dot { width: 8px; height: 8px; border-radius: 50%; }
+/* 숫자 3개 */
+.ops-home-stats { justify-content: space-between; gap: 6px; }
+.ops-home-stats > div > span { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+.ops-home-stats strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); line-height: 1.2; }
+.ops-home-stats small { font-size: 11px; font-weight: 600; margin-left: 2px; color: var(--text-secondary); }
+.ops-home-stats em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.ops-home-stats .ops-bar { margin-top: 4px; }
+/* 조합 차트 */
+.ops-home-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ops-home-chart-legend { display: flex; gap: 10px; font-size: 11px; color: var(--text-secondary); }
+.ops-home-chart-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.ops-home-chart-legend i.is-bar { background: var(--accent-green); border-radius: 2px; }
+.ops-home-chart-legend i.is-line { background: var(--accent-purple, #8b5cf6); }
+.ops-combo { position: relative; flex: 1; min-height: 88px; }
+/* 위 띠(28px) = 달성률 선, 아래 = 순수익 막대+금액 → 서로 안 겹침 */
+.ops-combo-bars { position: absolute; inset: 30px 0 0; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; }
+.ops-combo-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; box-sizing: border-box; }
+.ops-combo-col b { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 3px; white-space: nowrap; }
+.ops-combo-col i { display: block; width: 52%; max-width: 30px; min-height: 2px; border-radius: 4px 4px 1px 1px; background: var(--accent-green); opacity: .45; }
+.ops-combo-col.is-cur i { opacity: 1; }
+.ops-combo-col.is-cur b { color: var(--text-primary); font-weight: 800; }
+.ops-combo-line { position: absolute; top: 4px; left: 0; right: 0; height: 22px; pointer-events: none; }
+.ops-combo-line svg { width: 100%; height: 100%; overflow: visible; }
+.ops-combo-line polyline { fill: none; stroke: var(--accent-purple, #8b5cf6); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ops-combo-line i { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--accent-purple, #8b5cf6); border: 1.5px solid var(--bg-card); }
+.ops-combo-months { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; font-size: 11px; color: var(--text-secondary); }
+.ops-combo-months .is-cur { color: var(--text-primary); font-weight: 700; }
+@media (max-width: 1080px) {
+  .ops-home-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .ops-home-chart { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .ops-home-row { grid-template-columns: 1fr; gap: 8px; }
+  .ops-home-stats { flex-direction: row; flex-wrap: wrap; min-height: 0; }
+  .ops-home-stats > div { flex: 1 1 30%; }
+}
