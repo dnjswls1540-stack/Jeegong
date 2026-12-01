@@ -205,3 +205,7 @@
   .ops-home-stats { flex-direction: row; flex-wrap: wrap; min-height: 0; }
   .ops-home-stats > div { flex: 1 1 30%; }
 }
+
+/* 정산·매출 탭: 홈과 같은 도넛·조합 차트 (2026-12-01) */
+.ops-sales-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 10px; margin-bottom: 10px; }
+@media (max-width: 640px) { .ops-sales-charts { grid-template-columns: 1fr; gap: 8px; } }
