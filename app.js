@@ -2595,6 +2595,7 @@ function applyRemoteSync(remoteData) {
         if (!handledRegistry[k] || JSON.stringify(handledRegistry[k]) !== JSON.stringify(incomingRegistry[k])) {
           handledRegistry[k] = incomingRegistry[k];
           regChanged = true;
+          if (k.startsWith('gs::')) gongguChanged = true;
         }
       });
       if (regChanged) {
@@ -2692,6 +2693,29 @@ function saveCompletedQueue(queue) {
   try {
     localStorage.setItem('jeegong_completed_queue', JSON.stringify(queue || []));
   } catch (e) {}
+}
+
+// 공구 진행 단계. 기록이 없으면 '제안 보냄'으로 본다.
+const GONGGU_STAGES = [
+  { key: 'sent', label: '제안 보냄' },
+  { key: 'replied', label: '답장 옴' },
+  { key: 'sample', label: '샘플 발송' },
+  { key: 'confirmed', label: '공구 확정' },
+  { key: 'opened', label: '공구 오픈' }
+];
+
+function getGongguStage(rawId) {
+  const rec = handledRegistry['gs::' + (rawId || '').toLowerCase()];
+  return rec && rec.stage ? rec : { stage: 'sent', handledDate: '' };
+}
+
+// 단계는 handled_registry에 'gs::아이디' 키로 저장한다. 지우지 않고 덮어써야 다른 기기에도 되돌림이 반영된다.
+function setGongguStage(rawId, stage) {
+  const id = (rawId || '').toLowerCase();
+  if (!id || !GONGGU_STAGES.some(s => s.key === stage)) return;
+  const dateStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  handledRegistry['gs::' + id] = { status: 'gonggu_stage', stage, handledDate: dateStr, handledTimestamp: Date.now() };
+  saveHandledRegistry();
 }
 
 // 제외 날짜는 기기 간에 공유되도록 handled_registry(클라우드 동기화)에 'gx::아이디' 키로도 저장한다
@@ -2981,6 +3005,7 @@ function updateGongguGlobalBadges() {
 let activeGongguCampaignId = 'dearcus-bamboo-tissue';
 let currentGongguFilter = 'all';
 let currentExcludedDateFilter = 'all';
+let currentGongguStageFilter = 'all';
 
 function renderGongguCampaign() {
   const container = document.getElementById('gonggu-campaign-list');
@@ -3001,9 +3026,22 @@ function renderGongguCampaign() {
   const excludedList = getExcludedList();
   const isCompletedTab = activeGongguCampaignId === 'completed-tab';
   const isExcludedTab = activeGongguCampaignId === 'excluded-tab';
+  const isProgressTab = activeGongguCampaignId === 'progress-tab';
+
+  // 발송 완료한 셀러 전체 (시트 기재로 완료 큐가 비워져도 남는다)
+  const progressList = [];
+  const progressSeen = new Set();
+  campaigns.forEach(c => {
+    const cTitle = (c.shortTitle || c.title || '').replace(/^[\s\uD800-􏰀-\uDFFF🎯🍎👢🤝]+/u, '').trim();
+    (c.influencers || []).forEach(inf => {
+      if (progressSeen.has(inf.id) || localStorage.getItem('jeegong_gonggu_sent_' + inf.id) !== 'true') return;
+      progressSeen.add(inf.id);
+      progressList.push({ inf, campaignTitle: cTitle });
+    });
+  });
 
   let activeCampaign = campaigns.find(c => c.id === activeGongguCampaignId);
-  if (!activeCampaign && !isCompletedTab && !isExcludedTab) {
+  if (!activeCampaign && !isCompletedTab && !isExcludedTab && !isProgressTab) {
     activeCampaign = campaigns[0];
     activeGongguCampaignId = activeCampaign.id;
   }
@@ -3042,6 +3080,14 @@ function renderGongguCampaign() {
       </button>
     `;
 
+    // 맨 끝 진행 관리 탭 (제안 보냄 → 답장 옴 → 샘플 발송 → 공구 확정 → 공구 오픈)
+    tabsHtml += `
+      <button class="btn-campaign-tab btn-progress-tab ${isProgressTab ? 'active' : ''}" data-cid="progress-tab" style="${isProgressTab ? 'background: var(--accent-blue); border-color: var(--accent-blue); color: #fff;' : 'border-color: var(--accent-blue); color: var(--accent-blue-text);'}">
+        <span>🤝 진행 관리</span>
+        <span class="tab-count-pill" style="background: ${isProgressTab ? 'rgba(255,255,255,0.25)' : 'var(--accent-blue-light)'}; color: ${isProgressTab ? '#fff' : 'var(--accent-blue-text)'};">${progressList.length}명</span>
+      </button>
+    `;
+
     tabsContainer.innerHTML = tabsHtml;
 
     tabsContainer.querySelectorAll('.btn-campaign-tab').forEach(btn => {
@@ -3050,6 +3096,78 @@ function renderGongguCampaign() {
         renderGongguCampaign();
       });
     });
+  }
+
+  // 2-0. CASE P: 진행 관리 탭
+  if (isProgressTab) {
+    if (activeTitleEl) {
+      activeTitleEl.innerHTML = `<span class="campaign-icon">🤝</span><span class="campaign-title-text">진행 관리 (발송 후 단계)</span>`;
+    }
+    if (activeBadgeEl) {
+      activeBadgeEl.textContent = `총 ${progressList.length}명`;
+      activeBadgeEl.style.background = 'var(--accent-blue-light)';
+      activeBadgeEl.style.color = 'var(--accent-blue-text)';
+    }
+    if (activeMetaEl) {
+      activeMetaEl.innerHTML = `
+        • 발송 완료한 셀러가 모두 모입니다. 단계 버튼을 누르면 날짜와 함께 저장되고 휴대폰·PC에 동기화됩니다.<br>
+        • 공개 대시보드라 샘플 받을 주소·연락처는 여기에 적지 않습니다.
+      `;
+    }
+    if (totalCounterEl) totalCounterEl.textContent = progressList.length;
+    if (counterEl) counterEl.textContent = progressList.length;
+    updateGongguGlobalBadges();
+
+    const withStage = progressList.map(p => ({ ...p, stageRec: getGongguStage(p.inf.id) }));
+    const stageCount = {};
+    GONGGU_STAGES.forEach(s => { stageCount[s.key] = 0; });
+    withStage.forEach(p => { stageCount[p.stageRec.stage] = (stageCount[p.stageRec.stage] || 0) + 1; });
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const shown = withStage.filter(p =>
+      (currentGongguStageFilter === 'all' || p.stageRec.stage === currentGongguStageFilter) &&
+      (!q || p.inf.id.toLowerCase().includes(q))
+    );
+
+    const chip = (key, label, n) => `<button class="gonggu-stage-chip ${currentGongguStageFilter === key ? 'active' : ''}" data-stage="${key}">${label} <strong>${n}</strong></button>`;
+    let progressHtml = `<div class="gonggu-stage-chips">${chip('all', '전체', withStage.length)}${GONGGU_STAGES.map(s => chip(s.key, s.label, stageCount[s.key] || 0)).join('')}</div>`;
+
+    if (shown.length === 0) {
+      progressHtml += `<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: 13px;">해당 단계의 셀러가 없습니다.</div>`;
+    } else {
+      progressHtml += shown.map(p => `
+        <div class="gonggu-progress-row">
+          <div class="gonggu-progress-info">
+            <a href="${escapeHtml(p.inf.url || 'https://www.instagram.com/' + p.inf.id)}" target="_blank" class="gonggu-handle">@${escapeHtml(p.inf.id)}</a>
+            <span class="gonggu-meta-pill">${escapeHtml(p.campaignTitle)}</span>
+            ${p.inf.follow ? `<span class="gonggu-meta-pill">👥 ${escapeHtml(p.inf.follow)}</span>` : ''}
+            ${p.stageRec.handledDate ? `<span style="font-size: 11px; color: var(--text-tertiary);">${escapeHtml(p.stageRec.handledDate)} 변경</span>` : ''}
+          </div>
+          <div class="gonggu-stage-buttons">
+            ${GONGGU_STAGES.map(s => `<button class="gonggu-stage-btn ${p.stageRec.stage === s.key ? 'active' : ''}" data-id="${escapeHtml(p.inf.id)}" data-stage="${s.key}">${s.label}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+    container.innerHTML = progressHtml;
+
+    container.querySelectorAll('.gonggu-stage-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentGongguStageFilter = btn.getAttribute('data-stage');
+        renderGongguCampaign();
+      });
+    });
+    container.querySelectorAll('.gonggu-stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const stage = btn.getAttribute('data-stage');
+        setGongguStage(id, stage);
+        pushCloudState();
+        const label = (GONGGU_STAGES.find(s => s.key === stage) || {}).label || stage;
+        if (typeof showToast === 'function') showToast(`🤝 @${id} → ${label}`);
+        renderGongguCampaign();
+      });
+    });
+    return;
   }
 
   // 2. CASE A: 완료 탭 렌더링
@@ -3478,6 +3596,9 @@ function renderGongguCampaign() {
             <button class="btn-gonggu-copy" data-id="${inf.id}">
               <span>📋 원클릭 복사</span>
             </button>
+            <button class="btn-gonggu-dm-open" data-id="${inf.id}" title="DM 문구를 복사하고 인스타 DM 창을 엽니다 (보내기는 직접)">
+              <span>💬 복사 + DM 열기</span>
+            </button>
           </div>
         </div>
       `;
@@ -3533,6 +3654,26 @@ function renderGongguCampaign() {
     });
 
     // 3. Mark Sent -> Push to Completed Queue & Remove from active list
+    // 2-1. 복사 + DM 창 열기 (반자동: 보내기는 지원진 님이 직접)
+    container.querySelectorAll('.btn-gonggu-dm-open').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const ta = container.querySelector(`.gonggu-dm-textarea[data-id="${id}"]`);
+        if (!ta) return;
+        const fallbackCopy = () => { ta.select(); try { document.execCommand('copy'); } catch (e) {} };
+        // 휴대폰 브라우저가 팝업을 막지 않도록 창 열기는 클릭 직후 바로 실행하고, 복사는 기다리지 않는다
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        window.open('https://ig.me/m/' + encodeURIComponent(id), '_blank');
+        if (typeof showToast === 'function') {
+          showToast(`💬 @${id} DM 문구 복사 완료! 열린 DM 창에 붙여넣고 보내 주세요.`);
+        }
+      });
+    });
+
     container.querySelectorAll('.btn-gonggu-toggle-sent').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -3590,6 +3731,8 @@ function renderGongguCampaign() {
   if (searchInput && !searchInput.dataset.bound) {
     searchInput.dataset.bound = 'true';
     searchInput.addEventListener('input', (e) => {
+      // 진행 관리 탭은 자체 화면에서 검색어를 읽는다
+      if (activeGongguCampaignId === 'progress-tab') { renderGongguCampaign(); return; }
       renderList(e.target.value);
     });
   }
