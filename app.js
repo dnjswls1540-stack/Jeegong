@@ -3042,7 +3042,8 @@ function renderGongguCampaign() {
 
   // 대시보드에서 X로 지운 상품(handled_registry 'gc::상품id', 기기 간 동기화)은 상품 탭에서 뺀다. data.json 원본은 그대로 둔다.
   const allCampaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
-  const campaigns = allCampaigns.filter(c => !isGongguCampaignHidden(c.id));
+  // data.json 끝에 추가된 상품이 최신 → 뒤집어서 최신 상품이 맨 위·기본 선택
+  const campaigns = allCampaigns.filter(c => !isGongguCampaignHidden(c.id)).slice().reverse();
   if (allCampaigns.length === 0) return;
   const bannerProducts = document.getElementById('banner-gonggu-products');
   if (bannerProducts) {
