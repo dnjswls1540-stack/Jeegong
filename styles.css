@@ -2737,3 +2737,7 @@ body.light-theme .inquiry-content-text {
 .week-calendar-grid.is-month .day-column:nth-child(n+8) .day-name { display: none; }
 
 /* AI 협업방 진입점은 우측 하단 플로팅 위젯으로 옮겼다 (2026-11-16 4차) */
+
+/* 상품 탭 삭제(X) 버튼 */
+.btn-campaign-remove { margin-left: 2px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 11px; line-height: 1; opacity: 0.45; cursor: pointer; }
+.btn-campaign-remove:hover, .btn-campaign-remove:focus-visible { opacity: 1; background: rgba(239, 68, 68, 0.18); color: #ef4444; outline: none; }

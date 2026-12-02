@@ -2977,9 +2977,14 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function isGongguCampaignHidden(cid) {
+  const rec = handledRegistry['gc::' + cid];
+  return !!(rec && rec.status === 'campaign_hidden');
+}
+
 function updateGongguGlobalBadges() {
   if (!appData) return;
-  const campaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
+  const campaigns = (appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : [])).filter(c => !isGongguCampaignHidden(c.id));
   let totalPending = 0;
   campaigns.forEach(c => {
     (c.influencers || []).forEach(inf => {
@@ -3020,8 +3025,10 @@ function renderGongguCampaign() {
 
   if (!container || !appData) return;
 
-  const campaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
-  if (campaigns.length === 0) return;
+  // 대시보드에서 X로 지운 상품(handled_registry 'gc::상품id', 기기 간 동기화)은 상품 탭에서 뺀다. data.json 원본은 그대로 둔다.
+  const allCampaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
+  const campaigns = allCampaigns.filter(c => !isGongguCampaignHidden(c.id));
+  if (allCampaigns.length === 0) return;
 
   const completedQueue = getCompletedQueue();
   const excludedList = getExcludedList();
@@ -3044,7 +3051,8 @@ function renderGongguCampaign() {
   let activeCampaign = campaigns.find(c => c.id === activeGongguCampaignId);
   if (!activeCampaign && !isCompletedTab && !isExcludedTab && !isProgressTab) {
     activeCampaign = campaigns[0];
-    activeGongguCampaignId = activeCampaign.id;
+    activeGongguCampaignId = activeCampaign ? activeCampaign.id : 'progress-tab';
+    if (!activeCampaign) return renderGongguCampaign();
   }
 
   // 1. Render Campaign Tabs (상품 탭들 + 항상 맨 끝 오른쪽에 완료 탭 & 제외 탭)
@@ -3058,9 +3066,10 @@ function renderGongguCampaign() {
       let icon = c.icon || (c.id.includes('anella') ? '🍎' : '🎯');
       let tabTitle = (c.shortTitle || c.title || '').replace(/^[\s\uD800-\uDBFF\uDC00-\uDFFF🎯🍎👢🤝]+/u, '').trim();
       return `
-        <button class="btn-campaign-tab ${c.id === activeGongguCampaignId ? 'active' : ''}" data-cid="${c.id}">
+        <button class="btn-campaign-tab ${c.id === activeGongguCampaignId ? 'active' : ''}" data-cid="${c.id}" aria-label="${escapeHtml(tabTitle)} ${activeCount}명 대기">
           <span>${icon} ${escapeHtml(tabTitle)}</span>
           <span class="tab-count-pill">${activeCount}명 대기</span>
+          <span class="btn-campaign-remove" role="button" tabindex="0" data-remove-cid="${c.id}" title="이 상품을 대시보드에서 삭제" aria-label="${escapeHtml(tabTitle)} 대시보드에서 삭제">✕</span>
         </button>
       `;
     }).join('');
@@ -3090,6 +3099,26 @@ function renderGongguCampaign() {
     `;
 
     tabsContainer.innerHTML = tabsHtml;
+
+    tabsContainer.querySelectorAll('.btn-campaign-remove').forEach(x => {
+      const removeCampaign = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const cid = x.getAttribute('data-remove-cid');
+        const c = allCampaigns.find(cc => cc.id === cid);
+        const name = c ? (c.shortTitle || c.title || cid) : cid;
+        if (!confirm(`'${name}' 상품을 대시보드에서 삭제할까요?\n\n발송 기록·진행 관리 단계는 그대로 남습니다.`)) return;
+        handledRegistry['gc::' + cid] = { status: 'campaign_hidden', handledDate: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }), handledTimestamp: Date.now() };
+        saveHandledRegistry();
+        pushCloudState();
+        if (activeGongguCampaignId === cid) activeGongguCampaignId = '';
+        if (typeof showToast === 'function') showToast(`🗑️ ${name} 삭제됨`);
+        renderGongguCampaign();
+        if (typeof updateGongguGlobalBadges === 'function') updateGongguGlobalBadges();
+      };
+      x.addEventListener('click', removeCampaign);
+      x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') removeCampaign(e); });
+    });
 
     tabsContainer.querySelectorAll('.btn-campaign-tab').forEach(btn => {
       btn.addEventListener('click', () => {
