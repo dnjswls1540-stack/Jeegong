@@ -2977,6 +2977,21 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+let gongguProductMenuOpen = false;
+let lastGongguProductId = '';
+document.addEventListener('click', (e) => {
+  if (gongguProductMenuOpen && !e.target.closest('.gonggu-product-dd')) {
+    gongguProductMenuOpen = false;
+    renderGongguCampaign();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && gongguProductMenuOpen) {
+    gongguProductMenuOpen = false;
+    renderGongguCampaign();
+  }
+});
+
 function isGongguCampaignHidden(cid) {
   const rec = handledRegistry['gc::' + cid];
   return !!(rec && rec.status === 'campaign_hidden');
@@ -3029,6 +3044,11 @@ function renderGongguCampaign() {
   const allCampaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
   const campaigns = allCampaigns.filter(c => !isGongguCampaignHidden(c.id));
   if (allCampaigns.length === 0) return;
+  const bannerProducts = document.getElementById('banner-gonggu-products');
+  if (bannerProducts) {
+    const names = campaigns.map(c => (c.shortTitle || c.title || '').replace(/^[\s\uD800-\uDBFF\uDC00-\uDFFF🎯🍎👢🤝]+/u, '').trim());
+    bannerProducts.textContent = names.length ? `${names.join(' · ')} 맞춤 제안문 원클릭 발송기` : '진행 중인 상품 없음';
+  }
 
   const completedQueue = getCompletedQueue();
   const excludedList = getExcludedList();
@@ -3039,7 +3059,7 @@ function renderGongguCampaign() {
   // 발송 완료한 셀러 전체 (시트 기재로 완료 큐가 비워져도 남는다)
   const progressList = [];
   const progressSeen = new Set();
-  campaigns.forEach(c => {
+  allCampaigns.forEach(c => {
     const cTitle = (c.shortTitle || c.title || '').replace(/^[\s\uD800-􏰀-\uDFFF🎯🍎👢🤝]+/u, '').trim();
     (c.influencers || []).forEach(inf => {
       if (progressSeen.has(inf.id) || localStorage.getItem('jeegong_gonggu_sent_' + inf.id) !== 'true') return;
@@ -3057,22 +3077,38 @@ function renderGongguCampaign() {
 
   // 1. Render Campaign Tabs (상품 탭들 + 항상 맨 끝 오른쪽에 완료 탭 & 제외 탭)
   if (tabsContainer) {
-    let tabsHtml = campaigns.map(c => {
+    // 상품은 드롭다운 하나로 묶는다(상품이 늘어도 한 줄 유지). 업무 탭(완료·진행·제외)은 버튼으로 고정.
+    const productInfo = campaigns.map(c => {
       const activeCount = (c.influencers || []).filter(inf => {
         const isSent = localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true';
         const isEx = localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true' || inf.excluded === true;
         return !isSent && !isEx;
       }).length;
-      let icon = c.icon || (c.id.includes('anella') ? '🍎' : '🎯');
-      let tabTitle = (c.shortTitle || c.title || '').replace(/^[\s\uD800-\uDBFF\uDC00-\uDFFF🎯🍎👢🤝]+/u, '').trim();
-      return `
-        <button class="btn-campaign-tab ${c.id === activeGongguCampaignId ? 'active' : ''}" data-cid="${c.id}" aria-label="${escapeHtml(tabTitle)} ${activeCount}명 대기">
-          <span>${icon} ${escapeHtml(tabTitle)}</span>
-          <span class="tab-count-pill">${activeCount}명 대기</span>
-          <span class="btn-campaign-remove" role="button" tabindex="0" data-remove-cid="${c.id}" title="이 상품을 대시보드에서 삭제" aria-label="${escapeHtml(tabTitle)} 대시보드에서 삭제">✕</span>
+      const icon = c.icon || (c.id.includes('anella') ? '🍎' : '🎯');
+      const title = (c.shortTitle || c.title || '').replace(/^[\s\uD800-\uDBFF\uDC00-\uDFFF🎯🍎👢🤝]+/u, '').trim();
+      return { c, icon, title, activeCount };
+    });
+    const isProductView = !isCompletedTab && !isExcludedTab && !isProgressTab;
+    const current = productInfo.find(p => p.c.id === activeGongguCampaignId) || productInfo.find(p => p.c.id === lastGongguProductId) || productInfo[0];
+    if (isProductView && current) lastGongguProductId = current.c.id;
+    const toggleLabel = current
+      ? `<span>${current.icon} ${escapeHtml(current.title)}</span><span class="tab-count-pill">${current.activeCount}명 대기</span>`
+      : `<span>상품 없음</span>`;
+    let tabsHtml = `
+      <div class="gonggu-product-dd ${gongguProductMenuOpen ? 'open' : ''}">
+        <button type="button" class="gonggu-product-toggle ${isProductView ? 'active' : ''}" aria-haspopup="true" aria-expanded="${gongguProductMenuOpen}" ${current ? '' : 'disabled'}>
+          ${toggleLabel}<span class="gonggu-product-caret" aria-hidden="true">▾</span>
         </button>
-      `;
-    }).join('');
+        <div class="gonggu-product-menu" role="menu" ${gongguProductMenuOpen ? '' : 'hidden'}>
+          ${productInfo.map(p => `
+            <div class="gonggu-product-item ${p.c.id === activeGongguCampaignId && isProductView ? 'active' : ''}" role="menuitem" tabindex="0" data-cid="${p.c.id}">
+              <span class="gonggu-product-name">${p.icon} ${escapeHtml(p.title)}</span>
+              <span class="tab-count-pill">${p.activeCount}명 대기</span>
+              <span class="btn-campaign-remove" role="button" tabindex="0" data-remove-cid="${p.c.id}" title="이 상품을 대시보드에서 삭제" aria-label="${escapeHtml(p.title)} 대시보드에서 삭제">✕</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    `;
 
     // 맨 끝 오른쪽 완료 탭
     tabsHtml += `
@@ -3120,8 +3156,27 @@ function renderGongguCampaign() {
       x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') removeCampaign(e); });
     });
 
+    const ddToggle = tabsContainer.querySelector('.gonggu-product-toggle');
+    if (ddToggle) ddToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // 이미 상품 화면이면 메뉴를 열고 닫고, 업무 탭에 있으면 고른 상품으로 바로 돌아가며 메뉴를 연다
+      if (!isProductView && current) activeGongguCampaignId = current.c.id;
+      gongguProductMenuOpen = isProductView ? !gongguProductMenuOpen : true;
+      renderGongguCampaign();
+    });
+    tabsContainer.querySelectorAll('.gonggu-product-item').forEach(item => {
+      const pick = () => {
+        activeGongguCampaignId = item.getAttribute('data-cid');
+        gongguProductMenuOpen = false;
+        renderGongguCampaign();
+      };
+      item.addEventListener('click', pick);
+      item.addEventListener('keydown', (e) => { if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); } });
+    });
+
     tabsContainer.querySelectorAll('.btn-campaign-tab').forEach(btn => {
       btn.addEventListener('click', () => {
+        gongguProductMenuOpen = false;
         activeGongguCampaignId = btn.getAttribute('data-cid');
         renderGongguCampaign();
       });

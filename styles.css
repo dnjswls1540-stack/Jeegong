@@ -2738,6 +2738,21 @@ body.light-theme .inquiry-content-text {
 
 /* AI 협업방 진입점은 우측 하단 플로팅 위젯으로 옮겼다 (2026-11-16 4차) */
 
+/* 상품 드롭다운 (공구 발송 센터) — 탭 줄은 메뉴가 잘리지 않게 줄바꿈으로 */
+.gonggu-campaign-tabs { overflow: visible; flex-wrap: wrap; align-items: center; }
+.gonggu-product-dd { position: relative; }
+.gonggu-product-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 8px 14px; font-size: 12px; font-weight: 600; border-radius: 8px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle); cursor: pointer; white-space: nowrap; }
+.gonggu-product-toggle:hover { background: var(--bg-card-hover); }
+.gonggu-product-toggle.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+.gonggu-product-toggle.active .tab-count-pill { background: rgba(255,255,255,0.25); color: #fff; }
+.gonggu-product-caret { font-size: 10px; opacity: 0.8; transition: transform 0.12s ease; }
+.gonggu-product-dd.open .gonggu-product-caret { transform: rotate(180deg); }
+.gonggu-product-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; min-width: 260px; max-width: calc(100vw - 32px); padding: 6px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.gonggu-product-item { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+.gonggu-product-item:hover, .gonggu-product-item:focus-visible { background: var(--bg-card-hover); outline: none; }
+.gonggu-product-item.active { font-weight: 700; }
+.gonggu-product-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* 상품 탭 삭제(X) 버튼 */
 .btn-campaign-remove { margin-left: 2px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 11px; line-height: 1; opacity: 0.45; cursor: pointer; }
 .btn-campaign-remove:hover, .btn-campaign-remove:focus-visible { opacity: 1; background: rgba(239, 68, 68, 0.18); color: #ef4444; outline: none; }
