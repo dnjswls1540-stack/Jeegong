@@ -2523,7 +2523,8 @@ function applyRemoteSync(remoteData) {
     // 5. 공동구매 발송 완료 목록 동기화 (전 캠페인 통합) - 변경 감지 가드
     let gongguChanged = false;
 
-    const gongguSentList = remoteData.gonggu_sent || remoteData.gongguSent || [];
+    const rawSentList = remoteData.gonggu_sent || remoteData.gongguSent || [];
+    const gongguSentList = Array.isArray(rawSentList) ? normalizeGongguList(rawSentList) : rawSentList;
     if (Array.isArray(gongguSentList)) {
       const currentSent = Object.keys(localStorage)
         .filter(k => k.startsWith('jeegong_gonggu_sent_') && localStorage.getItem(k) === 'true')
@@ -2549,7 +2550,8 @@ function applyRemoteSync(remoteData) {
     }
 
     // 6. 공동구매 제외 목록 동기화 - 변경 감지 가드
-    const gongguExList = remoteData.gonggu_excluded || remoteData.gongguExcluded || [];
+    const rawExList = remoteData.gonggu_excluded || remoteData.gongguExcluded || [];
+    const gongguExList = Array.isArray(rawExList) ? normalizeGongguList(rawExList) : rawExList;
     if (Array.isArray(gongguExList)) {
       const currentEx = Object.keys(localStorage)
         .filter(k => k.startsWith('jeegong_gonggu_excluded_') && localStorage.getItem(k) === 'true')
@@ -2638,15 +2640,16 @@ async function pushCloudState() {
       deletedTodos = JSON.parse(localStorage.getItem(`jeegong_deleted_todos_${kst.dateStr}`) || '[]');
     } catch (e) {}
 
+    migrateLegacyGongguKeys();
     const gongguSent = [];
     const gongguExcluded = [];
     (appData.gongguCampaigns || []).forEach(c => {
       (c.influencers || []).forEach(inf => {
-        if (localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true') {
-          gongguSent.push(inf.id);
+        if (localStorage.getItem(gongguKey('sent', c.id, inf.id)) === 'true') {
+          gongguSent.push(c.id + '::' + inf.id);
         }
-        if (localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true') {
-          gongguExcluded.push(inf.id);
+        if (localStorage.getItem(gongguKey('excluded', c.id, inf.id)) === 'true') {
+          gongguExcluded.push(c.id + '::' + inf.id);
         }
       });
     });
@@ -2922,8 +2925,8 @@ function getExcludedList() {
   const list = [];
   campaigns.forEach(c => {
     (c.influencers || []).forEach(inf => {
-      const isSent = localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true';
-      const isEx = localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true' || inf.excluded === true;
+      const isSent = isGongguSent(c, inf);
+      const isEx = isGongguEx(c, inf);
       if (!isSent && isEx) {
         const item = {
           campaignId: c.id,
@@ -2977,6 +2980,51 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+// 발송·제외 상태는 상품(캠페인) 단위로 저장한다: localStorage 'jeegong_gonggu_sent_<캠페인id>::<인플루언서id>',
+// 클라우드 gonggu_sent/gonggu_excluded 항목도 '<캠페인id>::<인플루언서id>' (2026-12-02, 같은 셀러를 새 상품에 다시 제안하기 위해)
+// shortcut: 분리 전에 만든 옛 기록(id만)은 이 목록의 상품을 뺀 기존 상품으로 옮긴다. 분리 뒤 추가된 상품은 여기에 넣지 않는다.
+const GONGGU_ADDED_AFTER_SPLIT = ['dearcus-eaves'];
+function gongguKey(kind, cid, id) { return 'jeegong_gonggu_' + kind + '_' + cid + '::' + id; }
+function isGongguSent(c, inf) { return localStorage.getItem(gongguKey('sent', c.id, inf.id)) === 'true'; }
+function isGongguEx(c, inf) { return localStorage.getItem(gongguKey('excluded', c.id, inf.id)) === 'true' || inf.excluded === true; }
+function gongguAllCampaigns() { return (appData && (appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []))) || []; }
+// 옛 형식 id → '캠페인id::id' 목록 (완료 큐에 캠페인이 있으면 그 캠페인, 없으면 분리 전 상품 중 그 셀러가 있는 곳 전부)
+function legacyGongguToCampaignKeys(id) {
+  if (!id || id.includes('::')) return id ? [id] : [];
+  const q = getCompletedQueue();
+  const qItem = q.find(item => item.id === id && item.campaignId);
+  if (qItem) return [qItem.campaignId + '::' + id];
+  return gongguAllCampaigns()
+    .filter(c => !GONGGU_ADDED_AFTER_SPLIT.includes(c.id) && (c.influencers || []).some(inf => inf.id === id))
+    .map(c => c.id + '::' + id);
+}
+function normalizeGongguList(list) {
+  // 상품 데이터가 아직 없으면 옛 항목을 옮길 곳을 알 수 없다 -> 그대로 두고 화면 그릴 때 migrateLegacyGongguKeys가 옮긴다
+  if (!gongguAllCampaigns().length) return list;
+  const out = new Set();
+  (list || []).forEach(item => legacyGongguToCampaignKeys(item).forEach(k => out.add(k)));
+  return Array.from(out);
+}
+// 이 기기에 남은 옛 키(id만)를 캠페인 키로 1회 옮긴다. 옮긴 게 있으면 true
+function migrateLegacyGongguKeys() {
+  if (!appData) return false;
+  let moved = false;
+  Object.keys(localStorage).forEach(k => {
+    let kind = null;
+    if (k.startsWith('jeegong_gonggu_sent_')) kind = 'sent';
+    else if (k.startsWith('jeegong_gonggu_excluded_') && !k.startsWith('jeegong_gonggu_excluded_date_')) kind = 'excluded';
+    if (!kind) return;
+    const rest = k.slice(('jeegong_gonggu_' + kind + '_').length);
+    if (rest.includes('::')) return;
+    if (localStorage.getItem(k) === 'true') {
+      legacyGongguToCampaignKeys(rest).forEach(ck => localStorage.setItem('jeegong_gonggu_' + kind + '_' + ck, 'true'));
+    }
+    localStorage.removeItem(k);
+    moved = true;
+  });
+  return moved;
+}
+
 let gongguProductMenuOpen = false;
 let lastGongguProductId = '';
 document.addEventListener('click', (e) => {
@@ -3003,8 +3051,8 @@ function updateGongguGlobalBadges() {
   let totalPending = 0;
   campaigns.forEach(c => {
     (c.influencers || []).forEach(inf => {
-      const isSent = localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true';
-      const isEx = localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true' || inf.excluded === true;
+      const isSent = isGongguSent(c, inf);
+      const isEx = isGongguEx(c, inf);
       if (!isSent && !isEx) {
         totalPending++;
       }
@@ -3043,6 +3091,7 @@ function renderGongguCampaign() {
 
   // 대시보드에서 X로 지운 상품(handled_registry 'gc::상품id', 기기 간 동기화)은 상품 탭에서 뺀다. data.json 원본은 그대로 둔다.
   const allCampaigns = appData.gongguCampaigns || (appData.gongguCampaign ? [appData.gongguCampaign] : []);
+  if (migrateLegacyGongguKeys()) pushCloudState();
   // data.json 끝에 추가된 상품이 최신 → 뒤집어서 최신 상품이 맨 위·기본 선택
   const campaigns = allCampaigns.filter(c => !isGongguCampaignHidden(c.id)).slice().reverse();
   if (allCampaigns.length === 0) return;
@@ -3064,7 +3113,7 @@ function renderGongguCampaign() {
   allCampaigns.forEach(c => {
     const cTitle = (c.shortTitle || c.title || '').replace(/^[\s\uD800-􏰀-\uDFFF🎯🍎👢🤝]+/u, '').trim();
     (c.influencers || []).forEach(inf => {
-      if (progressSeen.has(inf.id) || localStorage.getItem('jeegong_gonggu_sent_' + inf.id) !== 'true') return;
+      if (progressSeen.has(inf.id) || !isGongguSent(c, inf)) return;
       progressSeen.add(inf.id);
       progressList.push({ inf, campaignTitle: cTitle });
     });
@@ -3082,9 +3131,7 @@ function renderGongguCampaign() {
     // 상품은 드롭다운 하나로 묶는다(상품이 늘어도 한 줄 유지). 업무 탭(완료·진행·제외)은 버튼으로 고정.
     const productInfo = campaigns.map(c => {
       const activeCount = (c.influencers || []).filter(inf => {
-        const isSent = localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true';
-        const isEx = localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true' || inf.excluded === true;
-        return !isSent && !isEx;
+        return !isGongguSent(c, inf) && !isGongguEx(c, inf);
       }).length;
       const icon = c.icon || (c.id.includes('anella') ? '🍎' : '🎯');
       const title = (c.shortTitle || c.title || '').replace(/^[\s\uD800-\uDBFF\uDC00-\uDFFF🎯🍎👢🤝]+/u, '').trim();
@@ -3334,7 +3381,7 @@ function renderGongguCampaign() {
           </td>
           <td style="font-size: 11.5px; color: var(--text-secondary);">${escapeHtml(dateStr)}</td>
           <td style="text-align: right;">
-            <button class="btn-cancel-sent" data-id="${item.id}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-red-text); cursor: pointer;" title="발송 취소하고 대기 목록으로 복구">
+            <button class="btn-cancel-sent" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-red-text); cursor: pointer;" title="발송 취소하고 대기 목록으로 복구">
               취소
             </button>
           </td>
@@ -3368,11 +3415,14 @@ function renderGongguCampaign() {
     container.querySelectorAll('.btn-cancel-sent').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
+        const cid = btn.getAttribute('data-cid') || '';
         let q = getCompletedQueue();
-        q = q.filter(item => item.id !== id);
+        q = q.filter(item => !(item.id === id && (!cid || item.campaignId === cid)));
         saveCompletedQueue(q);
-        localStorage.removeItem('jeegong_gonggu_sent_' + id);
-        localStorage.removeItem('jeegong_gonggu_excluded_' + id);
+        (cid ? [cid + '::' + id] : legacyGongguToCampaignKeys(id)).forEach(ck => {
+          localStorage.removeItem('jeegong_gonggu_sent_' + ck);
+          localStorage.removeItem('jeegong_gonggu_excluded_' + ck);
+        });
         pushCloudState();
         if (typeof showToast === 'function') {
           showToast(`↩️ @${id} 계정이 발송 대기 목록으로 복구되었습니다.`);
@@ -3524,7 +3574,7 @@ function renderGongguCampaign() {
                     </span>
                   </td>
                   <td style="text-align: right;">
-                    <button class="btn-restore-excluded" data-id="${item.id}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
+                    <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
                       ↩️ 복구
                     </button>
                   </td>
@@ -3543,7 +3593,7 @@ function renderGongguCampaign() {
                   <span class="excluded-campaign-badge">${escapeHtml(item.campaignTitle || '공동구매')}</span>
                   <span class="excluded-date-badge">📅 ${formatItemDateBadge(item.excludeDate)}</span>
                 </div>
-                <button class="btn-restore-excluded" data-id="${item.id}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
+                <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
                   ↩️ 복구
                 </button>
               </div>
@@ -3575,7 +3625,8 @@ function renderGongguCampaign() {
     container.querySelectorAll('.btn-restore-excluded').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        localStorage.removeItem('jeegong_gonggu_excluded_' + id);
+        const cid = btn.getAttribute('data-cid') || '';
+        (cid ? [cid + '::' + id] : legacyGongguToCampaignKeys(id)).forEach(ck => localStorage.removeItem('jeegong_gonggu_excluded_' + ck));
         clearGongguExcludeDate(id);
         pushCloudState();
         if (typeof showToast === 'function') {
@@ -3609,9 +3660,7 @@ function renderGongguCampaign() {
   // Filter out excluded or already sent influencers
   const allInfluencers = activeCampaign.influencers || [];
   const influencers = allInfluencers.filter(inf => {
-    const isSent = localStorage.getItem('jeegong_gonggu_sent_' + inf.id) === 'true';
-    const isEx = localStorage.getItem('jeegong_gonggu_excluded_' + inf.id) === 'true' || inf.excluded === true;
-    return !isSent && !isEx;
+    return !isGongguSent(activeCampaign, inf) && !isGongguEx(activeCampaign, inf);
   });
 
   if (totalCounterEl) totalCounterEl.textContent = influencers.length;
@@ -3766,11 +3815,11 @@ function renderGongguCampaign() {
         const id = btn.getAttribute('data-id');
         const targetInf = influencers.find(item => item.id === id);
 
-        localStorage.setItem('jeegong_gonggu_sent_' + id, 'true');
+        localStorage.setItem(gongguKey('sent', activeCampaign.id, id), 'true');
 
-        // Add to completedQueue
+        // Add to completedQueue (같은 셀러라도 상품이 다르면 따로 쌓는다)
         let q = getCompletedQueue();
-        if (!q.some(item => item.id === id)) {
+        if (!q.some(item => item.id === id && item.campaignId === activeCampaign.id)) {
           q.push({
             id: id,
             campaignId: activeCampaign.id,
@@ -3799,7 +3848,7 @@ function renderGongguCampaign() {
         if (confirm(`@${id} 계정을 제안 리스트에서 제외하시겠습니까?`)) {
           // 브리핑 날짜가 아니라 실제 한국 시간 오늘 날짜로 기록한다
           const kstDate = getKSTNow().dateStr;
-          localStorage.setItem('jeegong_gonggu_excluded_' + id, 'true');
+          localStorage.setItem(gongguKey('excluded', activeCampaign.id, id), 'true');
           recordGongguExcludeDate(id, kstDate);
           pushCloudState();
           if (typeof showToast === 'function') {
