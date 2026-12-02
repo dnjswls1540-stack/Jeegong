@@ -3023,7 +3023,8 @@ function updateGongguGlobalBadges() {
   }
 }
 
-let activeGongguCampaignId = 'dearcus-bamboo-tissue';
+// 빈 값이면 renderGongguCampaign이 campaigns[0](= data.json 마지막 = 최근 추가 상품)을 기본 선택한다
+let activeGongguCampaignId = '';
 let currentGongguFilter = 'all';
 let currentExcludedDateFilter = 'all';
 let currentGongguStageFilter = 'all';

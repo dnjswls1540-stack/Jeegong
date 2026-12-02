@@ -1,0 +1,2023 @@
+{
+ "generated": "2026-12-02",
+ "product": "디어커스 물막이 처마(싱크대 물막이)",
+ "source": {
+  "sheet": "공동구매 인플루언서 List (14m88HAa0UiXZHC6TG0uBqmvbCzPno6yh) 1202 다운로드, 인플루언서 List 탭 2,326행",
+  "dashboard": "work/jeegong_data_latest_1202.json (origin/main 04ac9f2, 2026-12-02 11:15)",
+  "prev": "work/dearcus_eaves_sheet_candidates_1202.json (직전 239명 실측분, 재실측 없이 재사용)"
+ },
+ "stats": {
+  "new_rows": 348,
+  "new_unique": 347,
+  "embed_blocked": 12,
+  "dormant_1month": 7,
+  "active": 328,
+  "all_posts_50plus": 32,
+  "five_of_six_50plus": 45,
+  "four_of_six_50plus": 62,
+  "three_or_less": 189,
+  "new_selected": {
+   "A": 11,
+   "B": 28,
+   "REF": 5,
+   "total": 44
+  },
+  "carried_prev": {
+   "B": 5,
+   "REF": 5,
+   "total": 10
+  },
+  "final": {
+   "A": 11,
+   "B": 33,
+   "REF": 10,
+   "total": 54
+  },
+  "qualitative_excluded": {
+   "요리·레시피": 10,
+   "육아·교육 단독": 15,
+   "익명·정보 큐레이션": 5,
+   "쿠팡 위주·잡화": 2,
+   "자사 브랜드": 1,
+   "광고·협찬만": 1,
+   "공구 이력 전무·셀러교육": 2,
+   "여행·호텔": 1,
+   "적합 중": 1
+  },
+  "dearcus_in_progress_confirmed": [
+   "salad__lee",
+   "sallimplus",
+   "remignon_salrim",
+   "2floor.home"
+  ]
+ },
+ "A": [
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 24,
+   "id": "self_interior",
+   "name": "오후살림",
+   "follow": "69.2만",
+   "followers_live": 691723,
+   "detail": "살림, 인테리어",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    940,
+    100,
+    1988,
+    118,
+    134,
+    328
+   ],
+   "median": 328,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 휴지",
+    "sheet_date": "2026-10-21",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(940·100·1,988·118·134·328). 링크에 11.28~12.7 '오후살림 상품 전체보기' OPEN과 클린더블유 물때제거제, 인덕션·가스레인지 가드, 플립온 레인지 덮개까지 주방 물기·기름존 상품을 직접 운영. 매 게시물 '댓글→최저가 링크'+일정 표기로 자체 공구 주최 확인.",
+   "dm_note": "물때·주방 기름 튐을 '가드/덮개'로 이미 풀어본 대형 살림 계정 — 물막이 처마가 바로 옆 카테고리.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 2003,
+   "id": "wiz_home_",
+   "name": "위즈홈 | Wiz Home",
+   "follow": "16.9만",
+   "followers_live": 182867,
+   "detail": "청소, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    2067,
+    411,
+    3618,
+    916,
+    88,
+    209
+   ],
+   "median": 916,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(2,067·411·3,618·916·88·209). 12/3 '1만원대 갓성비 공중부양 설거지통' 공구 예고, 11/30~12/4 유어타올 주방매트 공구 진행 — 싱크대 물기·설거지 맥락 최상. 단 '[위즈홈 제작]' 자체 상품과 자사 CS(AS·교환·반품) 운영, 쿠팡 링크 34건 병행 → 자사몰 성격 여부 확인 필요.",
+   "dm_note": "설거지통·주방매트 공구를 직접 여는 '싱크대 물기' 전문. 도입부는 설거지 후 물 튐 소구로.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 180,
+   "id": "cong_lyfe",
+   "name": "콩라이프 살림 / 요즘살림법",
+   "follow": "27.3만",
+   "followers_live": 276119,
+   "detail": "살림, 청소, 주방",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    144,
+    814,
+    96,
+    547,
+    448,
+    732
+   ],
+   "median": 547,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 휴지",
+    "sheet_date": "2026-10-22",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(144·814·96·547·448·732). 11/22 설거지통 오픈, 스텐 주방 조리도구 4종, 보풀제거기까지 직접 공구 진행. 자체 '살림이들' 공구 채널 운영.",
+   "dm_note": "설거지통 공구를 이미 연 살림 채널 — '싱크대 앞 물 튐' 후속템으로 자연 연결.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 401,
+   "id": "ellys.home",
+   "name": "앨리스홈",
+   "follow": "14.8만",
+   "followers_live": 144385,
+   "detail": "살림, 일상",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    132,
+    72,
+    50,
+    91,
+    213,
+    167
+   ],
+   "median": 132,
+   "posts_measured": 6,
+   "latest": "2026-11-19",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-28",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(132·72·50·91·213·167). 공중부양 설거지통(11/10), 주방가위, 온감러그 공구를 직접 진행하고 '최저가링크 3초 발송'으로 운영.",
+   "dm_note": "설거지통·주방가위를 다룬 주방 소품 공구 계정 — 물막이 처마가 다음 순서로 딱 맞음.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 1595,
+   "id": "sallimplus",
+   "name": "살림을 더하다",
+   "follow": "16.2만",
+   "followers_live": 190220,
+   "detail": "살림",
+   "cats": [],
+   "comments": [
+    50,
+    72,
+    329,
+    1090,
+    131,
+    24967
+   ],
+   "median": 329,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 88
+   },
+   "basis": "고정 제외 6개 전부 50+(50·72·329·1,090·131·24,967). '1만원대 욕실 물기제거 스퀴지' 콘텐츠가 24,967댓글로 최고 반응. 12/1 공구 사은품으로 '디어커스 피니셔 스퀴즈' 증정 → 디어커스 협업 진행 중. 냉동밥용기·윤도자기 등 주방 공구 운영.",
+   "dm_note": "욕실 물기 스퀴지가 터진 계정이자 디어커스 사은품 협업 중 — 브랜드 친숙도 최상, 타 상품 동시 진행만 확인.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 16.2만 · 평균 댓글 1,344 · 최근 2026-11-09 업로드 확인"
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 470,
+   "id": "t.minnn_",
+   "name": "트민녀ㅣ최은실",
+   "follow": "12.9만",
+   "followers_live": 139244,
+   "detail": "살림, 주방",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    691,
+    55,
+    248,
+    123,
+    92,
+    640
+   ],
+   "median": 248,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-29",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(691·55·248·123·92·640). 한일 욕실 온풍기, 스르륵 패드, 찌든때·얼룩제거를 '최저가 알림'형 공구로 운영. 쿠팡 링크 88건 병행(11/25 기준상 B 검수 대상).",
+   "dm_note": "욕실·세탁 얼룩을 최저가 알림으로 푸는 계정 — '매일 닦는 싱크대 물때' 소구가 통함.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 1941,
+   "id": "corub_i",
+   "name": "코루비 / 집꾸미기 홈인테리어 🫶",
+   "follow": "33.8만",
+   "followers_live": 342802,
+   "detail": "인테리어, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    525,
+    966,
+    5872,
+    493,
+    2555,
+    424
+   ],
+   "median": 966,
+   "posts_measured": 6,
+   "latest": "2026-11-04",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-27",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(525·966·5,872·493·2,555·424). 식기건조대 리뉴얼 런칭(알림 1.4만), 밧드야 분리수거함 공구를 직접 주최. 최근 게시 11/04로 1개월 이내.",
+   "dm_note": "주방 식기건조대·분리수거함 공구를 여는 인테리어 계정 — '싱크대 주변 정리' 각도.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 1636,
+   "id": "breeze__live",
+   "name": "블즈ㅣ살림 · 정리 · 집꾸미기",
+   "follow": "7.1만",
+   "followers_live": 82629,
+   "detail": "살림, 청소",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    71,
+    102,
+    312,
+    495,
+    1047,
+    451
+   ],
+   "median": 451,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 92
+   },
+   "basis": "고정 제외 6개 전부 50+(71·102·312·495·1,047·451). 프로쉬 세제 단독구성 공구(11/30), 세제정리법·구역별 세제레시피 콘텐츠. 쿠팡 링크 78건 병행.",
+   "dm_note": "세제·청소 루틴 전문 — '설거지 후 물기·물때' 소구가 바로 붙는 계정.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 7.1만 · 평균 댓글 436 · 최근 2026-11-09 업로드 확인"
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 2102,
+   "id": "_mj._.home",
+   "name": "미진홈 ❤︎",
+   "follow": "4.5만",
+   "followers_live": 47728,
+   "detail": "살림, 청소",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    61,
+    209,
+    732,
+    4732,
+    57,
+    149
+   ],
+   "median": 209,
+   "posts_measured": 6,
+   "latest": "2026-11-25",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-03",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(61·209·732·4,732·57·149). 라티에 식탁·까르투하 커트러리 OPEN, '갓성비 주방템 4가지'(인덕션 셀프 줄눈) 4,732댓글. 주방 소품 공구 주최.",
+   "dm_note": "주방 소품·식기 공구를 여는 살림 계정 — 싱크대 주변 소품으로 붙이기 좋음.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 2001,
+   "id": "kongsoon_home",
+   "name": "콩순이네 | 집꾸미기 • 집밥 • 살림 🏡",
+   "follow": "14.6만",
+   "followers_live": 149507,
+   "detail": "살림, 집밥",
+   "cats": [
+    "리빙",
+    "식품"
+   ],
+   "comments": [
+    152,
+    304,
+    1990,
+    228,
+    98,
+    1320
+   ],
+   "median": 304,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(152·304·1,990·228·98·1,320). 케어팟 가습기, 오늘의집X코토나, 침대프레임 공구 + 신혼집 살림템 모음(1,320).",
+   "dm_note": "신혼집 살림템 모음이 강한 계정 — '주방 첫 세팅' 맥락으로 제안.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "A",
+   "fit": "상",
+   "row": 1742,
+   "id": "play__mom",
+   "name": "아임박선생🩷(박지혜)",
+   "follow": "19.8만",
+   "followers_live": 209384,
+   "detail": "살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    1146,
+    3901,
+    1426,
+    1058,
+    879,
+    2432
+   ],
+   "median": 1426,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 100
+   },
+   "basis": "고정 제외 6개 전부 50+(1,146·3,901·1,426·1,058·879·2,432). '아임박선생' 자체 마켓에서 캡슐세탁세제 7차, 도파밍 올스텐 빨래바구니 4차, 칸디데 치약 4차 등 직접 공구+자체 CS 운영. 정보공유형 톤이지만 공구 주최 확인(cp0).",
+   "dm_note": "세탁세제·빨래바구니를 반복 공구하는 살림 마켓 — '주방 물기'로 확장하기 좋음.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 19.8만 · 평균 댓글 1,011 · 최근 2026-11-09 업로드 확인"
+  }
+ ],
+ "B": [
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 194,
+   "id": "euun_kyung_",
+   "name": "태이맘 | 김 은경",
+   "follow": "25.6만",
+   "followers_live": 264509,
+   "detail": "영유아, 살림",
+   "cats": [
+    "리빙",
+    "육아",
+    "여행"
+   ],
+   "comments": [
+    1045,
+    786,
+    10013,
+    326,
+    1141,
+    1067
+   ],
+   "median": 1067,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 108
+   },
+   "basis": "고정 제외 6개 전부 50+(1,045·786·10,013·326·1,141·1,067). A4 철제수납함 자체 제작 공구, 초음파 가습기·전기포트 공구. 육아+살림 혼합이라 물막이 적합은 중간.",
+   "dm_note": "육아·살림 혼합 대형 계정 — '주방 수납·물기' 각도로 접근.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 25.6만 · 평균 댓글 171.8 · 육아맘 타깃 검증"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 2007,
+   "id": "nunu__home",
+   "name": "예 슬 ㅣ 누누홈",
+   "follow": "27만",
+   "followers_live": 276976,
+   "detail": "육아, 살림",
+   "cats": [
+    "리빙",
+    "육아"
+   ],
+   "comments": [
+    392,
+    1754,
+    727,
+    91,
+    1493,
+    127
+   ],
+   "median": 727,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(392·1,754·727·91·1,493·127). 클래드 투명케이스·씨밀렉스 수납장 등 정리템과 키즈워치 공구를 매주 운영.",
+   "dm_note": "정리템 공구를 매주 여는 계정 — '싱크대 아래 수납+물막이' 묶음 제안.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 569,
+   "id": "oxo._.dduddu",
+   "name": "주원맘 ღ 육아템•살림템•공구맛집 •ᴥ•",
+   "follow": "13.4만",
+   "followers_live": 149330,
+   "detail": "영유아, 살림",
+   "cats": [
+    "리빙",
+    "육아"
+   ],
+   "comments": [
+    92,
+    529,
+    84,
+    460,
+    1194,
+    740
+   ],
+   "median": 529,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 129
+   },
+   "basis": "고정 제외 6개 전부 50+(92·529·84·460·1,194·740). '공구맛집 주원맘' 12월 공구 일정표 운영, 유아변기·카카오 양말 등 주 2~3회 공구.",
+   "dm_note": "공구 운영이 촘촘한 '공구맛집' — 일정표에 끼워 넣는 방식으로 제안.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 13.4만 · 평균 댓글 439.0 · 육아맘 타깃 검증"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 395,
+   "id": "suhyun.eeee",
+   "name": "유노맘 | 이수현",
+   "follow": "14.9만",
+   "followers_live": 148446,
+   "detail": "육아, 살림",
+   "cats": [
+    "리빙",
+    "육아"
+   ],
+   "comments": [
+    67,
+    282,
+    86,
+    98,
+    780,
+    157
+   ],
+   "median": 157,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-28",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(67·282·86·98·780·157). 쁘리엘르 극세사 침구, 일프로연산, 우들모바일 공구 운영. 침구는 리빙이나 육아·교육 비중이 높음.",
+   "dm_note": "침구·생활 공구를 여는 육아맘 — '주방 살림'보다는 살림 소품으로 각도 조정.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 2234,
+   "id": "needlenina",
+   "name": "𝐍𝐢𝐧𝐚 𝐃𝐈𝐘｜ᴅɪʏ ᴄʀᴇᴀᴛᴏʀ ♛",
+   "follow": "26.8만",
+   "followers_live": 276551,
+   "detail": "리빙, DIY, 인테리어",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    62,
+    120,
+    545,
+    1052,
+    4874,
+    90
+   ],
+   "median": 545,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-10",
+    "dashboard_campaign": true,
+    "dashboard_num": 55
+   },
+   "basis": "고정 제외 6개 전부 50+(62·120·545·1,052·4,874·90). 마로킷 키보드 라벨기 공구(4,874댓글), 다이소 DIY 콘텐츠. 쿠팡 링크 147건 병행.",
+   "dm_note": "DIY·리빙 크리에이터 — '싱크대 수납 라벨링'으로 붙이면 자연스러움.",
+   "miss_reason": "",
+   "dash_memo": "팔로워 26.7만 · 평균 댓글 621 · 최근 2026-11-08 업로드 확인"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 2100,
+   "id": "yeondoomua",
+   "name": "연두무아 l Lee boyeong",
+   "follow": "6.3만",
+   "followers_live": 66838,
+   "detail": "살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    107,
+    50,
+    1456,
+    131,
+    214,
+    316
+   ],
+   "median": 214,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-03",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(107·50·1,456·131·214·316). 한일 컨벤션 히터, 국산 러그 공구 운영. 살림이나 계절가전·러그 중심.",
+   "dm_note": "계절가전·러그 공구 계정 — '겨울 주방 물기' 소구로 시즌 연결.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 1999,
+   "id": "rua.home__",
+   "name": "루아홈",
+   "follow": "13.1만",
+   "followers_live": 144272,
+   "detail": "살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    139,
+    194,
+    431,
+    179,
+    2237,
+    748
+   ],
+   "median": 431,
+   "posts_measured": 6,
+   "latest": "2026-11-18",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "고정 제외 6개 전부 50+(139·194·431·179·2,237·748). 반값 러그·소파 공구를 직접 주최(품절 다수). 리빙 가구 중심이라 주방 소품 접점은 중간.",
+   "dm_note": "러그·소파 공구를 여는 리빙 계정 — '주방 매트·물기'로 연결 가능.",
+   "miss_reason": ""
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2004,
+   "id": "darimi_unni",
+   "name": "다리미언니 | boakim",
+   "follow": "30.9만",
+   "followers_live": 315048,
+   "detail": "살림, 인테리어",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    498,
+    1885,
+    657,
+    3804,
+    1998,
+    34
+   ],
+   "median": 1885,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(498·1,885·657·3,804·1,998), 1건 34(원목 오너먼트 소개). 청소기·수납 공구를 사비 이벤트와 함께 직접 운영.",
+   "dm_note": "청소기 공구를 여는 살림·인테리어 계정 — '물기·물때' 청소 동선으로 제안.",
+   "miss_reason": "1건 34(소품 단품 소개 게시물)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2026,
+   "id": "nunune_home",
+   "name": "누누네 | 리빙•살림•집 꾸미기",
+   "follow": "5.8만",
+   "followers_live": 63237,
+   "detail": "인테리어, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    416,
+    132,
+    2086,
+    71,
+    985,
+    6
+   ],
+   "median": 416,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-03",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(416·132·2,086·71·985), 1건 6(레고수납함 마감 인사). '공중부양 싱크볼' OPEN(12/1), 좁은 싱크대 확장 콘텐츠(2,086) — 상품 맥락 최상.",
+   "dm_note": "공중부양 싱크볼·싱크대 확장을 다룬 계정 — 물막이 처마와 같은 고민을 이미 소구.",
+   "miss_reason": "1건 6(공구 마감 인사)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2213,
+   "id": "yenahom_",
+   "name": "예나홈🏡",
+   "follow": "5.6만",
+   "followers_live": 60509,
+   "detail": "살림, 리빙, 인테리어",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    174,
+    75,
+    91,
+    32,
+    176,
+    741
+   ],
+   "median": 174,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-09",
+    "dashboard_campaign": true,
+    "dashboard_num": 29
+   },
+   "basis": "6개 중 5개 50+(174·75·91·176·741), 1건 32(냉장고 정리 소개). '리젠스 프리미엄 사각싱크볼' 공구 예고 + 공중부양 설거지통 증정 이벤트 — 싱크볼 직결.",
+   "dm_note": "사각싱크볼 공구를 예고한 계정 — '싱크볼 물막이'로 바로 이어지는 상품 맥락.",
+   "miss_reason": "1건 32(냉장고 정리 소개)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 462,
+   "id": "jidino_salim",
+   "name": "지디노 | 워킹맘 위생살림 🏡",
+   "follow": "13.4만",
+   "followers_live": 134913,
+   "detail": "살림, 청소, 세탁",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    83,
+    204,
+    528,
+    978,
+    6,
+    103
+   ],
+   "median": 204,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-26",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(204·528·978·103·83), 1건 6(일상 글). 조셉조셉 싱크테크(싱크볼 청소솔) 공구, 베개세탁망·욕실 줄눈 콘텐츠 — 위생살림 전문.",
+   "dm_note": "위생살림 전문 — 싱크볼 청소솔 공구 이력이 있어 물막이 처마가 자연스러움.",
+   "miss_reason": "1건 6(일상 글)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 1946,
+   "id": "diy_salrim",
+   "name": "diy살림(디살) | 현실밀착 인테리어",
+   "follow": "11.8만",
+   "followers_live": 127729,
+   "detail": "인테리어, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    241,
+    87,
+    460,
+    41,
+    303,
+    9951
+   ],
+   "median": 303,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-27",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(241·87·460·303·9,951), 1건 41(겨울 준비 vlog). 5,900원 물때제거제 공구와 욕실 청소 콘텐츠가 9,951댓글 — 욕실 물때 전문. 쿠팡 링크 61건 병행.",
+   "dm_note": "물때제거제가 터진 계정 — '물때 생기는 자리'를 막는 물막이 처마 소구가 정확.",
+   "miss_reason": "1건 41(vlog)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 665,
+   "id": "about_udin",
+   "name": "유딘살림 | 청소 • 정리 • 동기부여",
+   "follow": "16.1만",
+   "followers_live": 167151,
+   "detail": "청소, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    31,
+    61,
+    159,
+    282,
+    109,
+    381
+   ],
+   "median": 159,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-27",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(61·159·282·109·381), 1건 31(현관 데크타일 루틴). 천연 미생물 욕실 세제·악취제거제·데크타일 공구. 청소 70곳 경력 컨셉.",
+   "dm_note": "청소 경력 기반 욕실 세제·악취 공구 계정 — '싱크대 냄새·물기' 소구.",
+   "miss_reason": "1건 31(현관 청소 루틴)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2285,
+   "id": "_kiki_mom",
+   "name": "키키맘 | kim sujin",
+   "follow": "8.7만",
+   "followers_live": 87636,
+   "detail": "살림, 육아",
+   "cats": [
+    "리빙",
+    "육아"
+   ],
+   "comments": [
+    61,
+    17,
+    138,
+    267,
+    146,
+    149
+   ],
+   "median": 146,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": true,
+    "dashboard_num": 338
+   },
+   "basis": "6개 중 5개 50+(61·138·267·146·149), 1건 17(공구 마감 인사). 무아스 자동 손거품 디스펜서, 1만원대 주방세제 공구 — 주방 위생 직결. 대시보드 메모에 '자체제작 바인더 병행(대표 겸업)' 표기 있음.",
+   "dm_note": "주방세제·손거품 디스펜서 공구 계정 — 자체제작 제품 겸업 표기가 있어 최종 확인 필요.",
+   "miss_reason": "1건 17(마감 인사)",
+   "dash_memo": "[A급] 피퍼스탠다드 욕실세정제 타사 공구, 자체제작 바인더 병행(대표 겸업) · 최근6개 댓글 48/1756/98/64/59/495"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2204,
+   "id": "salad__lee",
+   "name": "샐러드리",
+   "follow": "6.9만",
+   "followers_live": 72834,
+   "detail": "살림, 주방, 리빙",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    95,
+    202,
+    54,
+    147,
+    2152,
+    17
+   ],
+   "median": 147,
+   "posts_measured": 6,
+   "latest": "2026-11-24",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-06",
+    "dashboard_campaign": true,
+    "dashboard_num": 17
+   },
+   "basis": "6개 중 5개 50+(95·202·54·147·2,152), 1건 17(예약배송 품절 안내). '욕실천재 디어커스 할인 기획전' 11/24~29 직접 진행 + 투명정리함·욕실템 공구. ※디어커스 최근 진행 계정.",
+   "dm_note": "디어커스 욕실 기획전을 방금 진행한 계정 — 브랜드 이해도 높음, 중복 진행 간격만 확인.",
+   "miss_reason": "1건 17(품절 안내)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2206,
+   "id": "__heyhome",
+   "name": "헤이홈 | 신혼집꾸미기",
+   "follow": "12.4만",
+   "followers_live": 128184,
+   "detail": "살림, 주방, 리빙",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    3784,
+    36,
+    139,
+    150,
+    365,
+    53
+   ],
+   "median": 150,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-06",
+    "dashboard_campaign": true,
+    "dashboard_num": 19
+   },
+   "basis": "6개 중 5개 50+(3,784·139·150·365·53), 1건 36(공구 오픈 안내). 신혼집꾸미기 계정 — 퓨리톡스 세정티슈·코드리빙 자석선반·데크타일 공구 운영.",
+   "dm_note": "신혼집꾸미기 전문 — '신혼 주방 물기' 소구가 그대로 통하는 계정.",
+   "miss_reason": "1건 36(공구 오픈 안내)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 372,
+   "id": "salimromance_official",
+   "name": "살림설렘 | 1분 살림꿀팁 & 꿀템리뷰",
+   "follow": "15.8만",
+   "followers_live": 166664,
+   "detail": "살림, 일상, 꿀템",
+   "cats": [
+    "리빙",
+    "여행"
+   ],
+   "comments": [
+    11646,
+    65,
+    100,
+    134,
+    36,
+    1015
+   ],
+   "median": 134,
+   "posts_measured": 6,
+   "latest": "2026-11-22",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-28",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(11,646·65·100·134·1,015), 1건 36(냄비 공구 마감). 주방꿀템 5가지·우디 스텐냄비·스팀청소기 공구 운영. 쿠팡 링크 120건 병행.",
+   "dm_note": "'1분 살림꿀팁' 채널 — 주방꿀템 묶음 콘텐츠에 물막이 처마를 넣기 좋음.",
+   "miss_reason": "1건 36(공구 마감)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 1940,
+   "id": "syeongi_home",
+   "name": "셩이홈 | 양수영",
+   "follow": "11.5만",
+   "followers_live": 117570,
+   "detail": "살림, 주방",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    5,
+    91,
+    1656,
+    1097,
+    63,
+    182
+   ],
+   "median": 182,
+   "posts_measured": 6,
+   "latest": "2026-11-29",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-27",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(91·1,656·1,097·63·182), 1건 5(홈카페 레시피). 크룹스 커피머신·테팔 에버샤프·프로쉬 세제 OPEN — 주방가전·세제 공구.",
+   "dm_note": "주방가전·세제 공구를 여는 살림 계정 — '싱크대 주변' 소품으로 접근.",
+   "miss_reason": "1건 5(홈카페 레시피)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 174,
+   "id": "joyful_youngeun",
+   "name": "김영은",
+   "follow": "26.5만",
+   "followers_live": 262055,
+   "detail": "살림, 육아",
+   "cats": [
+    "건강",
+    "리빙",
+    "육아",
+    "식품"
+   ],
+   "comments": [
+    150,
+    28,
+    210,
+    72,
+    6457,
+    51
+   ],
+   "median": 150,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 휴지",
+    "sheet_date": "2026-10-22",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(150·210·72·6,457·51), 1건 28(일상 글). 마마포레스트(1년 3회) 공구, 주방애착템 링크(6,457), 우드브러쉬 프리오더.",
+   "dm_note": "주방 애착템 콘텐츠가 터진 계정 — '매일 쓰는 주방 소품' 라인으로 제안.",
+   "miss_reason": "1건 28(일상 글)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 2222,
+   "id": "mokri_house",
+   "name": "박서은 l 목리집박주부",
+   "follow": "25.6만",
+   "followers_live": 255698,
+   "detail": "살림, 리빙, 주방",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    363,
+    222,
+    4,
+    1049,
+    307,
+    619
+   ],
+   "median": 363,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-09",
+    "dashboard_campaign": true,
+    "dashboard_num": 42
+   },
+   "basis": "6개 중 5개 50+(363·222·1,049·307·619), 1건 4(공구 일정 변경 공지). 한일 욕실 온풍기 공구 예정 취소 이력, 테이블 히터 공구. 쿠팡 링크 18건.",
+   "dm_note": "욕실·주방 공구를 여는 목리집 — '욕실 물기'에서 '싱크대 물기'로 확장.",
+   "miss_reason": "1건 4(공구 일정 변경 공지)",
+   "dash_memo": "팔로워 25.6만 · 평균 댓글 3396 · 최근 2026-11-08 업로드 확인"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 1743,
+   "id": "suji_salim",
+   "name": "수지맞은집ㅣsuji lim",
+   "follow": "6.2만",
+   "followers_live": 66246,
+   "detail": "생활, 살림, 청소",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    56,
+    288,
+    88,
+    240,
+    932,
+    0
+   ],
+   "median": 240,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-11",
+    "dashboard_campaign": true,
+    "dashboard_num": 101
+   },
+   "basis": "6개 중 5개 50+(56·288·88·240·932), 1건 0(알림 영상 예고). 인덕션&가스레인지 덮개(6만원대) 12/1 오픈, 틈새장 맞춤 공구 — 주방 상판 맥락 최상.",
+   "dm_note": "인덕션·가스레인지 덮개와 틈새장을 공구한 계정 — '싱크대 틈·물막이'와 같은 결.",
+   "miss_reason": "1건 0(알림 영상 예고)",
+   "dash_memo": "팔로워 6.2만 · 평균 댓글 814 · 최근 2026-11-05 업로드 확인"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 69,
+   "id": "ej_cook_",
+   "name": "이제이쿡 박은정",
+   "follow": "44.7만",
+   "followers_live": 449125,
+   "detail": "집밥, 주방",
+   "cats": [
+    "리빙",
+    "식품"
+   ],
+   "comments": [
+    681,
+    46,
+    148,
+    69,
+    500,
+    1485
+   ],
+   "median": 500,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 휴지",
+    "sheet_date": "2026-10-21",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(681·148·69·500·1,485), 1건 46(도마 오픈 예고). 트리쳐 티크 도마 12/2 오픈 등 주방 도마·조리도구 공구. 집밥 콘텐츠 비중 높음.",
+   "dm_note": "주방 도마·조리도구 공구를 여는 집밥 계정 — '설거지 동선' 소구로.",
+   "miss_reason": "1건 46(오픈 예고, 소폭)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 2283,
+   "id": "somakase_",
+   "name": "소마카세 l 서준영",
+   "follow": "9만",
+   "followers_live": 90387,
+   "detail": "집밥, 주방",
+   "cats": [
+    "식품"
+   ],
+   "comments": [
+    49,
+    987,
+    786,
+    54,
+    2426,
+    540
+   ],
+   "median": 786,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": true,
+    "dashboard_num": 336
+   },
+   "basis": "6개 중 5개 50+(987·786·54·2,426·540), 1건 49(테이블 히터 소개). 그릭요거트 메이커·고양이 간장 종지·테이블 히터 공구. 주방 소품 중심.",
+   "dm_note": "주방 소품·미니 가전 공구 계정 — '싱크대 위 소품' 라인으로 제안.",
+   "miss_reason": "1건 49(거의 기준, 히터 소개)",
+   "dash_memo": "[A급] 공구팡팡 4건(그릭요거트메이커 등 주방) · 최근6개 댓글 2051/312/52/269/1038/3062"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 1869,
+   "id": "chaezip.home",
+   "name": "채집 | 집꾸미기 • 홈스타일링 • 살림",
+   "follow": "18.6만",
+   "followers_live": 202717,
+   "detail": "살림, 인테리어, 정리수납, 생활용품",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    155,
+    6,
+    399,
+    1807,
+    551,
+    284
+   ],
+   "median": 399,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-26",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(155·399·1,807·551·284), 1건 6(결혼 일상). 이동식 TV·샤크 청소기·캐리어 공구 — 가전·가구 비중이 높음.",
+   "dm_note": "집꾸미기·살림 계정 — 소품 공구는 '주방 정리'로 각도 조정 필요.",
+   "miss_reason": "1건 6(일상 글)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 803,
+   "id": "_____ho.house",
+   "name": "호하우스 | 살림 • 이사 • 정리",
+   "follow": "9.8만",
+   "followers_live": 104602,
+   "detail": "청소, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    2,
+    833,
+    216,
+    814,
+    1564,
+    10439
+   ],
+   "median": 833,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-27",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(833·216·814·1,564·10,439), 1건 2(모듈수납장 활용 마감). 모듈수납장 단독공구가 10,439댓글. 수납·이사 전문.",
+   "dm_note": "수납·이사 전문 계정 — '싱크대 아래 수납+물막이' 묶음 제안.",
+   "miss_reason": "1건 2(마감 안내)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 378,
+   "id": "its_homes",
+   "name": "잇츠홈",
+   "follow": "18.4만",
+   "followers_live": 191996,
+   "detail": "살림, 주방용품, 정리수납",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    3,
+    89,
+    2305,
+    108,
+    61,
+    54
+   ],
+   "median": 89,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-26",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(89·2,305·108·61·54), 1건 3(품절임박 안내). 쿠진아트 에어프라이어·식탁·삼익가구 화장대 등 고단가 가구·가전 위주.",
+   "dm_note": "가구·가전 공구 계정 — 저단가 소품 공구는 반응 확인 후 제안.",
+   "miss_reason": "1건 3(품절 안내)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "중",
+   "row": 2014,
+   "id": "sisimomhome",
+   "name": "시시맘홈 | 정리수납전문가•아이키우는집",
+   "follow": "4.1만",
+   "followers_live": 42078,
+   "detail": "청소, 살림",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    42,
+    644,
+    292,
+    137,
+    445,
+    146
+   ],
+   "median": 292,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-02",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(644·292·137·445·146), 1건 42(신학기 실내화 안내). 다누앤 실내화·욕실 방수 온풍기·네임키링 공구, 정리수납 전문.",
+   "dm_note": "정리수납 전문 — '욕실·주방 정리' 연장선으로 제안.",
+   "miss_reason": "1건 42(소폭 미달)"
+  },
+  {
+   "source": "new348",
+   "grade": "B",
+   "fit": "상",
+   "row": 463,
+   "id": "kimi._.3",
+   "name": "밍융맘 | 김선아",
+   "follow": "16.2만",
+   "followers_live": 167352,
+   "detail": "일상, 살림, 육아",
+   "cats": [
+    "리빙",
+    "육아",
+    "식품"
+   ],
+   "comments": [
+    188,
+    55,
+    100,
+    91,
+    31,
+    679
+   ],
+   "median": 100,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-29",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 5개 50+(188·55·100·91·679), 1건 31(사우나 용품 소개). 욕실꿀템 4가지·칫솔살균기·레드루트 청소템 공구. 쿠팡 링크 104건 병행.",
+   "dm_note": "욕실꿀템·청소템 공구 계정 — '싱크대 물기·물때'로 붙이기 좋음.",
+   "miss_reason": "1건 31(사우나 용품)"
+  },
+  {
+   "row": 1599,
+   "id": "dada_salrim",
+   "name": "다다 I Kim dahye",
+   "follow": "36.1만",
+   "followers": 387578,
+   "detail": "살림, 일상",
+   "prior": "홍익상회",
+   "latest": "2026-12-01",
+   "comments": [
+    16,
+    351,
+    1343,
+    24,
+    860,
+    658
+   ],
+   "median": 504.5,
+   "avg": 542.0,
+   "cats": {
+    "리빙": "✔️",
+    "식품": "✔️"
+   },
+   "grade": "B",
+   "basis": "고정 제외 6개 중 4개 게시물 50+ (658·860·1,344·351) — 미달 2건(16·24)은 공구 오픈 전 정보성/라이브 공지 게시물. 중앙값 504.5로 분포 상단이 안정적. 클라·언더티 등 주방·욕실 청소/물기제거템 공구 전문. 링크: 공구 15건+쿠팡 링크 일부 병행 → 11/25 예외 기준상 B 검수 대상.",
+   "dm_note": "독일 친환경 세제·물기제거템을 라이브까지 끌고 가는 살림 전문 — \"설거지 후 싱크대 물기\" 맥락이 가장 자연스러운 계정.",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   }
+  },
+  {
+   "row": 507,
+   "id": "im_co_ke",
+   "name": "코크",
+   "follow": "12.2만",
+   "followers": 120922,
+   "detail": "살림, 일상, 인스타툰",
+   "prior": "홍익상회",
+   "latest": "2026-11-25",
+   "comments": [
+    270,
+    74,
+    42,
+    234,
+    943
+   ],
+   "median": 234,
+   "avg": 312.6,
+   "cats": {
+    "건강": "✔️",
+    "식품": "✔️"
+   },
+   "grade": "B",
+   "basis": "6개 중 5개 50+ (270·74·234·943·424), 1건 42(결혼식 일상). 중앙값 234. 인포크 링크에 \"코크 최저가 마켓 일정 11.25~12.2\" 실제 공구 운영 확인. 자취·살림·인스타툰.",
+   "dm_note": "인스타툰 작가 겸 자취/잘산템 큐레이터 — 톤 가볍게 \"자취방 싱크대\" 소구, 존댓말 대신 친근한 말투.",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   }
+  },
+  {
+   "row": 513,
+   "id": "babjomjuiseo",
+   "name": "밥좀주이서🍚",
+   "follow": "12.1만",
+   "followers": 127224,
+   "detail": "육아, 살림, 유아식",
+   "prior": "아넬라 과일퓨레",
+   "latest": "2026-12-01",
+   "comments": [
+    259,
+    12,
+    1159,
+    119,
+    1369,
+    87
+   ],
+   "median": 189.0,
+   "avg": 500.8,
+   "cats": {
+    "리빙": "✔️",
+    "육아": "✔️"
+   },
+   "grade": "B",
+   "basis": "6개 중 5개 50+ (259·1,159·119·1,369·87), 1건 12(집밥 일상). 중앙값 189. 탁가온·베베누보 등 공구 주최 확인(공구CS 채널 운영). 육아+살림.",
+   "dm_note": "육아살림템 공구를 꾸준히 여는 계정 — 아이 있는 집 설거지·주방 위생 소구가 잘 맞음.",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   }
+  },
+  {
+   "row": 248,
+   "id": "cooaka__",
+   "name": "구아카",
+   "follow": "21.1만",
+   "followers": 211620,
+   "detail": "집밥, 살림",
+   "prior": "홍익상회",
+   "latest": "2026-12-02",
+   "comments": [
+    20,
+    284,
+    32,
+    125,
+    304,
+    1054
+   ],
+   "median": 204.5,
+   "avg": 303.2,
+   "cats": {
+    "식품": "✔️"
+   },
+   "grade": "B",
+   "basis": "6개 중 4개 50+ (284·125·304·1,054), 미달 2건(20·32)은 오픈 당일 중복 게시물. 중앙값 204.5. 부부 집밥·살림, 두부 또띠아 등 자체 공구 진행 확인.",
+   "dm_note": "부부 집밥 계정 — 음식 공구 비중이 높아 \"주방 살림 소품\"으로 각도를 잡아야 함.",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   }
+  },
+  {
+   "row": 102,
+   "id": "__cookduck",
+   "name": "요오리🐥 시간과 에너지 아끼는 집밥과 살림",
+   "follow": "35.9만",
+   "followers": 373045,
+   "detail": "집밥, 살림",
+   "prior": "홍익상회",
+   "latest": "2026-12-01",
+   "comments": [
+    127,
+    29,
+    514,
+    50,
+    288,
+    43
+   ],
+   "median": 88.5,
+   "avg": 175.2,
+   "cats": {
+    "식품": "✔️"
+   },
+   "grade": "B",
+   "basis": "6개 중 4개 50+ (127·514·288·50), 미달 2건(29·43)은 코스트코 일상/마감 인사 게시물. 중앙값 88.5. 조선호텔 김치·미닉스 김치냉장고 등 주방 공구 운영.",
+   "dm_note": "\"시간과 에너지 아끼는 집밥과 살림\" 컨셉 — 설거지 스트레스 절감 소구와 컨셉이 정확히 일치.",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   }
+  }
+ ],
+ "REF": [
+  {
+   "source": "new348",
+   "grade": "참고",
+   "fit": "상",
+   "row": 333,
+   "id": "ggom_susalim",
+   "name": "꼼수살림 / 시간과 돈을 아껴주는 살림꿀팁",
+   "follow": "20.1만",
+   "followers_live": 205939,
+   "detail": "살림, 청소, 욕실관리, 침구",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    140,
+    7,
+    86,
+    979,
+    87,
+    48
+   ],
+   "median": 87,
+   "posts_measured": 6,
+   "latest": "2026-12-01",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-26",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 4개 50+(140·979·87·86), 48(세탁바구니 3차)·7(여행 꿀템) 미달. 올스텐 식기건조대·욕실정리대·스텐 세탁바구니 공구 — 욕실·주방 적합 최상.",
+   "dm_note": "올스텐 식기건조대·욕실 정리대 공구 계정 — 기준 완화 시 1순위.",
+   "miss_reason": "48·7 2건 미달"
+  },
+  {
+   "source": "new348",
+   "grade": "참고",
+   "fit": "상",
+   "row": 1597,
+   "id": "doroom_ing",
+   "name": "살림에디터 두룸 | 정두미",
+   "follow": "15.7만",
+   "followers_live": 156465,
+   "detail": "살림, 욕실관리, 정리수납",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    138,
+    136,
+    117,
+    1455,
+    31,
+    23
+   ],
+   "median": 136,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-26",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 4개 50+(138·136·117·1,455), 31·23 미달. '세면대 공간' 정리 제품을 직접 기획·오픈, 세탁실 동선 콘텐츠 — 욕실·세면대 전문.",
+   "dm_note": "세면대 정리 제품을 직접 만드는 살림에디터 — 물막이 처마와 공간이 겹침.",
+   "miss_reason": "31·23 2건 미달"
+  },
+  {
+   "source": "new348",
+   "grade": "참고",
+   "fit": "상",
+   "row": 2009,
+   "id": "hometick2023",
+   "name": "홈틱 🏠",
+   "follow": "11.7만",
+   "followers_live": 122240,
+   "detail": "살림, 인테리어",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    164,
+    469,
+    0,
+    1254,
+    47,
+    126
+   ],
+   "median": 164,
+   "posts_measured": 6,
+   "latest": "2026-11-30",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-10-30",
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "basis": "6개 중 4개 50+(164·469·1,254·126), 47(근접)·0(공구 마감) 미달. '틈막이' 2년 사용 후기(1,254), 투명 수납함 공구 — 틈·물막이 맥락 직결.",
+   "dm_note": "틈막이를 2년 써본 계정 — '물막이' 카테고리 설명이 가장 쉬움.",
+   "miss_reason": "47·0 2건 미달"
+  },
+  {
+   "source": "new348",
+   "grade": "참고",
+   "fit": "상",
+   "row": 2209,
+   "id": "remignon_salrim",
+   "name": "르미뇽살림 | 이현서",
+   "follow": "21.2만",
+   "followers_live": 232384,
+   "detail": "정리, 살림, 주방",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    59,
+    29,
+    0,
+    163,
+    0,
+    47
+   ],
+   "median": 47,
+   "posts_measured": 6,
+   "latest": "2026-12-02",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-09",
+    "dashboard_campaign": true,
+    "dashboard_num": 22
+   },
+   "basis": "6개 중 2개 50+(163·59), 29·47·0·0. '틈틈정리' 시리즈로 스토피아 욕실 정리템 3종 OPEN(12/2), 디어커스X오늘의집 기획전 11/30 진행. ※디어커스 진행 중.",
+   "dm_note": "욕실 정리 전문 + 디어커스 기획전 진행 계정 — 정량만 낮음.",
+   "miss_reason": "2/6만 50+ (0·0·29·47)"
+  },
+  {
+   "source": "new348",
+   "grade": "참고",
+   "fit": "상",
+   "row": 2220,
+   "id": "2floor.home",
+   "name": "이층집살림ㅣ신유미",
+   "follow": "6.1만",
+   "followers_live": 61740,
+   "detail": "살림, 수납, 청소",
+   "cats": [
+    "리빙"
+   ],
+   "comments": [
+    29,
+    148,
+    4,
+    182,
+    58,
+    25
+   ],
+   "median": 58,
+   "posts_measured": 6,
+   "latest": "2026-11-29",
+   "dearcus_history": {
+    "sheet_product": "디어커스 뱀부500 화장지",
+    "sheet_date": "2026-11-09",
+    "dashboard_campaign": true,
+    "dashboard_num": 40
+   },
+   "basis": "6개 중 2개 50+(148·182), 29·4·25·58 미달. 올스텐 확장 식기건조대·바스헬퍼 공구, 디어커스 대나무 휴지 콘텐츠 게시(11/18·11/22). ※디어커스 진행 중.",
+   "dm_note": "좁은 주방 살림 전문 + 디어커스 휴지 공구 진행 — 정량 미달.",
+   "miss_reason": "2/6만 50+ (4·25·29·58)",
+   "dash_memo": "최근 게시물 10/29(스텐 빨래바구니 막차) — 30일 이내 활동 확인"
+  },
+  {
+   "row": 1614,
+   "id": "apricot_tree11",
+   "name": "살구홈🍑ㅣ살구빛 설렘가득한 살림템 :)",
+   "follow": "12.7만",
+   "followers": 151230,
+   "detail": "살림",
+   "prior": null,
+   "latest": "2026-12-02",
+   "comments": [
+    33,
+    97,
+    290,
+    44,
+    256,
+    4
+   ],
+   "median": 70.5,
+   "avg": 120.7,
+   "cats": {
+    "리빙": "✔️"
+   },
+   "grade": "참고",
+   "basis": "6개 중 4개 50+ (98·291·256·44), 미달 2건(33·4). 중앙값 98. 가습기·모슈 푸드자·수납 트롤리 등 살림 소품 공구 전문 — 상품 적합도 최상급이나 쿠팡파트너스 병행 비중 높음",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "dm_note": "살림 소품 공구 전문 — 물막이 처마도 소품 라인으로 자연스럽게. 쿠팡 병행 비중 확인.",
+   "miss_reason": "6개 중 4개 50+ (98·291·256·44), 미달 2건(33·4). 중앙값 98. 가습기·모슈 푸드자",
+   "posts_measured": 6
+  },
+  {
+   "row": 564,
+   "id": "du_ri_nee",
+   "name": "두리니 [청소반장] 김연주",
+   "follow": "15만",
+   "followers": 152835,
+   "detail": "영유아, 청소, 요리",
+   "prior": "아넬라 과일퓨레",
+   "latest": "2026-12-01",
+   "comments": [
+    15,
+    125,
+    56,
+    89,
+    479,
+    0
+   ],
+   "median": 72.5,
+   "avg": 127.3,
+   "cats": {
+    "리빙": "✔️",
+    "육아": "✔️",
+    "식품": "✔️"
+   },
+   "grade": "참고",
+   "basis": "6개 중 4개 50+ (125·56·89·479), 미달 2건(15·0). 중앙값 72.5. 청소반장 컨셉, \"공중부양 설거지통\" 공구 이력까지 있어 상품 적합도 높음",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "dm_note": "청소반장 컨셉 + 공중부양 설거지통 공구 이력 — 물기·물때 소구 최적.",
+   "miss_reason": "6개 중 4개 50+ (125·56·89·479), 미달 2건(15·0). 중앙값 72.5. 청소반장 컨셉,",
+   "posts_measured": 6
+  },
+  {
+   "row": 1606,
+   "id": "saedek_oins",
+   "name": "오인스",
+   "follow": "30.1만",
+   "followers": 314216,
+   "detail": "집밥, 주방, 살림",
+   "prior": "홍익상회",
+   "latest": "2026-12-02",
+   "comments": [
+    10,
+    410,
+    111,
+    58,
+    15,
+    3
+   ],
+   "median": 36.5,
+   "avg": 101.2,
+   "cats": {
+    "리빙": "✔️",
+    "식품": "✔️"
+   },
+   "grade": "참고",
+   "basis": "6개 중 3개 50+ (411·111·58), 미달 3건(10·15·3). 중앙값 58. 리빙·주방·살림루틴, 12월 공구 캘린더 운영하는 정식 공구 주최자",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "dm_note": "12월 공구 캘린더를 운영하는 계정 — 캘린더에 끼워 넣는 방식으로 제안.",
+   "miss_reason": "6개 중 3개 50+ (411·111·58), 미달 3건(10·15·3). 중앙값 58. 리빙·주방·살림루틴",
+   "posts_measured": 6
+  },
+  {
+   "row": 559,
+   "id": "mukohbora",
+   "name": "먹어보라 • 신혼 요리 살림",
+   "follow": "11.5만",
+   "followers": 118938,
+   "detail": "살림, 집밥",
+   "prior": "홍익상회",
+   "latest": "2026-12-01",
+   "comments": [
+    22,
+    25,
+    111,
+    696,
+    107,
+    7
+   ],
+   "median": 66.0,
+   "avg": 161.3,
+   "cats": {
+    "식품": "✔️"
+   },
+   "grade": "참고",
+   "basis": "6개 중 3개 50+ (111·696·107), 미달 3건(22·25·7). 중앙값 66. 신혼 요리·살림, 담치락 밀폐용기·주방 디스펜서 등 주방템 공구",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "dm_note": "신혼 주방템 공구 계정 — 밀폐용기·디스펜서 라인에 물막이 추가.",
+   "miss_reason": "6개 중 3개 50+ (111·696·107), 미달 3건(22·25·7). 중앙값 66. 신혼 요리·살림,",
+   "posts_measured": 6
+  },
+  {
+   "row": 1186,
+   "id": "2a.mom_",
+   "name": "투아맘",
+   "follow": "4.4만",
+   "followers": 45493,
+   "detail": "영유아, 살림",
+   "prior": "아넬라 과일퓨레",
+   "latest": "2026-12-01",
+   "comments": [
+    6,
+    166,
+    73,
+    188,
+    16,
+    94
+   ],
+   "median": 83.5,
+   "avg": 90.5,
+   "cats": {
+    "리빙": "✔️",
+    "육아": "✔️"
+   },
+   "grade": "참고",
+   "basis": "6개 중 4개 50+ (166·73·188·94), 미달 2건(6·16). 중앙값 83.5. 육아살림템 공구 주최(투아맘X주니 수저) — 팔로워 4.4만으로 규모 작음",
+   "source": "prev239",
+   "fit": "상",
+   "dearcus_history": {
+    "sheet_product": null,
+    "sheet_date": null,
+    "dashboard_campaign": false,
+    "dashboard_num": null
+   },
+   "dm_note": "육아살림 공구 주최 — 규모는 작지만 주방 소품 반응이 좋음.",
+   "miss_reason": "6개 중 4개 50+ (166·73·188·94), 미달 2건(6·16). 중앙값 83.5. 육아살림템 공구",
+   "posts_measured": 6
+  }
+ ],
+ "excluded": {
+  "요리·레시피": [
+   "miracle_eunju119",
+   "dareum_bap",
+   "easy.__.cook",
+   "ddrecipe",
+   "2seo.ne___",
+   "deng.cook",
+   "jjeopdaejang",
+   "jjundy_cook",
+   "yobbange_",
+   "k.mignon___"
+  ],
+  "육아·교육 단독": [
+   "jjoymom.9oo",
+   "march_home__",
+   "bom.dong__",
+   "pdjin",
+   "seosoop_",
+   "applemom.s",
+   "weekndhome",
+   "y.y_world",
+   "luv_yunworld",
+   "uuj.haus",
+   "memmem_home",
+   "yoonbomida",
+   "yooswoop",
+   "do_ha0720",
+   "cocojin520"
+  ],
+  "익명·정보 큐레이션": [
+   "seoyseoa.pping",
+   "home_d.one",
+   "salimddak",
+   "bauhome_official",
+   "jay._.mom"
+  ],
+  "쿠팡 위주·잡화": [
+   "housekeeping_king",
+   "doongx2_mom"
+  ],
+  "자사 브랜드": [
+   "simplefty"
+  ],
+  "광고·협찬만": [
+   "kc170512"
+  ],
+  "공구 이력 전무·셀러교육": [
+   "mang9mee",
+   "paorang73"
+  ],
+  "여행·호텔": [
+   "dew_with_you"
+  ],
+  "적합 중": [
+   "bonbon.atelier22"
+  ]
+ },
+ "method": "비로그인 임베드 실측(ig_verify_embed.py, 최근 6개, 10/01 이전 제외). 신규 후보 44명 중 31명은 프로필 링크 직접 실사(09pangpang default_link_url), 13명은 게시물 본문 공구 공지로 판정. 바이오는 확인 불가(규칙 A 미확인). 자사몰 확인 필요: wiz_home_, self_interior, _kiki_mom.",
+ "unverified_blocked": [
+  "bomzipsa",
+  "da_da__mom",
+  "calin_khj",
+  "hyoil.kim1",
+  "home_jung_li",
+  "borami_home",
+  "along_recipe",
+  "my_zipcode",
+  "heehee_skylounge",
+  "ok._mommy",
+  "haram.table",
+  "s2_saaaarang"
+ ],
+ "dormant": {
+  "modely_yy": "2026-07-01",
+  "salim__dog": "2026-03-18",
+  "rolihome_": "2026-11-01",
+  "nunurabbit": "2026-10-01",
+  "muzipsa_home": "2026-07-03",
+  "baggana_": "2026-10-06",
+  "lazy.salim": "2025-10-31"
+ },
+ "cautions": [
+  "wiz_home_: [위즈홈 제작] 자체 상품+자사 CS → 자사몰 성격 확인 필요",
+  "self_interior: 링크에 오후살림 상품 전체보기 → 자체 상품 라인 여부 확인",
+  "_kiki_mom: 대시보드 메모 자체제작 바인더 병행(대표 겸업)",
+  "salad__lee·sallimplus·remignon_salrim·2floor.home: 디어커스 최근/현재 진행 → 중복 제안 간격 조율"
+ ]
+}
