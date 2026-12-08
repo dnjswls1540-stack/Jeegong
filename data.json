@@ -87,7 +87,64 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261208-1",
+          "text": "칠공이사 SEO 재측정",
+          "title": "칠공이사 SEO 재측정",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-2",
+          "text": "럭키지후 샘플 추가 요청",
+          "title": "럭키지후 샘플 추가 요청",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-3",
+          "text": "디어커스 처마 제안 20명",
+          "title": "디어커스 처마 제안 20명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-4",
+          "text": "스레드 업로드",
+          "title": "스레드 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-5",
+          "text": "광고 세팅",
+          "title": "광고 세팅",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-6",
+          "text": "어사이드 블로그 이전",
+          "title": "어사이드 블로그 이전",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261208-7",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [
         "원천징수 신고 준비 (10일 마감) (09:00)",
         "[공구] 라복밤비 아넬라 과일퓨레 진행 (종일(~12/9))",
