@@ -72,6 +72,70 @@
       "todomateTodos": [
         {
           "id": "t-20261209-1",
+          "text": "디어커스 처마 제안 20명",
+          "title": "디어커스 처마 제안 20명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-2",
+          "text": "광고 세팅",
+          "title": "광고 세팅",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-3",
+          "text": "상품 소싱 톡톡",
+          "title": "상품 소싱 톡톡",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-4",
+          "text": "원천징수 신고",
+          "title": "원천징수 신고",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-5",
+          "text": "스레드 업로드",
+          "title": "스레드 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-6",
+          "text": "네이버 블로그 업로드",
+          "title": "네이버 블로그 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-7",
+          "text": "케이스키니 제안 15명",
+          "title": "케이스키니 제안 15명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-8",
+          "text": "바이어트 발주",
+          "title": "바이어트 발주",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261209-9",
           "text": "듀오링고 일본어 2개",
           "title": "듀오링고 일본어 2개",
           "category": "자기계발",
