@@ -69,7 +69,16 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261209-1",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [
         "[공구] 라복밤비 아넬라 과일퓨레 진행 (종일(~12/9))",
         "[공구] 단소네 아넬라 과일퓨레 진행 (종일(~12/11))",
