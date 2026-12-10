@@ -1,5 +1,5 @@
 // =========================================================
-// 지공의 페이노트 > 광고 (2026-12-01) — 로그인해야 보이는 비공개 화면
+// 지공의 페이노트 > 광고 (2026-12-01) · 광고 운영 (2026-12-10) — 로그인해야 보이는 비공개 화면
 //   판매 페이지 CCTV(Supabase 'jeegong-paynote-cctv')의 집계 숫자만 받아 그린다.
 //   서버(Edge Function 'report')가 대시보드 로그인 토큰으로 소유자(ops_is_owner)를 확인한 뒤에만 숫자를 준다.
 //   방문 기록 원본·개인정보는 받지 않는다. app.js 의 escapeHtml, ops.js 의 window.opsAuthToken 을 쓴다.
@@ -147,6 +147,70 @@
       + '차이가 크다고 그 칸이 구매의 원인이라는 뜻은 아닙니다. 버튼을 누르러 내려가다 지나친 칸도 높게 나옵니다.');
   }
 
+
+  // ---------- 광고 운영 (2026-12-10) ----------
+  // 매일 10:30 PC의 브리핑(지공의페이노트 마케팅/brief/run.mjs)이 판정까지 끝낸 결과(report 응답의 ops)를 그린다.
+  // 규칙 원본: 지공의페이노트 마케팅/reports/2026-12-09-맘타겟-광고세팅-운영기록.md 1절 위임 지침, 5절.
+  function opsView(o) {
+    if (!o) return '<p class="ops-empty">아직 브리핑 결과가 없어요. PC에서 매일 10:30 브리핑이 돌면 채워져요.</p>';
+    const d = o.data, c = d.campaign, ads = (c && c.ads) || [];
+    const sumK = (k) => ads.reduce((t, a) => t + (a[k] || 0), 0);
+    const stat = (l, v, s) => `<div class="ops-stat"><span>${l}</span><strong>${v}</strong>${s ? `<em class="pn-prod">${s}</em>` : ''}</div>`;
+    const head = `<p class="pn-note">${c ? esc(c.name) + ' · 게시 ' + esc(c.start) + ' · ' : ''}${esc(d.yday)}까지 숫자 · ${esc(new Date(o.updated_at).toLocaleString('ko-KR'))} 갱신</p>`
+      + (d.warns && d.warns.length ? `<p class="pn-warn">⚠️ ${d.warns.map(esc).join('<br>⚠️ ')}</p>` : '');
+
+    const base = stat('최근 7일 CLASS 매출', won(d.w.revenue), `광고 전 기준선 주 300,000원 · ${n0(d.w.orders)}건`);
+    const over = c
+      ? `<p class="pn-verdict">${esc(c.verdict)}</p><div class="ops-stats pn-stats">
+          ${stat(`누적 광고비 · ${c.day}일 차`, won(c.spend), `<span class="pn-bar-track pn-cap"><span class="pn-bar-fill" style="width:${Math.min(100, (c.spend / c.cap) * 100)}%"></span></span>1차 상한 ${won(c.cap)}의 ${Math.round((c.spend / c.cap) * 100)}%`)}
+          ${stat('광고로 온 구매', `${n0(c.orders)}건 <small>${won(c.revenue)}</small>`, c.orders ? '건당 ' + won(c.spend / c.orders) : '')}
+          ${stat('ROAS', c.spend ? Math.round((c.revenue / c.spend) * 100) + '%' : '–', '손익분기 112% · 목표 145%')}
+          ${base}</div>`
+      : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 게시일을 brief/config.json 의 start 에 적으면 여기부터 채워져요.</p>
+         <div class="ops-stats pn-stats">${stat('어제 CLASS 방문', n0(d.y.visits), '구매 버튼 ' + n0(d.y.buy_clicks))}${stat('어제 결제', n0(d.y.orders) + '건', won(d.y.revenue))}${base}</div>`;
+
+    const steps = c
+      ? [['광고 링크 클릭', sumK('clicks')], ['CLASS 도착', sumK('visits')], ['구매 버튼', sumK('buyClicks')], ['결제', c.orders]]
+      : [['CLASS 방문', d.period.summary.visits], ['구매 버튼', d.period.summary.buy_clicks], ['결제', d.period.summary.orders]];
+    const fmax = Math.max(1, ...steps.map((s) => s[1]));
+    const funnel = `<div class="pn-bars">${steps.map(([n, v], i) => `<div class="pn-bar-row pn-funnel">
+        <span class="pn-bar-name">${n}</span><span class="pn-bar-track"><span class="pn-bar-fill" style="width:${(v / fmax) * 100}%"></span></span>
+        <span class="pn-bar-num">${n0(v)}${i ? ' · ' + pct(v, steps[i - 1][1]) : ''}</span></div>`).join('')}</div>`;
+
+    const pts = ads.filter((a) => a.impressions && a.visits);
+    let map = '<p class="ops-empty">광고비 입력과 도착 기록이 쌓이면 소재가 점으로 찍혀요. 오른쪽 아래(클릭률 높고 도착당 비용 낮음)일수록 좋은 소재예요.</p>';
+    if (pts.length) {
+      const W = 560, H = 280, P = 44, xs = pts.map((a) => a.clicks / a.impressions), ys = pts.map((a) => a.spend / a.visits);
+      const xm = Math.max(...xs) * 1.2, ym = Math.max(...ys) * 1.2, sm = Math.max(...pts.map((a) => a.spend));
+      const X = (v) => P + (v / xm) * (W - P * 1.5), Y = (v) => H - P - (v / ym) * (H - P * 1.5), R = (a) => 6 + 16 * Math.sqrt(a.spend / sm);
+      map = `<svg viewBox="0 0 ${W} ${H}" class="pn-map" role="img" aria-label="소재 지도">
+        <line x1="${P}" y1="${H - P}" x2="${W - P / 2}" y2="${H - P}" class="pn-axis"/><line x1="${P}" y1="${P / 2}" x2="${P}" y2="${H - P}" class="pn-axis"/>
+        <text x="${W - P / 2}" y="${H - P + 26}" text-anchor="end" class="pn-alab">클릭률 →</text><text x="${P - 6}" y="${P / 2 - 6}" class="pn-alab">↑ 도착당 비용 (최대 ${won(ym)})</text>
+        ${pts.map((a, i) => `<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="${R(a)}" class="pn-pt${a.signals.length ? ' pn-pt--warn' : ''}"><title>${esc(a.ad)} · 클릭률 ${pct(a.clicks, a.impressions)} · 도착당 ${won(ys[i])} · 지출 ${won(a.spend)}</title></circle>
+          <text x="${X(xs[i])}" y="${Y(ys[i]) - R(a) - 5}" text-anchor="middle" class="pn-plab">${esc(a.ad)}</text>`).join('')}</svg>`;
+    }
+
+    const cards = ads.length ? `<div class="pn-adcards">${ads.map((a) => `<div class="pn-adcard${a.signals.length ? ' pn-adcard--warn' : ''}">
+        <b>${esc(a.ad)}</b><span class="pn-admemo">${a.memo ? esc(a.memo) : '가설 미기록'}</span>
+        <dl><dt>지출</dt><dd>${won(a.spend)}</dd><dt>클릭률</dt><dd>${pct(a.clicks, a.impressions)}</dd><dt>도착</dt><dd>${n0(a.visits)}</dd>
+        <dt>도착당</dt><dd>${a.visits ? won(a.spend / a.visits) : '–'}</dd><dt>구매 버튼</dt><dd>${n0(a.buyClicks)}</dd><dt>구매</dt><dd>${n0(a.orders)}</dd></dl>
+        <span class="pn-adsig">${a.signals.length ? '교체 신호: ' + esc(a.signals.join(', ')) : a.first ? '켠 날 ' + esc(a.first) : ''}</span></div>`).join('')}</div>`
+      : '<p class="ops-empty">게시 후 소재별 성적표가 생겨요. 만든 이유(가설)는 brief/config.json 의 ads 에 적어요.</p>';
+
+    const tl = (d.timeline || []).slice().reverse();
+    const timeline = tl.length ? `<div class="pn-table pn-table--tl" role="table">
+        <div class="pn-tr pn-th" role="row"><span>날짜</span><span>태그</span><span>내용</span></div>
+        ${tl.map((r) => `<div class="pn-tr" role="row"><span>${esc(r[0])}</span><span><em class="pn-tag">${esc(r[1])}</em></span><span>${esc(r[2])}${r[3] ? `<em class="pn-tl-src">${esc(r[3])}</em>` : ''}</span></div>`).join('')}
+      </div>` : empty;
+
+    return head
+      + card('개요', '오늘 판정', over, '판정 규칙: 1~3일 차 수정 금지 → 7일 차까지 관찰 → 구매 3건 이상 + 건당 8.9만 원 이하면 +20% 증액, 손익분기 넘었는데 구매 0건이면 교체·중단 검토. 구매는 아임웹 주문(UTM) 기준이고 메타 ROAS는 쓰지 않아요.')
+      + card('사람이 흘러가는 길', c ? '이 캠페인 광고로 들어온 사람' : '최근 7일 CLASS 전체', funnel, '오른쪽 %는 바로 앞 단계에서 넘어온 비율. 상세페이지에서 바로 산 주문은 구매 버튼을 거치지 않아 100%를 넘을 수 있어요.')
+      + card('소재 지도', '가로 클릭률 · 세로 도착당 비용 · 원 크기 지출', map, '주황 = 교체 신호가 뜬 소재. 점에 마우스를 올리면 숫자가 보여요. 시간대·요일은 "광고" 화면 아래쪽에 있어요.')
+      + card('소재 카드', '소재별 성적표', cards, '교체 신호: 켠 지 7일 지난 소재가 빈도 3 이상 / 클릭률 3일 연속 30%↓ / 광고비 11.5만 원 넘었는데 구매 0건.')
+      + card('타임라인', '운영기록 6-1절', timeline, '태그: [출발] 게시 · [소재] 소재 변경 · [예산] 예산 변경 · [판정] 점검 결과 · [광고외] 광고 아닌 유입 · [지시] 원진님 지시 · [메모] 기타');
+  }
+
   function toolbar() {
     const p = (k, t) => `<button type="button" class="btn-campaign-tab${S.preset === k ? ' active' : ''}" data-pn="preset" data-k="${k}">${t}</button>`;
     return `<div class="ops-toolbar pn-toolbar">
@@ -171,9 +235,10 @@
       return;
     }
     if (S.error === 'not_owner') { el.innerHTML = '<div class="ops-login"><strong>이 계정은 소유자로 등록되지 않아 볼 수 없어요.</strong></div>'; return; }
-    el.innerHTML = toolbar()
-      + (S.error ? `<p class="ops-empty">${esc(S.error)} · 잠시 뒤 새로고침해 주세요.</p>` : '')
-      + (S.data ? adsView() : (S.loading ? '<p class="ops-empty">불러오는 중…</p>' : ''));
+    const err = S.error ? `<p class="ops-empty">${esc(S.error)} · 잠시 뒤 새로고침해 주세요.</p>` : '';
+    const wait = S.loading ? '<p class="ops-empty">불러오는 중…</p>' : '';
+    if (S.sub === 'ops') { el.innerHTML = err + (S.data ? opsView(S.data.ops) : wait); return; }
+    el.innerHTML = toolbar() + err + (S.data ? adsView() : wait);
   }
 
   // ---------- 이벤트 ----------
