@@ -69,7 +69,72 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261210-1",
+          "text": "디어커스 처마 제안 20명",
+          "title": "디어커스 처마 제안 20명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-2",
+          "text": "케이스니키 제안 15명",
+          "title": "케이스니키 제안 15명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-3",
+          "text": "바이어트 정산서 작성",
+          "title": "바이어트 정산서 작성",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-4",
+          "text": "광고 세팅",
+          "title": "광고 세팅",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-5",
+          "text": "네이버 블로그 업로드",
+          "title": "네이버 블로그 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-6",
+          "text": "희야 주문건 확인",
+          "title": "희야 주문건 확인",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-7",
+          "text": "스레드 자동화 만들기",
+          "title": "스레드 자동화 만들기",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261210-8",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [
         "[공구] 단소네 아넬라 과일퓨레 진행 (종일(~12/11))",
         "[공구] 베베설 울렌부츠 진행 (종일(~12/13))",
