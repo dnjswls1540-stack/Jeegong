@@ -138,3 +138,6 @@
   .pn-scroll .pn-svg { min-width: 760px; }
   .pn-hm-row { grid-template-columns: 44px repeat(24, minmax(0, 1fr)) 26px; gap: 1px; }
 }
+.pn-thumb { opacity: .85; }
+.pn-pt--img { fill-opacity: .12; stroke-width: 2.5; }
+.pn-plab { paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; }

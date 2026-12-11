@@ -204,15 +204,17 @@
     const W = 560, H = 400, L = 52, T = 22, R = 16, B = 34;
     const xs = pts.map((a) => a.clicks / a.impressions), ys = pts.map((a) => a.spend / a.visits);
     const xm = nice(Math.max(...xs) * 1.1), ym = nice(Math.max(...ys) * 1.1), sm = Math.max(...pts.map((a) => a.spend));
-    const X = (v) => L + (v / xm) * (W - L - R), Y = (v) => T + (v / ym) * (H - T - B), Rad = (a) => 9 + 22 * Math.sqrt(a.spend / sm);
+    const X = (v) => L + (v / xm) * (W - L - R), Y = (v) => T + (v / ym) * (H - T - B), Rad = (a) => 16 + 26 * Math.sqrt(a.spend / sm);
     const tick = (f) => `<line x1="${X(xm * f)}" x2="${X(xm * f)}" y1="${T}" y2="${H - B}" class="pn-grid-l"/><text x="${X(xm * f)}" y="${H - B + 16}" text-anchor="middle" class="pn-alab">${Math.round(xm * f * 1000) / 10}%</text>
       <line x1="${L}" x2="${W - R}" y1="${Y(ym * f)}" y2="${Y(ym * f)}" class="pn-grid-l"/><text x="${L - 6}" y="${Y(ym * f) + 4}" text-anchor="end" class="pn-alab">${short(ym * f)}</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" class="pn-svg" role="img" aria-label="소재 지도">
+      <defs><filter id="pn-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter>${pts.map((a, i) => `<clipPath id="pn-clip${i}"><circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="${Rad(a)}"/></clipPath>`).join('')}</defs>
       ${[0, 0.5, 1].map(tick).join('')}
       <text x="${L}" y="12" class="pn-alab">↑ 도착 1명당 비용이 쌈</text><text x="${W - R}" y="${H - 2}" text-anchor="end" class="pn-alab">클릭률 →</text>
       ${pts.map((a, i) => `<g><title>${esc(a.ad)} · 지출 ${won(a.spend)} · 클릭률 ${pct(a.clicks, a.impressions)} · 도착 ${n0(a.visits)}명 · 1명당 ${won(ys[i])} · 구매 ${n0(a.orders)}</title>
-        <circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="${Rad(a)}" class="pn-pt${a.signals.length ? ' pn-pt--warn' : ''}" style="--c:${colorOf(a.ad)}"/>
-        <text x="${X(xs[i])}" y="${Y(ys[i]) + 4}" text-anchor="middle" class="pn-plab">${esc(a.ad.split('_')[0])}</text></g>`).join('')}
+        ${a.thumb ? `<image href="${esc(a.thumb)}" x="${X(xs[i]) - Rad(a)}" y="${Y(ys[i]) - Rad(a)}" width="${Rad(a) * 2}" height="${Rad(a) * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#pn-clip${i})" filter="url(#pn-blur)" class="pn-thumb"/>` : ''}
+        <circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="${Rad(a)}" class="pn-pt${a.thumb ? ' pn-pt--img' : ''}${a.signals.length ? ' pn-pt--warn' : ''}" style="--c:${colorOf(a.ad)}"/>
+        <text x="${X(xs[i])}" y="${Y(ys[i]) + Rad(a) + 14}" text-anchor="middle" class="pn-plab" style="fill:${colorOf(a.ad)}">${esc(a.ad.split('_')[0])}</text></g>`).join('')}
     </svg>` + legend(pts.map((a) => [colorOf(a.ad), a.ad]));
   }
 
