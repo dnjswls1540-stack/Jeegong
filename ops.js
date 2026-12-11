@@ -10,7 +10,7 @@
   const FN_SYNC = SUPABASE_URL + '/functions/v1/ops-sync';
   const BIZ = { gonggu: '공구', paynote: '페이노트', onsess: '온세스' };
   const SET_STATUS = { waiting: '정산 대기', amount: '금액 입력', paid: '입금 확인', done: '완료' };
-  const STAGES = { planned: '제안 예정', proposed: '제안', waiting: '답장 대기', negotiating: '조건 협의', confirmed: '공구 확정', hold: '보류' };
+  const STAGES = { planned: '제안 예정', proposed: '제안', waiting: '답장 대기', negotiating: '조건 협의', confirmed: '공구 확정', hold: '보류', rejected: '거절' };
   const CATS = ['건강', '뷰티', '패션', '리빙', '육아', '식품', '애견', '여행'];
   const ALERT_KIND = {
     settle_late: ['정산 지연', 'settle'], settle_due: ['정산 예정', 'settle'], event_end: ['공구 종료', 'events'],
@@ -422,7 +422,7 @@
       ${sourcingForm()}
       ${list.length ? list.map((r) => {
         const url = safeUrl(r.url);
-        const follow = r.follow_up_date && r.stage !== 'confirmed' && r.stage !== 'hold';
+        const follow = r.follow_up_date && r.stage !== 'confirmed' && r.stage !== 'hold' && r.stage !== 'rejected';
         return `<div class="ops-row">
           <div class="ops-row-main"><span class="ops-chip">${esc(r.category)}</span>
             ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(r.product)}</b> ↗</a>` : `<b>${esc(r.product)}</b>`} <span class="ops-muted">${esc(r.brand)}</span>

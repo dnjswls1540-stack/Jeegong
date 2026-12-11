@@ -548,6 +548,7 @@ async function initApp() {
   restoreLocalTodosState(currentBriefingId);
   setupTheme();
   setupNavigation();
+  restoreSavedView();
   updateWorkButtonUI();
   setupInteractions();
   setupAiRoomWidget();
@@ -616,6 +617,12 @@ function updateThemeIcon(theme) {
 }
 
 // Navigation (Desktop Sidebar & Mobile Segmented Tabs)
+const VIEW_KEY = 'jeegong_current_view';
+function restoreSavedView() {
+  let v = null;
+  try { v = localStorage.getItem(VIEW_KEY); } catch (e) {}
+  if (v && v !== 'today-view' && document.getElementById(v) && document.querySelector('.nav-item[data-view="' + v + '"]')) window.switchNavView(v);
+}
 function setupNavigation() {
   const navItems = document.querySelectorAll('.nav-item');
   const mobileTabBtns = document.querySelectorAll('.mobile-tab-btn');
@@ -642,6 +649,7 @@ function setupNavigation() {
   };
 
   function switchView(viewId) {
+    try { localStorage.setItem(VIEW_KEY, viewId); } catch (e) {} // 새로고침해도 보던 화면 유지
     navItems.forEach(n => {
       const active = n.dataset.view === viewId;
       n.classList.toggle('active', active);
