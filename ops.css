@@ -38,15 +38,20 @@
 
 /* 상단 마감 알림 */
 .ops-alert-bar { margin-bottom: 16px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
-.ops-alert-head { font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.ops-alert-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ops-alert-toggle { flex: 1; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--text-primary); text-align: left; cursor: pointer; }
+.ops-alert-toggle:disabled { cursor: default; color: var(--text-secondary); }
 .ops-alert-head b { color: var(--accent-red-text); }
-.ops-alert-bar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ops-alert { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 12.5px; cursor: pointer; border-left: 3px solid var(--accent-yellow); background: var(--accent-yellow-light); color: var(--text-primary); }
+.ops-alert-bar ul[hidden] { display: none; }
+.ops-alert-bar ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ops-alert { display: grid; grid-template-columns: 96px 1fr auto auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 12.5px; cursor: pointer; border-left: 3px solid var(--accent-yellow); background: var(--accent-yellow-light); color: var(--text-primary); }
 .ops-alert--danger { border-left-color: var(--accent-red); background: var(--accent-red-light); }
 .ops-alert-kind { font-weight: 700; }
 .ops-alert-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ops-alert-due { font-weight: 600; white-space: nowrap; }
 .ops-alert--danger .ops-alert-due { color: var(--accent-red-text); }
+.ops-alert-x { width: 28px; height: 28px; margin: -4px -4px -4px 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-secondary); font-size: 13px; line-height: 1; cursor: pointer; }
+.ops-alert-x:hover { background: var(--bg-card); color: var(--text-primary); }
 
 /* 정산·매출 */
 .ops-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -136,7 +141,7 @@
   .ops-field--wide { grid-column: 1 / -1; }
   .ops-row { grid-template-columns: 1fr; gap: 8px; }
   .ops-row-nums { flex-wrap: wrap; white-space: normal; }
-  .ops-alert { grid-template-columns: 1fr auto; }
+  .ops-alert { grid-template-columns: 1fr auto auto; }
   .ops-alert-title { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
   .ops-tr { grid-template-columns: 1fr 1fr; }
   .ops-th { display: none; }

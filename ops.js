@@ -174,18 +174,30 @@
   const options = (map, cur) => Object.entries(map).map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
 
   // ---------- 상단 마감 알림 ----------
+  // shortcut: 접기·숨김은 이 기기에만 저장, 기기 간 공유가 필요하면 Supabase 테이블로 옮긴다
+  const ALERT_FOLD_KEY = 'jeegong_ops_alert_folded', ALERT_HIDE_KEY = 'jeegong_ops_alert_hidden';
+  const alertKey = (a) => [a.kind, a.ref_id, a.due_date].join('|'); // 마감일이 바뀌거나 '지남'으로 넘어가면 다시 보인다
+  const hiddenAlerts = () => { try { return JSON.parse(lsGet(ALERT_HIDE_KEY)) || []; } catch (e) { return []; } };
   function renderAlerts() {
     const el = document.getElementById('ops-alert-bar');
     if (!el) return;
     if (!ready() || !S.alerts.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    const danger = S.alerts.filter((a) => a.level === 'danger').length;
-    el.innerHTML = `<div class="ops-alert-head">⏰ 마감 알림 ${S.alerts.length}건${danger ? ` · <b>지난 마감 ${danger}건</b>` : ''}</div>
-      <ul>${S.alerts.map((a) => {
+    const hidden = hiddenAlerts();
+    const list = S.alerts.filter((a) => !hidden.includes(alertKey(a)));
+    const hiddenCount = S.alerts.length - list.length;
+    const open = list.length > 0 && lsGet(ALERT_FOLD_KEY) !== '1';
+    const danger = list.filter((a) => a.level === 'danger').length;
+    el.innerHTML = `<div class="ops-alert-head">
+        <button type="button" class="ops-alert-toggle" data-ops="alert-fold" aria-expanded="${open}"${list.length ? '' : ' disabled'}>${list.length ? `<span aria-hidden="true">${open ? '▾' : '▸'}</span> ` : ''}⏰ 마감 알림 ${list.length}건${danger ? ` · <b>지난 마감 ${danger}건</b>` : ''}</button>
+        ${hiddenCount ? `<button type="button" class="ops-link" data-ops="alert-restore">숨긴 ${hiddenCount}건 되돌리기</button>` : ''}
+      </div>
+      <ul${open ? '' : ' hidden'}>${list.map((a) => {
         const [label, sub] = ALERT_KIND[a.kind] || [a.kind, 'dm'];
         return `<li class="ops-alert ops-alert--${a.level}" data-ops="goto" data-sub="${sub}">
           <span class="ops-alert-kind">${label}</span><span class="ops-alert-title">${esc(a.title)}</span>
-          <span class="ops-alert-due">${md(a.due_date)} · ${dLabel(a.due_date)}</span></li>`;
+          <span class="ops-alert-due">${md(a.due_date)} · ${dLabel(a.due_date)}</span>
+          <button type="button" class="ops-alert-x" data-ops="alert-hide" data-key="${esc(alertKey(a))}" aria-label="${esc(a.title)} 알림 삭제">✕</button></li>`;
       }).join('')}</ul>`;
   }
 
@@ -646,6 +658,9 @@
     if (!btn) return;
     const { ops: a, id } = btn.dataset;
     if (a === 'logout') return logout();
+    if (a === 'alert-fold') { lsSet(ALERT_FOLD_KEY, lsGet(ALERT_FOLD_KEY) === '1' ? null : '1'); return renderAlerts(); }
+    if (a === 'alert-hide') { lsSet(ALERT_HIDE_KEY, JSON.stringify([...hiddenAlerts(), btn.dataset.key])); return renderAlerts(); }
+    if (a === 'alert-restore') { lsSet(ALERT_HIDE_KEY, null); return renderAlerts(); }
     if (a === 'goto-sales') return window.switchNavView && window.switchNavView('sales-view');
     if (a === 'goto') { if (window.switchNavView) window.switchNavView('gonggu-view'); return setSub(btn.dataset.sub); }
     if (a === 'month') { S.month = shiftMonth(S.month, Number(btn.dataset.n)); return renderSales(); }
