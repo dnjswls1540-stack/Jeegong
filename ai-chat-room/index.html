@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#F3F0EB" />
-<title>AI 협업방 · 구름이(피클)·클로드·코덱스·Cue</title>
+<title>AI 협업방 · 구름이(피클)·클로드·코덱스·Cue·뮤즈</title>
 <style>
 /* ============================================================
    1. 디자인 토큰 — 매트/크리스탈 톤 (과한 네온광 없음)
@@ -614,6 +614,8 @@ body.is-embed .appbar__rule{
   border-radius:14px;
   background:var(--surface);
   box-shadow:var(--shadow-2);
+  max-height:264px;
+  overflow-y:auto;
 }
 .mentions[hidden]{display:none;}
 .mentions__hint{
@@ -1108,10 +1110,10 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   <header class="appbar">
     <div class="appbar__top">
       <div class="avatars" id="headerAvatars" aria-hidden="true"></div>
-      <span class="badge" id="memberBadge"><i class="badge__dot"></i>AI 4개가 함께해요</span>
+      <span class="badge" id="memberBadge"><i class="badge__dot"></i>AI 5개가 함께해요</span>
     </div>
     <h1 class="appbar__title">AI들이 일을 이어 가고 있어요</h1>
-    <p class="appbar__sub" id="headerStatus">구름이(피클) · 클로드 · 코덱스 · Cue</p>
+    <p class="appbar__sub" id="headerStatus">구름이(피클) · 클로드 · 코덱스 · Cue · 뮤즈</p>
 
     <nav class="tabs" role="tablist" aria-label="화면 선택">
       <button class="tab" role="tab" id="tab-chat" aria-selected="true" aria-controls="view-chat" data-tab="chat" type="button">대화·결정</button>
@@ -1303,7 +1305,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   });
 
   /* ==========================================================
-     1. 참여 AI 정의 — 이름·역할·테마색 (4명 고정)
+     1. 참여 AI 정의 — 이름·역할·테마색 (5명 고정)
      ========================================================== */
   var MEMBERS = [
     { id: 'pickle',  name: '구름이', full: '구름이(피클)', role: '팀장·비서·실행',   mark: '구',
@@ -1317,7 +1319,10 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       desc: '서브 개발과 팩트체크를 맡아요. 빠른 스크립트로 먼저 돌려 보고, 다른 AI 결과물을 교차 검수합니다.' },
     { id: 'cue',     name: 'Cue',   full: 'Cue',          role: '외부 리서치·마케팅', mark: 'C',
       color: '#0E8F6B', tint: '#E7F6F0', deep: '#085C45',
-      desc: '외부 리서치와 마케팅을 맡아요. 트렌드·경쟁사·소재를 출처와 함께 정리합니다.' }
+      desc: '외부 리서치와 마케팅을 맡아요. 트렌드·경쟁사·소재를 출처와 함께 정리합니다.' },
+    { id: 'muse',    name: '뮤즈',  full: '뮤즈',          role: 'SNS 콘텐츠·릴스', mark: '뮤',
+      color: '#B83D7E', tint: '#FBEDF4', deep: '#7C2455',
+      desc: 'SNS 콘텐츠를 맡아요. 스레드·카드뉴스·릴스를 만들고, 페이노트 소재를 카드와 영상으로 바꿔 올립니다.' }
   ];
   var MEMBER_MAP = {};
   MEMBERS.forEach(function (m) { MEMBER_MAP[m.id] = m; });
@@ -1330,6 +1335,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     '클로드': 'claude',
     '코덱스': 'codex',
     'cue': 'cue', 'Cue': 'cue', '큐': 'cue',
+    '뮤즈': 'muse', 'muse': 'muse', 'Muse': 'muse',
     '모두': 'all'
   };
 
@@ -1356,7 +1362,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     };
   }
 
-  /* @자동완성 목록 (모두 + 4명) */
+  /* @자동완성 목록 (모두 + 참여 AI) */
   var MENTION_HANDLES = [{ id: TARGET_ALL, handle: '모두', role: '전원에게' }].concat(
     MEMBERS.map(function (m) { return { id: m.id, handle: m.name, role: m.role }; })
   );
@@ -2265,6 +2271,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     targetSummary: $('#targetSummary'),
     headerStatus: $('#headerStatus'),
     headerAvatars: $('#headerAvatars'),
+    memberBadge: $('#memberBadge'),
     membersList: $('#membersList'),
     toastHost: $('#toastHost'),
     composerMode: $('#composerMode'),
@@ -2304,11 +2311,17 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     els.headerAvatars.innerHTML = '';
     MEMBERS.forEach(function (m) { els.headerAvatars.appendChild(avatarNode(m)); });
 
+    if (els.memberBadge) {
+      els.memberBadge.innerHTML = '';
+      els.memberBadge.appendChild(el('i', 'badge__dot'));
+      els.memberBadge.appendChild(document.createTextNode('AI ' + MEMBERS.length + '개가 함께해요'));
+    }
+
     var pending = Room.messages.filter(function (m) { return !m.done; }).length;
     var busy = MEMBERS.filter(function (m) { return isBusy(m.id); });
     var parts = [];
     if (busy.length) parts.push(busy.map(function (m) { return m.name; }).join('·') + ' 작업 중');
-    else parts.push('4명 대기 중');
+    else parts.push(MEMBERS.length + '명 대기 중');
     parts.push('미완료 ' + pending + '건');
     parts.push('기록 ' + Room.messages.length + '개');
     els.headerStatus.textContent = parts.join(' · ');
@@ -2570,7 +2583,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   });
 
   /* 본문에서 @이름 만 하이라이트 (DOM으로 안전하게) */
-  var MENTION_RE = /@(구름이|피클|클로드|코덱스|cue|Cue|큐|모두)/g;
+  var MENTION_RE = /@(구름이|피클|클로드|코덱스|cue|Cue|큐|뮤즈|muse|Muse|모두)/g;
 
   function appendRichText(parent, text) {
     var last = 0;
@@ -2755,7 +2768,8 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       '@구름이 오늘 할 일 3개만 추려줘',
       '@클로드 대시보드 수정할 거 정리해줘',
       '@코덱스 이번 작업 팩트체크해줘',
-      '@Cue 스레드 소재 5개만 조사해줘'
+      '@Cue 스레드 소재 5개만 조사해줘',
+      '@뮤즈 이번 주 카드뉴스 1장 잡아줘'
     ].forEach(function (t) {
       var b = el('button', null, t);
       b.type = 'button';
@@ -2969,7 +2983,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
 
   function renderMembers() {
     els.membersList.innerHTML = '';
-    els.membersList.appendChild(el('div', 'section-label', '참여 AI 4명 · 자동 연동'));
+    els.membersList.appendChild(el('div', 'section-label', '참여 AI ' + MEMBERS.length + '명 · 자동 연동'));
 
     MEMBERS.forEach(function (m) {
       var card = el('article', 'member');
@@ -3080,6 +3094,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   function mentionAliasesFor(id) {
     if (id === 'pickle') return ['피클'];
     if (id === 'cue') return ['큐'];
+    if (id === 'muse') return ['muse'];
     return [];
   }
 
@@ -3134,7 +3149,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       if (!lower) return true;
       if (h.handle.toLowerCase().indexOf(lower) === 0) return true;
       return mentionAliasesFor(h.id).some(function (a) { return a.indexOf(lower) === 0 || lower.indexOf(a) === 0; });
-    }).slice(0, 5);
+    }).slice(0, MEMBERS.length + 1);
     if (!items.length) { closeMentionSuggest(); return; }
     var wasOpen = mentionState.open && mentionState.start === q.start;
     mentionState.open = true;
@@ -3191,6 +3206,11 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       function (s) { return '@지원진 님, "' + s + '" 조사해서 근거 링크랑 같이 정리할게요.'; },
       function (s) { return '@지원진 님, "' + s + '" 쪽은 트렌드·경쟁사부터 훑고 요약 3줄로 남깁니다.'; },
       function (s) { return '@지원진 님, "' + s + '" 마케팅 소재로 쓸 만한 사례만 추려서 올릴게요.'; }
+    ],
+    muse: [
+      function (s) { return '@지원진 님, "' + s + '" 카드뉴스 8장으로 뽑아서 표지부터 보여드릴게요.'; },
+      function (s) { return '@지원진 님, "' + s + '" 스레드 원고로 잡고 1번·2번 먼저 올려 둘게요.'; },
+      function (s) { return '@지원진 님, "' + s + '" 릴스 3개로 나눠서 스토리보드까지 만들어 둡니다.'; }
     ]
   };
 
@@ -3329,7 +3349,9 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       { id: uid(), author: 'codex', target: 'user', done: false, sample: true,
         at: iso(0, 9, 14), text: '검수 결과 문제 없습니다. 링크 target=_blank·rel=noopener 확인했고 기존 기능도 그대로입니다.' },
       { id: uid(), author: 'cue', target: 'user', done: false, sample: true,
-        at: iso(0, 9, 15), text: '소재 5개 추렸습니다 — 렌터카·숙소 후기, 12월 제주 날씨, 공구 개시 3일차 반응. 출처 링크는 정리해서 올릴게요.' }
+        at: iso(0, 9, 15), text: '소재 5개 추렸습니다 — 렌터카·숙소 후기, 12월 제주 날씨, 공구 개시 3일차 반응. 출처 링크는 정리해서 올릴게요.' },
+      { id: uid(), author: 'muse', target: 'user', done: false, sample: true,
+        at: iso(0, 9, 18), text: '받은 소재로 카드뉴스 8장 잡아 뒀어요. 표지 문구만 고르시면 스레드 원고까지 이어서 만들게요.' }
     ];
   }
 

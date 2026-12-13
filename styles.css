@@ -1884,6 +1884,7 @@ body.light-theme .inquiry-content-text {
 .airoom-av[data-tone="claude"] { background: #edf1fd; color: #24409b; }
 .airoom-av[data-tone="codex"] { background: #f1ecfc; color: #432592; }
 .airoom-av[data-tone="cue"] { background: #e7f6f0; color: #085c45; }
+.airoom-av[data-tone="muse"] { background: #fbedf4; color: #7c2455; }
 
 .airoom-panel__titles {
   flex: 1;

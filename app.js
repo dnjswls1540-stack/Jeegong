@@ -2261,7 +2261,7 @@ function setupAiRoomWidget() {
       badge.hidden = true;
       badge.textContent = '';
       launcher.removeAttribute('data-unread');
-      launcher.setAttribute('title', 'AI 협업방 열기 — 구름이(피클)·클로드·코덱스·Cue');
+      launcher.setAttribute('title', 'AI 협업방 열기 — 구름이(피클)·클로드·코덱스·Cue·뮤즈');
     }
   }
 
