@@ -1162,7 +1162,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
         </div>
 
         <div class="composer__foot">
-          <span id="composerMode">로컬 저장 · 데모 응답 켜짐</span>
+          <span id="composerMode">로컬 저장</span>
           <button type="button" id="openSettingsLink">설정</button>
         </div>
       </div>
@@ -1192,7 +1192,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
               <input id="sbKey" type="password" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOi..." />
               <button class="field__peek" type="button" id="peekKey" aria-pressed="false">보기</button>
             </div>
-            <p class="field__note">공개(anon) 키라 페이지에 실려도 안전해요. 실제 보호는 테이블 RLS가 맡습니다.</p>
+            <p class="field__note">공개(anon) 키라 페이지에 실려도 안전해요. 대화는 로그인한 원진님과 비밀 키를 가진 AI만 볼 수 있습니다.</p>
           </div>
           <div class="field">
             <label for="sbRoom">Room ID</label>
@@ -1209,13 +1209,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
 
         <div class="card">
           <h2 class="card__title">동작 방식</h2>
-          <div class="switch">
-            <div>
-              <div class="switch__label">데모 응답</div>
-              <div class="switch__sub">실제 AI 연결 전까지, 지시에 대한 예시 응답을 보여줘요.</div>
-            </div>
-            <button class="toggle" type="button" role="switch" id="demoToggle" aria-checked="true" aria-label="데모 응답"></button>
-          </div>
           <div class="switch">
             <div>
               <div class="switch__label">클라우드 모드</div>
@@ -1383,7 +1376,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     return 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
 
   function fmtTime(iso) {
     var d = new Date(iso);
@@ -1405,11 +1398,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     var y = new Date(now.getTime() - 86400000);
     if (k === dayKey(y)) return '어제 · ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEK[d.getDay()] + ')';
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEK[d.getDay()] + ')';
-  }
-  function shortSnippet(text, max) {
-    var t = String(text).replace(/\s+/g, ' ').trim();
-    if (t.length <= max) return t;
-    return t.slice(0, max) + '…';
   }
   function targetLabel(target) {
     if (target === TARGET_ALL || !target) return '모두에게';
@@ -1560,7 +1548,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     url: PRESET.url,
     anonKey: PRESET.anonKey,
     roomId: PRESET.roomId,
-    demoReplies: true,
     mode: 'cloud'          // 'local' | 'cloud'  (클라우드가 안 되면 자동으로 로컬에 기록하고 재연결을 시도한다)
   };
 
@@ -1666,20 +1653,61 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     };
   }
 
+  /* 협업방은 로그인한 원진님만 읽고 쓴다(2026-12-13). 대시보드(ops.js)와 같은 로그인 세션을 쓰고, 로그인 전이면 null.
+     대시보드 안에 열렸으면 대시보드 함수를 그대로 부르고, 새 탭으로 열렸으면 저장된 세션을 직접 갱신한다. */
+  var OPS_SESSION_KEY = 'jeegong_ops_session';
+  var tokenRefreshing = null;
+
+  function readOpsSession() {
+    try { return JSON.parse(localStorage.getItem(OPS_SESSION_KEY)) || null; } catch (e) { return null; }
+  }
+
+  function roomToken() {
+    try {
+      if (window.parent !== window && window.parent.opsAuthToken) return window.parent.opsAuthToken();
+    } catch (e) { /* 다른 사이트에 삽입된 경우 */ }
+    var ses = readOpsSession();
+    if (!ses) return Promise.resolve(null);
+    if (Date.now() / 1000 < ses.expires_at - 60) return Promise.resolve(ses.access_token);
+    tokenRefreshing = tokenRefreshing || fetch(PRESET.url + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': PRESET.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: ses.refresh_token })
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json().then(function (d) {
+        localStorage.setItem(OPS_SESSION_KEY, JSON.stringify({
+          access_token: d.access_token, refresh_token: d.refresh_token,
+          expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), email: ses.email
+        }));
+        return d.access_token;
+      });
+    }).catch(function () { return null; }).then(function (t) { tokenRefreshing = null; return t; });
+    return tokenRefreshing;
+  }
+
+  /* 로그인 토큰으로 요청한다. 로그인 전이면 요청하지 않고 실패로 넘긴다(로컬 기록 → 로그인 뒤 자동 업로드) */
+  function roomFetch(url, opt) {
+    return roomToken().then(function (token) {
+      Room.needLogin = !token;
+      if (!token) throw new Error('login');
+      opt.headers = Object.assign({}, opt.headers, {
+        'apikey': Room.settings.anonKey, 'Authorization': 'Bearer ' + token
+      });
+      return fetch(url, opt);
+    });
+  }
+
   function makeSupabaseAdapter(settings) {
     var base = String(settings.url || '').replace(/\/+$/, '');
-    var headers = {
-      'apikey': settings.anonKey,
-      'Authorization': 'Bearer ' + settings.anonKey,
-      'Content-Type': 'application/json'
-    };
+    var headers = { 'Content-Type': 'application/json' };
     function q(path) { return base + '/rest/v1/' + path; }
 
     return {
       kind: 'cloud',
       list: function () {
         var url = q('room_messages?room_id=eq.' + encodeURIComponent(settings.roomId) + '&select=*&order=at.asc');
-        return fetch(url, { headers: headers }).then(function (res) {
+        return roomFetch(url, { headers: headers }).then(function (res) {
           if (!res.ok) throw new Error('list ' + res.status);
           return res.json();
         }).then(function (rows) {
@@ -1699,7 +1727,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
           sample: !!msg.sample,
           at: msg.at
         };
-        return fetch(q('room_messages'), {
+        return roomFetch(q('room_messages'), {
           method: 'POST',
           headers: Object.assign({ 'Prefer': 'return=minimal' }, headers),
           body: JSON.stringify(row)
@@ -1709,7 +1737,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
         });
       },
       patch: function (id, patch) {
-        return fetch(q('room_messages?id=eq.' + encodeURIComponent(id)), {
+        return roomFetch(q('room_messages?id=eq.' + encodeURIComponent(id)), {
           method: 'PATCH',
           headers: Object.assign({ 'Prefer': 'return=minimal' }, headers),
           body: JSON.stringify(patch)
@@ -1718,7 +1746,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
         });
       },
       clear: function () {
-        return fetch(q('room_messages?room_id=eq.' + encodeURIComponent(settings.roomId)), {
+        return roomFetch(q('room_messages?room_id=eq.' + encodeURIComponent(settings.roomId)), {
           method: 'DELETE',
           headers: headers
         }).then(function (res) {
@@ -1733,6 +1761,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     messages: [],
     settings: Object.assign({}, DEFAULT_SETTINGS),
     adapter: LocalAdapter,
+    needLogin: false,    // 로그인 전이라 클라우드를 못 쓰는 상태
     cloudState: 'off',   // 'off' | 'ok' | 'pending'(테이블·연결 대기, 로컬에 기록 중)
     retryTimer: null,
     retryDelay: RETRY_BASE,
@@ -1798,8 +1827,8 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       var seen = {};
       rows.forEach(function (r) { if (r && r.id) seen[r.id] = true; });
       var local = readState().messages.filter(function (m) {
-        /* 다른 방에서 남은 기록은 올리지 않는다 */
-        return m && m.id && !m._removed && !seen[m.id] &&
+        /* 다른 방에서 남은 기록, AI 이름의 옛 데모·사본은 올리지 않는다(서버도 막는다) */
+        return m && m.id && m.author === 'user' && !m.sample && !m._removed && !seen[m.id] &&
           (!m.room || m.room === self.settings.roomId);
       });
       if (!local.length) return Promise.resolve({ rows: rows, failed: false });
@@ -1823,7 +1852,10 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
         LocalAdapter.add(msg).catch(function () {});
         self.cloudState = 'pending';
         scheduleCloudRetry(self);
-        toast('클라우드 저장 실패 · 로컬에 남겼어요. 연결되면 자동으로 올라갑니다.');
+        renderTimeline();
+        toast(self.needLogin
+          ? '로그인이 필요해요. 이 기기에 남겨 뒀다가 로그인하면 자동으로 올라갑니다.'
+          : '클라우드 저장 실패 · 로컬에 남겼어요. 연결되면 자동으로 올라갑니다.');
       });
     },
 
@@ -2048,7 +2080,13 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       }
       this.ws = ws;
 
-      ws.onopen = function () { self.join(); };
+      ws.onopen = function () {
+        roomToken().then(function (token) {
+          if (self.ws !== ws) return;
+          if (!token) { self.stop(); renderHeader(); return; }   // 로그인하면 wakeRoom이 다시 붙인다
+          self.join(token);
+        });
+      };
       ws.onmessage = function (ev) { self.onMessage(ev && ev.data); };
       ws.onerror = function () { /* onclose가 뒤따라 온다 */ };
       ws.onclose = function () {
@@ -2060,11 +2098,12 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     },
 
     /* room_messages 테이블의 해당 방만 구독한다 */
-    join: function () {
+    join: function (token) {
       var self = this;
       var s = Room.settings;
       var ref = String(++this.ref);
       this.joinRef = ref;
+      this.token = token;
       this.send({
         topic: 'realtime:room_messages',
         event: 'phx_join',
@@ -2079,7 +2118,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
               filter: 'room_id=eq.' + s.roomId
             }]
           },
-          access_token: s.anonKey
+          access_token: token
         },
         ref: ref,
         join_ref: ref
@@ -2129,6 +2168,12 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       if (this.hbTimer) clearInterval(this.hbTimer);
       this.hbTimer = setInterval(function () {
         self.send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++self.ref), join_ref: null });
+        /* 로그인 토큰은 1시간마다 바뀐다 — 바뀌면 구독에도 알려야 끊기지 않는다 */
+        roomToken().then(function (token) {
+          if (!token || token === self.token) return;
+          self.token = token;
+          self.send({ topic: 'realtime:room_messages', event: 'access_token', payload: { access_token: token }, ref: String(++self.ref), join_ref: self.joinRef });
+        });
       }, HEARTBEAT_MS);
     },
 
@@ -2257,8 +2302,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   var ui = {
     tab: 'chat',
     target: TARGET_ALL,
-    typing: [],       // 응답을 준비 중인 멤버 id
-    busyCount: {},    // 데모 응답 스케줄 중복 방지
     folder: ''        // 작업 폴더(빈 값 = PC 기본 폴더)
   };
 
@@ -2328,15 +2371,14 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
 
     var storeLabel = Room.settings.mode !== 'cloud'
       ? '로컬 저장'
-      : (Room.cloudState === 'ok' ? '클라우드 저장' : '클라우드 대기 · 로컬 저장');
+      : (Room.cloudState === 'ok' ? '클라우드 저장' : (Room.needLogin ? '로그인 필요 · 이 기기에만 저장' : '클라우드 대기 · 로컬 저장'));
     var liveOn = Room.settings.mode === 'cloud' && Live.status === 'joined';
     var liveLabel = Room.settings.mode !== 'cloud'
       ? ''
       : (liveOn ? '실시간' : (Live.status === 'connecting' ? '실시간 연결 중' : '폴링 동기화'));
 
     els.composerMode.innerHTML = '<i class="live-dot' + (liveOn ? '' : ' is-off') + '"></i>' +
-      storeLabel + (liveLabel ? ' · ' + liveLabel : '') +
-      ' · 데모 응답 ' + (Room.settings.demoReplies ? '켜짐' : '꺼짐');
+      storeLabel + (liveLabel ? ' · ' + liveLabel : '');
   }
 
   function renderChips() {
@@ -2490,12 +2532,10 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     var base = String(Room.settings.url || '').replace(/\/+$/, '');
     var path = encodeURIComponent(Room.settings.roomId) + '/' + storageName(item.file);
     var headers = {
-      'apikey': Room.settings.anonKey,
-      'Authorization': 'Bearer ' + Room.settings.anonKey,
       'Content-Type': item.mime || 'application/octet-stream',
       'x-upsert': 'false'
     };
-    return fetch(base + '/storage/v1/object/' + ATTACH_BUCKET + '/' + path, {
+    return roomFetch(base + '/storage/v1/object/' + ATTACH_BUCKET + '/' + path, {
       method: 'POST',
       headers: headers,
       body: item.file
@@ -2507,7 +2547,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       syncSend();
     }).catch(function (err) {
       item.state = 'error';
-      item.error = (err && err.message) || String(err);
+      item.error = Room.needLogin ? '로그인이 필요해요' : ((err && err.message) || String(err));
       renderAttachStrip();
       syncSend();
     });
@@ -2729,22 +2769,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     return wrap;
   }
 
-  function typingNode(member) {
-    var wrap = el('div', 'msg msg--ai is-typing');
-    wrap.setAttribute('data-typing', member.id);
-    var head = el('div', 'msg__head');
-    head.appendChild(avatarNode(member));
-    head.appendChild(el('span', 'msg__name', member.full));
-    head.appendChild(el('span', 'msg__role', '입력 중'));
-    wrap.appendChild(head);
-    var bubble = el('div', 'bubble');
-    bubble.appendChild(el('i', 'dot'));
-    bubble.appendChild(el('i', 'dot'));
-    bubble.appendChild(el('i', 'dot'));
-    wrap.appendChild(bubble);
-    return wrap;
-  }
-
   function emptyState() {
     var box = el('div', 'empty');
 
@@ -2778,13 +2802,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     });
     box.appendChild(quick);
 
-    var actions = el('div', 'empty__actions');
-    var sample = el('button', 'btn btn--soft btn--sm', '샘플 대화 보기');
-    sample.type = 'button';
-    sample.id = 'loadSample';
-    actions.appendChild(sample);
-    box.appendChild(actions);
-
     return box;
   }
 
@@ -2798,6 +2815,17 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     return bar;
   }
 
+  function loginBar() {
+    var bar = el('div', 'sample-bar');
+    bar.appendChild(el('span', null, '🔒 협업방은 로그인해야 이용할 수 있어요. 대시보드의 정산·매출 탭에서 로그인해 주세요.'));
+    if (window.parent === window) {
+      var a = el('a', null, '대시보드 열기');
+      a.href = '../';
+      bar.appendChild(a);
+    }
+    return bar;
+  }
+
   function isNearBottom() {
     var tl = els.timeline;
     if (!tl) return true;
@@ -2808,6 +2836,8 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     var tl = els.timeline;
     var atBottom = isNearBottom();
     tl.innerHTML = '';
+
+    if (Room.needLogin) tl.appendChild(loginBar());
 
     if (!Room.messages.length) {
       tl.appendChild(emptyState());
@@ -2832,11 +2862,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       }
       if (m.author === 'user') tl.appendChild(userMessageNode(m));
       else tl.appendChild(aiMessageNode(m));
-    });
-
-    ui.typing.forEach(function (id) {
-      var m = MEMBER_MAP[id];
-      if (m) tl.appendChild(typingNode(m));
     });
 
     renderHeader();
@@ -2964,7 +2989,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
   }
 
   function isBusy(memberId) {
-    if (ui.typing.indexOf(memberId) !== -1) return true;
     return Room.messages.some(function (m) { return m.author === memberId && !m.done; });
   }
 
@@ -3186,51 +3210,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     if (item.id !== TARGET_ALL) selectTarget(item.id);
   }
 
-  var DEMO_LINES = {
-    pickle: [
-      function (s) { return '@지원진 님, "' + s + '" 확인했어요. 제가 지시를 나눠서 진행하고 결과를 이 방에 남길게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 접수했어요. 실행 순서 정해서 바로 움직일게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 건은 제가 흔들어 볼게요. 예약·발송이 필요한지 먼저 확인해서 알려드릴게요.'; }
-    ],
-    claude: [
-      function (s) { return '@지원진 님, "' + s + '" 코드·PC 쪽은 제가 맡을게요. 브랜치 따서 바로 붙이겠습니다.'; },
-      function (s) { return '@지원진 님, "' + s + '" 영향 범위부터 확인하고 커밋 올려서 보고드릴게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 로컬에서 실제로 돌려 보고 결과만 짧게 남기겠습니다.'; }
-    ],
-    codex: [
-      function (s) { return '@지원진 님, "' + s + '" 먼저 교차 검수할게요. 숫자·출처가 빈 부분은 그대로 알려드립니다.'; },
-      function (s) { return '@지원진 님, "' + s + '" 스크립트로 검증 돌려서 결과만 올리겠습니다.'; },
-      function (s) { return '@지원진 님, "' + s + '" 클로드 결과물과 대조해서 틀린 부분 있으면 표시해 둘게요.'; }
-    ],
-    cue: [
-      function (s) { return '@지원진 님, "' + s + '" 조사해서 근거 링크랑 같이 정리할게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 쪽은 트렌드·경쟁사부터 훑고 요약 3줄로 남깁니다.'; },
-      function (s) { return '@지원진 님, "' + s + '" 마케팅 소재로 쓸 만한 사례만 추려서 올릴게요.'; }
-    ],
-    muse: [
-      function (s) { return '@지원진 님, "' + s + '" 카드뉴스 8장으로 뽑아서 표지부터 보여드릴게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 스레드 원고로 잡고 1번·2번 먼저 올려 둘게요.'; },
-      function (s) { return '@지원진 님, "' + s + '" 릴스 3개로 나눠서 스토리보드까지 만들어 둡니다.'; }
-    ]
-  };
-
-  function demoReplyFor(member, text) {
-    var pool = DEMO_LINES[member.id] || DEMO_LINES.pickle;
-    var idx = Math.abs(text.length + member.id.length) % pool.length;
-    return pool[idx](shortSnippet(text, 28));
-  }
-
-  function resolveResponders(text, target) {
-    var mentioned = extractMentionIds(text);
-    if (mentioned.length) {
-      if (mentioned[0] === TARGET_ALL) return MEMBERS.slice();
-      return mentioned.map(function (id) { return MEMBER_MAP[id]; }).filter(Boolean);
-    }
-    if (target === TARGET_ALL) return MEMBERS.slice();
-    var m = MEMBER_MAP[target];
-    return m ? [m] : MEMBERS.slice();
-  }
-
   function sendCurrent() {
     var text = els.input.value.trim();
     var files = Attach.ready();
@@ -3239,7 +3218,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       return;
     }
     if (!text && !files.length) { els.input.focus(); return; }
-    if (ui.busyCount.pending) return;
 
     var mentioned = extractMentionIds(text);
     var target = mentioned.length && mentioned[0] !== TARGET_ALL
@@ -3265,52 +3243,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       renderTimeline();
       renderMembers();
       scrollToEnd();
-      if (Room.settings.demoReplies) {
-        scheduleDemoReplies(resolveResponders(text, target), text);
-      } else {
-        renderMembers();
-      }
-    });
-  }
-
-  function scheduleDemoReplies(members, text) {
-    ui.busyCount.pending = true;
-    var chain = Promise.resolve();
-
-    members.forEach(function (member, i) {
-      chain = chain.then(function () {
-        return sleep(520 + i * 420);
-      }).then(function () {
-        if (ui.typing.indexOf(member.id) === -1) ui.typing.push(member.id);
-        renderTimeline();
-        renderMembers();
-        scrollToEnd();
-        return sleep(700 + (i % 2) * 260);
-      }).then(function () {
-        ui.typing = ui.typing.filter(function (id) { return id !== member.id; });
-        var reply = {
-          id: uid(),
-          author: member.id,
-          target: 'user',
-          text: demoReplyFor(member, text),
-          done: false,
-          demo: true,
-          at: new Date().toISOString()
-        };
-        return Room.add(reply);
-      }).then(function () {
-        renderTimeline();
-        renderMembers();
-        scrollToEnd();
-      });
-    });
-
-    chain.then(function () {
-      ui.busyCount.pending = false;
-    }).catch(function () {
-      ui.busyCount.pending = false;
-      ui.typing = [];
-      renderTimeline();
     });
   }
 
@@ -3327,41 +3259,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       renderMembers();
       renderHeader();
       toast(next ? '완료로 표시했어요.' : '완료를 풀었어요.');
-    });
-  }
-
-  /* --- 샘플 대화 --- */
-  function sampleMessages() {
-    var now = Date.now();
-    var y = 86400000;
-    function iso(offset, h, min) {
-      var d = new Date(now - offset);
-      d.setHours(h, min, 0, 0);
-      return d.toISOString();
-    }
-    return [
-      { id: uid(), author: 'pickle', target: 'user', demo: false, done: true, sample: true,
-        at: iso(y, 17, 40), text: '@지원진 님, 오늘 지시 3건 중 2건 마무리했어요. 남은 1건(렌터카 확인)은 내일 오전에 처리해서 이 방에 남길게요.' },
-      { id: uid(), author: 'claude', target: 'user', done: true, sample: true,
-        at: iso(y, 17, 42), text: '대시보드 수정 커밋 올렸습니다. 캐시 버전까지 갱신해서 새로고침하면 바로 반영됩니다.' },
-      { id: uid(), author: 'user', target: 'all', done: false, sample: true,
-        at: iso(0, 9, 12), text: '@클로드 대시보드에 AI 협업방 버튼 붙여줘. @코덱스 그거 검수하고, @Cue 스레드 소재 5개만 조사해줘.' },
-      { id: uid(), author: 'codex', target: 'user', done: false, sample: true,
-        at: iso(0, 9, 14), text: '검수 결과 문제 없습니다. 링크 target=_blank·rel=noopener 확인했고 기존 기능도 그대로입니다.' },
-      { id: uid(), author: 'cue', target: 'user', done: false, sample: true,
-        at: iso(0, 9, 15), text: '소재 5개 추렸습니다 — 렌터카·숙소 후기, 12월 제주 날씨, 공구 개시 3일차 반응. 출처 링크는 정리해서 올릴게요.' },
-      { id: uid(), author: 'muse', target: 'user', done: false, sample: true,
-        at: iso(0, 9, 18), text: '받은 소재로 카드뉴스 8장 잡아 뒀어요. 표지 문구만 고르시면 스레드 원고까지 이어서 만들게요.' }
-    ];
-  }
-
-  function loadSample() {
-    var add = sampleMessages().map(function (m) { return Room.add(m); });
-    Promise.all(add).then(function () {
-      renderTimeline();
-      renderMembers();
-      scrollToEnd();
-      toast('예시 대화를 불러왔어요. \'샘플 지우기\'로 언제든 정리할 수 있어요.');
     });
   }
 
@@ -3488,9 +3385,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     if (url && document.activeElement !== url) url.value = s.url || '';
     if (key && document.activeElement !== key) key.value = s.anonKey || '';
     if (room && document.activeElement !== room) room.value = s.roomId || '';
-
-    var demo = $('#demoToggle');
-    if (demo) demo.setAttribute('aria-checked', String(!!s.demoReplies));
 
     var cloud = $('#cloudToggle');
     var can = !!s.url && !!s.anonKey && !!s.roomId;
@@ -3716,11 +3610,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
           });
         return;
       }
-      var sampleBtn = e.target.closest('#loadSample');
-      if (sampleBtn) {
-        loadSample();
-        return;
-      }
       var quick = e.target.closest('[data-quick]');
       if (quick) {
         applyQuick(quick.getAttribute('data-quick'));
@@ -3746,7 +3635,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     $('#clearSettings').addEventListener('click', function () {
       Room.settings = normalizeSettings({
         url: '', anonKey: '', roomId: '',
-        demoReplies: Room.settings.demoReplies,
         mode: 'cloud'
       });
       clearCloudRetry();
@@ -3772,14 +3660,6 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       inp.type = show ? 'text' : 'password';
       btn.textContent = show ? '가리기' : '보기';
       btn.setAttribute('aria-pressed', String(show));
-    });
-
-    $('#demoToggle').addEventListener('click', function () {
-      Room.settings.demoReplies = !Room.settings.demoReplies;
-      persistSettings(Room.settings);
-      renderSettingsState();
-      renderHeader();
-      toast(Room.settings.demoReplies ? '데모 응답을 켰어요.' : '데모 응답을 껐어요. 지시만 기록됩니다.');
     });
 
     $('#cloudToggle').addEventListener('click', toggleCloud);
@@ -3819,9 +3699,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
     });
 
     // 탭으로 돌아오면: 실시간 라인을 깨우고 즉시 1회 동기화한다
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) return;
-      markRead();
+    function wakeRoom() {
       if (Room.cloudState === 'pending') {
         clearCloudRetry();
         Room.retryDelay = RETRY_BASE;
@@ -3837,6 +3715,22 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       if (Room.settings.mode !== 'cloud' || !Room.canUseCloud()) return;
       Live.ensure();
       pollTick();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      markRead();
+      wakeRoom();
+    });
+    /* 대시보드(다른 문서)에서 로그인·로그아웃하면 바로 반영한다 */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== OPS_SESSION_KEY) return;
+      if (e.newValue) { wakeRoom(); return; }
+      Live.stop();
+      Room.needLogin = true;
+      Room.cloudState = 'pending';
+      Room.messages = [];
+      renderTimeline();
+      renderMembers();
     });
 
     // 네트워크가 돌아오면 바로 다시 붙는다
@@ -3924,7 +3818,7 @@ body.is-dragging .tools__hint{color:var(--accent-ink);font-weight:700;opacity:1;
       scrollToEnd(false);
       if (invitedRoom) {
         toast('방 ' + invitedRoom + ' · ' +
-          (Room.cloudState === 'ok' ? '클라우드로 연결했어요.' : '연결을 기다리며 로컬에 기록합니다.'));
+          (Room.cloudState === 'ok' ? '클라우드로 연결했어요.' : (Room.needLogin ? '로그인이 필요해요.' : '연결을 기다리며 로컬에 기록합니다.')));
       }
       /* 개발용 진단 훅 (콘솔에서 상태 확인) — 화면 동작에는 쓰이지 않습니다 */
       DIAG.debug = {

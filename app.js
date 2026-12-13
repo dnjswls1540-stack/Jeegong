@@ -2279,9 +2279,9 @@ function setupAiRoomWidget() {
       const url = `${SUPABASE_URL}/rest/v1/room_messages?room_id=eq.${encodeURIComponent(AIROOM_ID)}`
         + '&select=id,author,at&author=neq.user&demo=eq.false&sample=eq.false'
         + `&at=gt.${encodeURIComponent(since)}&order=at.desc&limit=100`;
-      const res = await fetch(url, {
-        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
-      });
+      const headers = await stateHeaders(); // 협업방도 로그인한 소유자만 읽는다(2026-12-13)
+      if (!headers) { renderBadge(0); return; }
+      const res = await fetch(url, { headers });
       if (!res.ok) return;
       const rows = await res.json();
       const list = (Array.isArray(rows) ? rows : []).filter((r) => r && r.author && r.author !== 'user');

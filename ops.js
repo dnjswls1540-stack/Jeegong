@@ -56,6 +56,12 @@
   let refreshing = null;
   function refresh() {
     refreshing = refreshing || (async () => {
+      // 다른 탭·협업방 새 탭이 먼저 갱신했으면 그 세션을 이어 쓴다(옛 갱신 키를 다시 쓰면 로그아웃된다)
+      const saved = readSession();
+      if (saved && S.session && saved.refresh_token !== S.session.refresh_token) {
+        S.session = saved;
+        if (Date.now() / 1000 < saved.expires_at - 60) return;
+      }
       const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
         method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: S.session && S.session.refresh_token }),
