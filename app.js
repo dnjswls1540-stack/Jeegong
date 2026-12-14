@@ -2991,7 +2991,7 @@ function escapeHtml(str) {
 // 발송·제외 상태는 상품(캠페인) 단위로 저장한다: localStorage 'jeegong_gonggu_sent_<캠페인id>::<인플루언서id>',
 // 클라우드 gonggu_sent/gonggu_excluded 항목도 '<캠페인id>::<인플루언서id>' (2026-12-02, 같은 셀러를 새 상품에 다시 제안하기 위해)
 // shortcut: 분리 전에 만든 옛 기록(id만)은 이 목록의 상품을 뺀 기존 상품으로 옮긴다. 분리 뒤 추가한 상품은 이 목록에 넣는다.
-const GONGGU_ADDED_AFTER_SPLIT = ['dearcus-eaves', 'soseup-wipes'];
+const GONGGU_ADDED_AFTER_SPLIT = ['dearcus-eaves', 'soseup-wipes', 'soseup-wet-tissue'];
 function gongguKey(kind, cid, id) { return 'jeegong_gonggu_' + kind + '_' + cid + '::' + id; }
 function isGongguSent(c, inf) { return localStorage.getItem(gongguKey('sent', c.id, inf.id)) === 'true'; }
 function isGongguEx(c, inf) { return localStorage.getItem(gongguKey('excluded', c.id, inf.id)) === 'true' || inf.excluded === true; }
