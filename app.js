@@ -2990,8 +2990,8 @@ function escapeHtml(str) {
 
 // 발송·제외 상태는 상품(캠페인) 단위로 저장한다: localStorage 'jeegong_gonggu_sent_<캠페인id>::<인플루언서id>',
 // 클라우드 gonggu_sent/gonggu_excluded 항목도 '<캠페인id>::<인플루언서id>' (2026-12-02, 같은 셀러를 새 상품에 다시 제안하기 위해)
-// shortcut: 분리 전에 만든 옛 기록(id만)은 이 목록의 상품을 뺀 기존 상품으로 옮긴다. 분리 뒤 추가된 상품은 여기에 넣지 않는다.
-const GONGGU_ADDED_AFTER_SPLIT = ['dearcus-eaves'];
+// shortcut: 분리 전에 만든 옛 기록(id만)은 이 목록의 상품을 뺀 기존 상품으로 옮긴다. 분리 뒤 추가한 상품은 이 목록에 넣는다.
+const GONGGU_ADDED_AFTER_SPLIT = ['dearcus-eaves', 'soseup-wipes'];
 function gongguKey(kind, cid, id) { return 'jeegong_gonggu_' + kind + '_' + cid + '::' + id; }
 function isGongguSent(c, inf) { return localStorage.getItem(gongguKey('sent', c.id, inf.id)) === 'true'; }
 function isGongguEx(c, inf) { return localStorage.getItem(gongguKey('excluded', c.id, inf.id)) === 'true' || inf.excluded === true; }
@@ -3689,7 +3689,7 @@ function renderGongguCampaign() {
     list.sort((a, b) => a.num - b.num);
 
     if (list.length === 0) {
-      container.innerHTML = '<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: 14px; font-weight: 500;">🎉 모든 인플루언서 제안 발송이 완료되었습니다! [완료 탭]에서 확인하실 수 있습니다.</div>';
+      container.innerHTML = '<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: 14px; font-weight: 500;">' + (allInfluencers.length ? '🎉 모든 인플루언서 제안 발송이 완료되었습니다! [완료 탭]에서 확인하실 수 있습니다.' : '아직 등록된 후보가 없습니다. 인플루언서를 발굴해 올리면 여기에 표시됩니다.') + '</div>';
       updateGongguGlobalBadges();
       return;
     }

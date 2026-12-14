@@ -31391,6 +31391,17 @@
           "sent": false
         }
       ]
+    },
+    {
+      "id": "soseup-wipes",
+      "title": "소중한습관 물티슈 공구 제안",
+      "shortTitle": "소중한습관 물티슈",
+      "target": "육아",
+      "criteria": "팔로워 3만+, 최근 콘텐츠 반응도 (브랜드 기준)",
+      "status": "발송 대기",
+      "productUrl": "https://brand.naver.com/soseup/products/13005177279",
+      "icon": "🧻",
+      "influencers": []
     }
   ],
   "gongguExcludedMaster": [
