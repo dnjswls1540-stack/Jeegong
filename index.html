@@ -7,6 +7,12 @@
   <link rel="stylesheet" href="styles.css?v=20261213_muse">
   <link rel="stylesheet" href="ops.css?v=20261213_alert">
   <link rel="stylesheet" href="paynote.css?v=20261215_home">
+  <link rel="stylesheet" href="todo.css?v=20261215_todo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/todo-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TO DO">
 </head>
 <body>
   <div class="app-container">
@@ -49,7 +55,7 @@
         </li>
         <li class="nav-item" data-view="todo-view">
           <span class="nav-icon">📝</span>
-          <span class="nav-label">할 일</span>
+          <span class="nav-label">TO DO LIST</span>
           <span class="nav-badge" id="side-todo-badge">5</span>
         </li>
         <li class="nav-item" data-view="inquiry-view">
@@ -153,7 +159,7 @@
         <button class="mobile-tab-btn active" data-view="today-view" aria-current="page">🏠 홈</button>
         <button class="mobile-tab-btn" data-view="email-view">✉️ 메일</button>
         <button class="mobile-tab-btn" data-view="calendar-view">📅 캘린더</button>
-        <button class="mobile-tab-btn" data-view="todo-view">📝 할 일</button>
+        <button class="mobile-tab-btn" data-view="todo-view">📝 TO DO LIST</button>
         <button class="mobile-tab-btn" data-view="inquiry-view">💬 실시간 문의</button>
         <button class="mobile-tab-btn" data-view="work-status-view">📊 업무 현황</button>
         <button class="mobile-tab-btn" data-view="gonggu-view">🤝 공구 영업</button>
@@ -425,10 +431,9 @@
 
         <!-- VIEW 4: 할 일 전용 뷰 -->
         <section class="view-section" id="todo-view">
-          <div class="view-summary-banner">
-            <div>📝 오늘 미완료 <strong id="todo-view-banner-count">0건</strong> · 투두메이트(jeeallth) 및 에이전트 추천 우선순위</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">실시간 양방향 동기화</div>
-          </div>
+          <div id="todo-app"></div>
+          <details class="todo-legacy" style="margin-top:40px">
+            <summary style="cursor:pointer;font-size:13px;color:var(--text-tertiary)">에이전트 추천 · 이전 브리핑 할 일</summary>
           <div class="panel-card">
             <div class="panel-header">
               <div class="panel-title">
@@ -461,6 +466,7 @@
               </table>
             </div>
           </div>
+          </details>
         </section>
 
         <!-- VIEW 5: 실시간 문의 전용 뷰 -->
@@ -673,5 +679,6 @@
   <script src="app.js?v=20261214_soseup192"></script>
   <script src="ops.js?v=20261215_exclude"></script>
   <script src="paynote.js?v=20261215_home"></script>
+  <script src="todo.js?v=20261215_todo"></script>
 </body>
 </html>

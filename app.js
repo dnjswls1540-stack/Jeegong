@@ -639,7 +639,7 @@ function setupNavigation() {
     'today-view': '홈',
     'email-view': '메일',
     'calendar-view': '캘린더',
-    'todo-view': '할 일',
+    'todo-view': 'TO DO LIST',
     'inquiry-view': '실시간 문의',
     'work-status-view': '업무 현황',
     'gonggu-view': '올쓰컴퍼니 공동구매',
@@ -678,7 +678,8 @@ function setupNavigation() {
     if (viewId === 'gonggu-view' && typeof renderGongguCampaign === 'function') {
       renderGongguCampaign();
     }
-    if (window.opsOnView) window.opsOnView(viewId); // 업무관리(ops.js) 비공개 데이터 새로고침
+    if (window.opsOnView) window.opsOnView(viewId);
+    if (window.todoOnView) window.todoOnView(viewId); // TO DO LIST(todo.js) 불러오기 // 업무관리(ops.js) 비공개 데이터 새로고침
 
     if (topTitle) topTitle.textContent = '지공 출근 에이전트';
 
