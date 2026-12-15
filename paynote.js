@@ -313,6 +313,31 @@
       + card('타임라인', '운영기록 6-1절', timeline, '태그: [출발] 게시 · [소재] 소재 변경 · [예산] 예산 변경 · [판정] 점검 결과 · [광고외] 광고 아닌 유입 · [지시] 원진님 지시 · [메모] 기타');
   }
 
+  // ---------- 홈: 광고 성과 한 줄 요약 (2026-12-15) ----------
+  // 광고 운영 탭과 같은 숫자(report 응답의 ops = 매일 10:30 브리핑 결과). 누르면 광고 운영 탭으로 간다.
+  function renderHome() {
+    const el = document.getElementById('paynote-home-ads');
+    if (!el) return;
+    if (S.error === 'login') { el.innerHTML = `<button class="ops-home-lock" data-pn="goto-login">📣 지공의 페이노트 광고 성과 <span>로그인하면 보여요 →</span></button>`; return; }
+    if (S.error === 'not_owner') { el.innerHTML = ''; return; }
+    const o = S.data && S.data.ops;
+    if (!o) { el.innerHTML = `<div class="ops-home-card pn-home"><span class="ops-home-chart-title">📣 지공의 페이노트 광고</span><em class="pn-prod">${S.loading ? '불러오는 중…' : S.data ? '아직 브리핑 결과가 없어요.' : esc(S.error || '')}</em></div>`; return; }
+    const d = o.data, c = d.campaign;
+    const go = `class="ops-home-card pn-home" data-pn="goto-ops" role="link" tabindex="0" aria-label="광고 운영 탭 열기"`;
+    const title = `<div class="ops-home-chart-head"><span class="ops-home-chart-title">📣 지공의 페이노트 광고${c ? ` <span>· ${esc(c.name)} · ${c.day}일 차</span>` : ''}</span><span class="pn-prod">${esc(d.yday)}까지 · 광고 운영 →</span></div>`;
+    if (!c) { el.innerHTML = `<div ${go}>${title}<p class="pn-home-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p></div>`; return; }
+    const cpa = c.orders ? c.spend / c.orders : null, roas = c.spend ? c.revenue / c.spend : null;
+    const tone = (good, warn) => (c.day < 7 ? '' : good ? 'ok' : warn ? 'warn' : 'bad'); // 광고 운영 탭처럼 7일 차부터 색칠
+    const st = (l, v, s, t) => `<div class="pn-kpi${t ? ' pn-kpi--' + t : ''}"><span>${l}</span><strong>${v}</strong><em class="pn-prod">${s}</em></div>`;
+    el.innerHTML = `<div ${go}>${title}<p class="pn-home-verdict">${esc(c.verdict)}</p>
+      <div class="pn-home-stats">
+        ${st('누적 광고비', won(c.spend), `1차 상한 ${won(c.cap)}의 ${Math.round((c.spend / c.cap) * 100)}%`)}
+        ${st('광고로 온 구매자', n0(c.orders) + '명', '매출 ' + won(c.revenue))}
+        ${st('구매 1명당 광고비', cpa == null ? '–' : won(cpa), '목표 8.9만 · 손익분기 11.5만', cpa == null ? (c.spend > BREAK_CPA ? tone(false, false) : '') : tone(cpa <= TARGET_CPA, cpa <= BREAK_CPA))}
+        ${st('ROAS', roas == null ? '–' : Math.round(roas * 100) + '%', '손익분기 112% · 목표 145%', roas == null ? '' : tone(roas >= 1.45, roas >= 1.12))}
+      </div></div>`;
+  }
+
   function toolbar() {
     const p = (k, t) => `<button type="button" class="btn-campaign-tab${S.preset === k ? ' active' : ''}" data-pn="preset" data-k="${k}">${t}</button>`;
     return `<div class="ops-toolbar pn-toolbar">
@@ -327,6 +352,7 @@
   }
 
   function render() {
+    renderHome();
     const el = document.getElementById('paynote-ads');
     if (!el) return;
     document.querySelectorAll('#paynote-subnav [data-pn-sub]').forEach((b) => b.classList.toggle('active', b.dataset.pnSub === S.sub));
@@ -356,6 +382,7 @@
     }
     if (a === 'reload') return load();
     if (a === 'hm') { S.hm = b.dataset.k; return render(); }
+    if (a === 'goto-ops') { S.sub = 'ops'; try { localStorage.setItem(SUB_KEY, S.sub); } catch (e) {} render(); return window.switchNavView && window.switchNavView('paynote-view'); }
     if (a === 'goto-login') return window.switchNavView && window.switchNavView('sales-view');
   });
   document.addEventListener('change', (ev) => {
@@ -371,12 +398,16 @@
   // 탭을 열 때마다 최신 숫자를 받는다(로그인 상태가 바뀌었을 수도 있어서)
   // (사이드바·모바일 탭·다른 화면의 바로가기 등 어떤 길로 열려도 잡히게 화면의 active 표시를 지켜본다)
   function start() {
-    const view = document.getElementById('paynote-view');
-    if (!view) return;
-    let wasOn = false;
-    const check = () => { const on = view.classList.contains('active'); if (on && !wasOn) load(); wasOn = on; };
-    new MutationObserver(check).observe(view, { attributes: true, attributeFilter: ['class'] });
-    render(); check();
+    // 페이노트 화면과 홈 화면 둘 다 열릴 때마다 받는다
+    render();
+    for (const id of ['paynote-view', 'today-view']) {
+      const view = document.getElementById(id);
+      if (!view) continue;
+      let wasOn = false;
+      const check = () => { const on = view.classList.contains('active'); if (on && !wasOn) load(); wasOn = on; };
+      new MutationObserver(check).observe(view, { attributes: true, attributeFilter: ['class'] });
+      check();
+    }
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', start);
   else start();

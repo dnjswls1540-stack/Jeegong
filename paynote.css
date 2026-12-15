@@ -141,3 +141,13 @@
 .pn-thumb { opacity: .85; }
 .pn-pt--img { fill-opacity: .12; stroke-width: 2.5; }
 .pn-plab { paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; }
+
+/* 홈: 광고 성과 한 줄 요약 (2026-12-15) */
+.pn-home { min-height: 0; cursor: pointer; }
+.pn-home:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 3px; }
+.pn-home-verdict { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.pn-home-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pn-home-stats .pn-kpi { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 6px; min-width: 0; }
+.pn-home-stats .pn-kpi > span { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+.pn-home-stats strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .pn-home-stats { grid-template-columns: 1fr 1fr; } }

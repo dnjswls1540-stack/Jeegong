@@ -6,7 +6,7 @@
   <title>지공 출근 에이전트 | 업무 현황 대시보드</title>
   <link rel="stylesheet" href="styles.css?v=20261213_muse">
   <link rel="stylesheet" href="ops.css?v=20261213_alert">
-  <link rel="stylesheet" href="paynote.css?v=20261211_ops2">
+  <link rel="stylesheet" href="paynote.css?v=20261215_home">
 </head>
 <body>
   <div class="app-container">
@@ -243,6 +243,8 @@
 
           <!-- 이번 달 수익 한 줄 요약 (정산·매출 탭 연동, 로그인 시 ops.js 가 채움) -->
           <div class="ops-home" id="ops-home-revenue"></div>
+          <!-- 지공의 페이노트 광고 성과 한 줄 요약 (광고 운영 탭 연동, 로그인 시 paynote.js 가 채움) -->
+          <div class="ops-home" id="paynote-home-ads"></div>
 
           <!-- [중요] 오늘 공동구매 실무 핵심 하이라이트 배너 -->
           <div class="today-gonggu-highlight-banner" onclick="if(window.switchNavView){window.switchNavView('gonggu-view');}else{document.querySelector('[data-view=\'gonggu-view\']').click();}">
@@ -670,6 +672,6 @@
 
   <script src="app.js?v=20261214_soseup192"></script>
   <script src="ops.js?v=20261213_alert"></script>
-  <script src="paynote.js?v=20261211_ops2"></script>
+  <script src="paynote.js?v=20261215_home"></script>
 </body>
 </html>
