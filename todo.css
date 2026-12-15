@@ -201,6 +201,7 @@
 
 /* ---------- 홈 '오늘 할 일' 카드 ---------- */
 #todo-home .td-grip { display: none; }
+#todo-home .td-label { font-size: 13px; } /* 홈은 카테고리 이름과 같은 크기 */
 #todo-home .td-cat { margin-top: 14px; }
 .td-home-progress { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: var(--todo-sub); }
 .td-home-progress .td-bar { flex: 1; background: var(--todo-fill); color: var(--todo-ink); }
