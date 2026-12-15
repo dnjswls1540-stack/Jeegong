@@ -508,6 +508,10 @@
     ta.style.height = 'auto';
     ta.style.height = Math.max(ta.scrollHeight + 4, 120) + 'px';
   }
+  // 숨겨진 탭에서 그리면 높이가 0으로 재어져 잘리므로, 화면이 뜰 때마다 다시 맞춘다
+  const resizeLeadDms = () => {
+    document.querySelectorAll('#ops-onsess .ops-dm-textarea').forEach(autoResizeDm);
+  };
   // 클립보드 권한이 막힌 브라우저(모바일·비보안 접속)에서도 복사되도록 fallback 을 둔다
   function copyText(ta, text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -583,6 +587,7 @@
       ${replied.length ? replied.map((r) => leadRow(r, [])).join('') : '<p class="ops-empty">없음</p>'}
     </div>`;
     el.querySelectorAll('.ops-dm-textarea').forEach(autoResizeDm); // 내용 길이에 맞춰 높이를 잡는다
+    requestAnimationFrame(resizeLeadDms); // 레이아웃이 잡힌 뒤 한 번 더(탭이 막 열렸을 때)
   }
   function leadAct(a, id) {
     const r = S.leads.find((x) => x.id === id);
@@ -842,6 +847,7 @@
   // app.js 의 화면 전환에서 호출된다
   window.opsOnView = (viewId) => {
     if (viewId === 'today-view' || viewId === 'sales-view' || viewId === 'gonggu-view' || viewId === 'onsess-view') loadAll(false);
+    if (viewId === 'onsess-view') requestAnimationFrame(resizeLeadDms); // 숨겨둔 사이 재어진 높이를 다시 맞춘다
   };
 
   function init() { renderAll(); loadAll(true); }

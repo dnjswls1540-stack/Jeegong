@@ -222,7 +222,7 @@
 .ops-lead-head .ops-pill { flex: 0 0 auto; margin-left: auto; }
 .ops-dm-editor-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--text-tertiary); margin-bottom: 5px; }
 .ops-dm-editor-label span:last-child { font-weight: 500; }
-.ops-dm-textarea { display: block; width: 100%; box-sizing: border-box; font-family: inherit; font-size: 12.5px; line-height: 1.65; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-card-subtle); color: var(--text-primary); resize: vertical; min-height: 120px; overflow-y: hidden; white-space: pre-wrap; transition: border-color .15s ease; }
+.ops-dm-textarea { display: block; width: 100%; box-sizing: border-box; font-family: inherit; font-size: 12.5px; line-height: 1.65; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-card-subtle); color: var(--text-primary); resize: vertical; min-height: 120px; overflow-y: auto; white-space: pre-wrap; field-sizing: content; transition: border-color .15s ease; }
 .ops-dm-textarea:focus { outline: none; border-color: var(--accent-blue); background: var(--bg-card); }
 [data-theme="dark"] .ops-dm-textarea { color-scheme: dark; }
 .ops-lead-actions { display: flex; flex-wrap: wrap; gap: 6px; }
