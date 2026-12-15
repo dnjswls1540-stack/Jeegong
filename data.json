@@ -72,14 +72,6 @@
       "todomateTodos": [
         {
           "id": "t-20261215-1",
-          "text": "상품 소싱 톡톡",
-          "title": "상품 소싱 톡톡",
-          "category": "사업or수익",
-          "done": false,
-          "isDone": false
-        },
-        {
-          "id": "t-20261215-2",
           "text": "네이버 블로그 업로드",
           "title": "네이버 블로그 업로드",
           "category": "사업or수익",
@@ -87,7 +79,55 @@
           "isDone": false
         },
         {
+          "id": "t-20261215-2",
+          "text": "아넬라 건 정산",
+          "title": "아넬라 건 정산",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
           "id": "t-20261215-3",
+          "text": "디어커스 보보홈 정산",
+          "title": "디어커스 보보홈 정산",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-4",
+          "text": "스레드 업로드",
+          "title": "스레드 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-5",
+          "text": "케이스니키 제안 15명",
+          "title": "케이스니키 제안 15명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-6",
+          "text": "소중한습관 제안 20명",
+          "title": "소중한습관 제안 20명",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-7",
+          "text": "포트폴리오 사이트 만들기",
+          "title": "포트폴리오 사이트 만들기",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-8",
           "text": "듀오링고 일본어 2개",
           "title": "듀오링고 일본어 2개",
           "category": "자기계발",
