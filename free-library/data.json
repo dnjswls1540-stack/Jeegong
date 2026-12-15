@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11-v3.14",
+  "version": "2026-12-15-v3.15",
   "hero": {
     "title": "부업이 처음이어도<br>바로 쓸 수 있는 무료 자료실",
     "lead": "공동구매 중개와 1인 사업 AI 실전 자료를 한 곳에 모았습니다.<br class='pc-only'> 모든 자료는 무료입니다."
@@ -19,6 +19,18 @@
     }
   ],
   "items": [
+    {
+      "id": "modu-ai-guide",
+      "category": "ai",
+      "kind": "가이드 · 3종 비교표 · 복붙 프롬프트",
+      "title": "모두의 AI 시작 가이드 | 톡톡박사·에이닷올·이음큐브 고르는 법과 복붙 프롬프트",
+      "summary": "2026년 12월 15일 열린 전 국민 무료 AI 3종 비교표, 시작 방법, 바로 써먹는 복붙 프롬프트, 부모님께 알려드리는 법",
+      "type": "article",
+      "cta": "자료 열기 →",
+      "byline": "작성 · @jeegongpaynote",
+      "lead": "2026년 12월 15일 오전 10시, 전 국민 무료 AI 서비스 '모두의 AI'가 열렸어요. SKT 에이닷올, 카카오 톡톡박사, KT 이음큐브 세 가지이고 기본 기능은 이용량 제한 없이 무료예요.",
+      "articleHtml": "<p class=\"lead\">앱을 새로 깔지 않아도 카톡과 전화로 바로 쓸 수 있어요. 세 가지를 이렇게 고르세요.</p><h2 class=\"sec\">1. 세 가지 비교</h2><table class=\"toc\"><tr><th></th><th>톡톡박사 (카카오)</th><th>에이닷올 (SKT)</th><th>이음큐브 (KT)</th></tr><tr><td>쓰는 곳</td><td>카카오톡 안</td><td>전화·문자, 앱</td><td>앱, 전화, TV</td></tr><tr><td>시작 방법</td><td>카톡 친구·채팅·더보기 탭에서 진입</td><td>1532-1000 전화·문자</td><td>이음큐브 앱 설치 후 진입</td></tr><tr><td>강점</td><td>KTX 조회·예매, 문서 편집, 증명서 발급</td><td>승인하면 예약 전화 대행</td><td>부동산·금융·교육 등 전문 분야 연결</td></tr><tr><td>이런 분께</td><td>카톡이 편한 분</td><td>전화가 편한 분, 부모님</td><td>전문 서비스를 한곳에서 쓰고 싶은 분</td></tr></table><p>공식 안내: ai4all.go.kr</p><h2 class=\"sec\">2. 복붙 프롬프트</h2><div class=\"prompt-label\"><span>업무 문장 다듬기</span><button class=\"copy\" type=\"button\" data-copy=\"m1\">복사</button></div><pre id=\"m1\">이 문장, 고객한테 보낼 공지 문구로 다듬어줘: (문장 붙여넣기)</pre><div class=\"prompt-label\"><span>회의 정리</span><button class=\"copy\" type=\"button\" data-copy=\"m2\">복사</button></div><pre id=\"m2\">회의 내용을 결정 사항과 할 일로 나눠서 정리해줘: (내용 붙여넣기)</pre><div class=\"prompt-label\"><span>생활 업무</span><button class=\"copy\" type=\"button\" data-copy=\"m3\">복사</button></div><pre id=\"m3\">내일 오전 서울에서 부산 가는 KTX 잔여석이랑 가격 알려줘</pre><h2 class=\"sec\">3. 부모님께 알려드릴 때</h2><p>1532-1000으로 전화만 걸면 돼요. 회원가입 없이 질문하고 답을 들을 수 있어요.</p>"
+    },
     {
       "id": "dashboard-setup",
       "category": "ai",
