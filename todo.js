@@ -154,8 +154,8 @@
   function row(e) {
     const c = color((S.cats.find((x) => x.id === e.cat) || {}).color);
     const t = e.item && e.item.remind_at ? kstTime(e.item.remind_at) : (e.routine && e.routine.remind_time && !e.item ? e.routine.remind_time.slice(0, 5) : '');
-    // 중요 = 카테고리 색으로 채운 칩, 알림·루틴 = 옅은 색 칩, 나머지 = 글자만
-    const kind = e.done ? '' : e.important ? ' is-solid' : (t || e.routine) ? ' is-tint' : '';
+    // 모든 할 일은 같은 원형 테두리, 중요만 카테고리 색 테두리
+    const kind = !e.done && e.important ? ' is-important' : '';
     const icon = e.routine ? ICON.repeat : t ? ICON.bell : '';
     return `<li class="td-row${e.done ? ' is-done' : ''}" data-key="${esc(e.key)}" style="--c:${c}">
       <span class="td-grip" data-grip aria-hidden="true">${ICON.grip}</span>
@@ -202,13 +202,8 @@
     const t = todayStr();
     const all = entries(S.sel);
     const od = S.sel === t ? overdue() : [];
-    const done = all.filter((e) => e.done).length;
     const [, m, dd] = S.sel.split('-').map(Number);
-    let html = `<div class="td-progress" aria-label="완료 ${done}/${all.length}">
-        <div class="td-progress-top"><span>${S.sel === t ? '오늘' : `${m}/${dd}`}</span><strong>${done}<em> / ${all.length}</em></strong></div>
-        <div class="td-bar"><i style="width:${all.length ? Math.round((done / all.length) * 100) : 0}%"></i></div>
-      </div>
-      <div class="td-day-head${S.sel === t ? ' is-today' : ''}"><h2>${m}월 ${dd}일</h2><span>${DOW[isoDow(S.sel) - 1]}요일</span></div>`;
+    let html = `<div class="td-day-head${S.sel === t ? ' is-today' : ''}"><h2>${m}월 ${dd}일</h2><span>${DOW[isoDow(S.sel) - 1]}요일</span></div>`;
     if (od.length) {
       html += `<div class="td-overdue">
         <button type="button" class="td-overdue-head" data-act="overdue" aria-expanded="${S.overdueOpen}"><span>밀린 할 일 <b>${od.length}</b></span><span>${S.overdueOpen ? '접기' : '펼치기'}</span></button>
@@ -229,6 +224,18 @@
     }).join('');
     if (!S.cats.length) html += `<p class="td-empty">카테고리가 없어요. 위쪽 카테고리 버튼에서 만들어 주세요.</p>`;
     return html;
+  }
+
+  // 진행률: 주·월 어느 보기에서도 달력 바로 아래 같은 자리
+  function progress() {
+    const t = todayStr();
+    const all = entries(S.sel);
+    const done = all.filter((e) => e.done).length;
+    const [, m, dd] = S.sel.split('-').map(Number);
+    return `<div class="td-progress" aria-label="완료 ${done}/${all.length}">
+        <div class="td-progress-top"><span>${S.sel === t ? '오늘' : `${m}/${dd}`}</span><strong>${done}<em> / ${all.length}</em></strong></div>
+        <div class="td-bar"><i style="width:${all.length ? Math.round((done / all.length) * 100) : 0}%"></i></div>
+      </div>`;
   }
 
   function render() {
@@ -256,7 +263,7 @@
           <button type="button" class="td-round is-light" data-act="cats" aria-label="카테고리 관리" title="카테고리 관리">${ICON.tag}</button>
         </div>
       </header>
-      <div class="td-grid is-${S.mode}">${calendar()}<div class="td-lists">${lists()}</div></div>`;
+      <div class="td-grid is-${S.mode}"><div class="td-side">${calendar()}${progress()}</div><div class="td-lists">${lists()}</div></div>`;
     const badge = document.getElementById('side-todo-badge');
     if (badge) { const n = entries(todayStr()).filter((e) => !e.done).length; badge.textContent = n; badge.style.display = n ? 'inline-flex' : 'none'; }
     if (S.adding) { const inp = root.querySelector(`[data-form="add"][data-cat="${S.adding}"] input`); if (inp && (focus || S.focusAdd)) { inp.focus(); S.focusAdd = false; } }
