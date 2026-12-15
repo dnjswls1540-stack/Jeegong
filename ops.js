@@ -499,16 +499,61 @@
   // ---------- 온세스 영업 (2026-11-28) ----------
   const LEAD_DAILY = 10;
   const LEAD_STATUS = { review: '검수대기', pass: '통과', fail: '탈락', sent: '발송완료', replied: '회신/상담' };
+  // 공구 DM 탭처럼: 초안을 보고 그 자리에서 고쳐 복사·DM 열기 (2026-12-16 지원진 님 지시)
+  const LEAD_DM_LS = 'jeegong_onsess_dm_';            // DB 저장 전 수정분은 이 기기에 먼저 보관한다
+  const igHandle = (v) => String(v || '').trim().split('?')[0].replace(/\/+$/, '').split('/').pop().replace(/^@+/, '').trim();
+  const leadDm = (r) => { const draft = lsGet(LEAD_DM_LS + r.id); return draft == null ? (r.dm_text || '') : draft; };
+  function autoResizeDm(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(ta.scrollHeight + 4, 120) + 'px';
+  }
+  // 클립보드 권한이 막힌 브라우저(모바일·비보안 접속)에서도 복사되도록 fallback 을 둔다
+  function copyText(ta, text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => legacyCopy(ta));
+    } else legacyCopy(ta);
+  }
+  function legacyCopy(ta) {
+    if (!ta) return;
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+  }
+  const dmTextarea = (id) => document.querySelector('.ops-dm-textarea[data-dm-id="' + id + '"]');
+  // 초안 저장: 상태가 아니라 글만 바꾸므로 status 조건(patchIf) 없이 그 칸만 고친다
+  async function saveLeadDm(id, val) {
+    const r = S.leads.find((x) => x.id === id);
+    if (!r || (r.dm_text || '') === val) return;
+    // 빈 칸으로 지워 버리면 되돌릴 수 없으니 DB 는 덮어쓰지 않고 이 기기에만 둔다
+    if (!val.trim()) return showToast('초안이 비어 있어 이 기기에만 두고 DB 에는 저장하지 않았어요.');
+    const rows = await rest('ops_onsess_leads?id=eq.' + encodeURIComponent(id) + '&select=id,dm_text,updated_at', { method: 'PATCH', body: { dm_text: val }, prefer: 'return=representation' });
+    if (rows && rows[0]) { r.dm_text = rows[0].dm_text || val; if (rows[0].updated_at) r.updated_at = rows[0].updated_at; }
+    lsSet(LEAD_DM_LS + id, null); // DB 에 들어갔으니 임시 보관은 지운다
+  }
   function leadRow(r, buttons) {
     const url = safeUrl(r.website);
     const contact = [r.email, r.instagram].filter(Boolean).join(' · ');
-    return `<div class="ops-row">
-      <div class="ops-row-main"><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(r.company || r.website)} ↗</a>` : esc(r.company || r.lead_key)}</b>
-        <span class="ops-muted">${esc([r.industry, r.region, contact].filter(Boolean).join(' · '))}</span>
-        ${r.reason ? `<span class="ops-muted">${esc(r.reason)}</span>` : ''}
-        ${r.sent_at ? `<span class="ops-muted">발송 ${kstDay(r.sent_at)}${r.replied_at ? ' · 회신 ' + kstDay(r.replied_at) : ''}</span>` : ''}</div>
-      <span class="ops-pill">${LEAD_STATUS[r.status]}</span>
-      <div class="ops-row-actions">${buttons.map(([a, t, cls]) => `<button class="ops-btn${cls ? ' ' + cls : ''}" data-ops="${a}" data-id="${r.id}">${t}</button>`).join('')}</div></div>`;
+    const ig = igHandle(r.instagram);
+    const dm = leadDm(r);
+    const acts = [];
+    if (ig) {
+      acts.push(`<a class="ops-btn ops-btn--ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">🔗 인스타 열기</a>`);
+      acts.push(`<button class="ops-btn ops-btn--primary" data-ops="lead-send" data-id="${r.id}">💬 복사 + DM 열기</button>`);
+    }
+    buttons.forEach(([a, t, cls]) => acts.push(`<button class="ops-btn${cls ? ' ' + cls : ''}" data-ops="${a}" data-id="${r.id}">${t}</button>`));
+    return `<div class="ops-lead">
+      <div class="ops-lead-head">
+        <div class="ops-row-main"><b>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(r.company || r.website)} ↗</a>` : esc(r.company || r.lead_key)}</b>
+          <span class="ops-muted">${esc([r.industry, r.region, contact].filter(Boolean).join(' · '))}</span>
+          ${r.reason ? `<span class="ops-muted">${esc(r.reason)}</span>` : ''}
+          ${r.sent_at ? `<span class="ops-muted">발송 ${kstDay(r.sent_at)}${r.replied_at ? ' · 회신 ' + kstDay(r.replied_at) : ''}</span>` : ''}</div>
+        <span class="ops-pill">${LEAD_STATUS[r.status] || esc(r.status)}</span>
+      </div>
+      <div class="ops-dm-editor">
+        <div class="ops-dm-editor-label"><span>📝 DM 초안 (여기서 바로 수정)</span><span>고친 내용은 칸에서 나가면 저장돼요</span></div>
+        <textarea class="ops-dm-textarea" data-dm-id="${r.id}" rows="5" spellcheck="false" aria-label="${esc(r.company || '리드')} DM 초안" placeholder="DM 초안이 아직 없어요.">${esc(dm)}</textarea>
+      </div>
+      <div class="ops-lead-actions">${acts.join('')}</div></div>`;
   }
   function renderOnsess() {
     const el = document.getElementById('ops-onsess');
@@ -522,11 +567,11 @@
     const queue = by('pass').slice(0, Math.max(0, LEAD_DAILY - sentToday)); // 통과 건만, 오래된 순(created_at.asc), 하루 10건
     const sent = by('sent').sort((a, b) => (b.sent_at || '').localeCompare(a.sent_at || ''));
     const replied = by('replied').sort((a, b) => (b.replied_at || '').localeCompare(a.replied_at || ''));
-    const todayBtns = [['lead-copy', 'DM 복사', 'ops-btn--primary'], ['lead-sent', '발송 완료'], ['lead-fail', '✕ 제외', 'ops-btn--danger']];
+    const todayBtns = [['lead-copy', '📋 DM 복사'], ['lead-sent', '✓ 발송 완료'], ['lead-fail', '✕ 제외', 'ops-btn--danger']];
     el.innerHTML = `<div class="panel-card ops-card">
       <div class="panel-header"><div class="panel-title"><span>📮</span><span>오늘 보낼 곳 ${queue.length}건</span></div>
         <span class="ops-muted">오늘 발송 ${sentToday}/${LEAD_DAILY} · 통과 대기 ${by('pass').length} · 검수대기 ${by('review').length} · 탈락 ${by('fail').length}</span></div>
-      <p class="ops-muted">검수를 통과한 곳만 오래된 순으로 하루 ${LEAD_DAILY}건 보여 줍니다. 대시보드는 보내지 않아요. 복사해서 직접 보낸 뒤 [발송 완료]를 눌러 주세요.</p>
+      <p class="ops-muted">검수를 통과한 곳만 오래된 순으로 하루 ${LEAD_DAILY}건 보여 줍니다. 대시보드는 보내지 않아요. [💬 복사 + DM 열기]로 문구를 복사해 인스타 DM 창을 열고, 보내기는 직접 해 주세요.</p>
       ${queue.length ? queue.map((r) => leadRow(r, todayBtns)).join('') : `<p class="ops-empty">${sentToday >= LEAD_DAILY ? '오늘 몫을 다 보냈어요.' : '보낼 통과 건이 없어요.'}</p>`}
     </div>
     <div class="panel-card ops-card">
@@ -537,16 +582,28 @@
       <div class="panel-header"><div class="panel-title"><span>💬</span><span>회신/상담 ${replied.length}건</span></div></div>
       ${replied.length ? replied.map((r) => leadRow(r, [])).join('') : '<p class="ops-empty">없음</p>'}
     </div>`;
+    el.querySelectorAll('.ops-dm-textarea').forEach(autoResizeDm); // 내용 길이에 맞춰 높이를 잡는다
   }
   function leadAct(a, id) {
     const r = S.leads.find((x) => x.id === id);
     if (!r) return;
     const now = new Date().toISOString();
     if (a === 'lead-copy') {
-      if (!r.dm_text) return showToast('이 곳은 DM 초안이 비어 있어요.');
-      return navigator.clipboard.writeText(r.dm_text)
-        .then(() => showToast('📋 복사했어요. 직접 보낸 뒤 [발송 완료]를 눌러 주세요.'))
-        .catch(() => showToast('복사 실패: 브라우저 권한을 확인해 주세요.'));
+      const ta = dmTextarea(id);
+      const text = ta ? ta.value : leadDm(r);
+      if (!text.trim()) return showToast('이 곳은 DM 초안이 비어 있어요.');
+      copyText(ta, text);
+      return showToast('📋 복사했어요. 직접 보낸 뒤 [발송 완료]를 눌러 주세요.');
+    }
+    if (a === 'lead-send') {
+      // 복사와 창 열기를 같은 클릭 안에서 한다(모바일 브라우저 팝업 차단 방지)
+      const ta = dmTextarea(id);
+      const text = ta ? ta.value : leadDm(r);
+      const ig = igHandle(r.instagram);
+      if (!ig) return showToast('이 곳은 인스타 핸들이 없어 DM 창을 열 수 없어요. [📋 DM 복사]로 문구만 복사해 주세요.');
+      if (text.trim()) copyText(ta, text);
+      window.open('https://ig.me/m/' + encodeURIComponent(ig), '_blank');
+      return showToast(text.trim() ? '📋 복사했어요! 열린 DM 창에 붙여넣고 보내 주세요.' : '💬 DM 창을 열었어요. 이 곳은 초안이 비어 있어 붙여넣을 문구가 없어요.');
     }
     if (a === 'lead-sent') return act(() => patchIf('ops_onsess_leads', id, r.status, { status: 'sent', sent_at: now }), '발송 완료로 옮겼어요.');
     if (a === 'lead-fail') {
@@ -704,6 +761,20 @@
 
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('.ops-home-row')) window.switchNavView && window.switchNavView('sales-view');
+  });
+
+  // DM 초안 칸: 입력하는 동안 이 기기에 임시 저장 + 높이 자동, 칸에서 나가면 DB 에 저장
+  document.addEventListener('input', (ev) => {
+    const ta = ev.target.closest && ev.target.closest('.ops-dm-textarea');
+    if (!ta) return;
+    lsSet(LEAD_DM_LS + ta.dataset.dmId, ta.value);
+    autoResizeDm(ta);
+  });
+  document.addEventListener('focusout', (ev) => {
+    const ta = ev.target.closest && ev.target.closest('.ops-dm-textarea');
+    if (!ta) return;
+    const id = ta.dataset.dmId, val = ta.value;
+    saveLeadDm(id, val).catch((e) => showToast('DM 초안 저장 실패: ' + e.message.slice(0, 60)));
   });
 
   document.addEventListener('change', (ev) => {

@@ -214,3 +214,21 @@
 /* 정산·매출 탭: 홈과 같은 도넛·조합 차트 (2026-12-01) */
 .ops-sales-charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 10px; margin-bottom: 10px; }
 @media (max-width: 640px) { .ops-sales-charts { grid-template-columns: 1fr; gap: 8px; } }
+
+/* 온세스 영업 탭: 리드 카드 + DM 미리보기·실시간 수정창 (2026-12-16) */
+.ops-lead { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border-subtle); font-size: 13px; color: var(--text-primary); }
+.ops-lead-head { display: flex; align-items: flex-start; gap: 10px; }
+.ops-lead-head .ops-row-main { flex: 1 1 auto; min-width: 0; }
+.ops-lead-head .ops-pill { flex: 0 0 auto; margin-left: auto; }
+.ops-dm-editor-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--text-tertiary); margin-bottom: 5px; }
+.ops-dm-editor-label span:last-child { font-weight: 500; }
+.ops-dm-textarea { display: block; width: 100%; box-sizing: border-box; font-family: inherit; font-size: 12.5px; line-height: 1.65; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-card-subtle); color: var(--text-primary); resize: vertical; min-height: 120px; overflow-y: hidden; white-space: pre-wrap; transition: border-color .15s ease; }
+.ops-dm-textarea:focus { outline: none; border-color: var(--accent-blue); background: var(--bg-card); }
+[data-theme="dark"] .ops-dm-textarea { color-scheme: dark; }
+.ops-lead-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ops-lead-actions .ops-btn { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 640px) {
+  .ops-lead-head { flex-wrap: wrap; }
+  .ops-lead-head .ops-pill { margin-left: 0; }
+  .ops-lead-actions .ops-btn { flex: 1 1 auto; justify-content: center; }
+}
