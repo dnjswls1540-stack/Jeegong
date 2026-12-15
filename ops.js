@@ -395,7 +395,7 @@
           <label class="ops-check"><input type="checkbox" name="is_individual"${s.is_individual ? ' checked' : ''}> 개인 (3.3% 원천징수)</label>
           ${field('메모', `<input name="memo" value="${esc(s.memo)}">`, true)}
         </div>
-        <div class="ops-form-actions">${stamps(s)}<button type="submit" class="ops-btn ops-btn--primary">저장</button></div>
+        <div class="ops-form-actions">${stamps(s)}<button type="button" class="ops-btn ops-btn--danger" data-ops="set-exclude" data-id="${s.id}">정산 제외</button><button type="submit" class="ops-btn ops-btn--primary">저장</button></div>
       </form>`).join('') : '<p class="ops-empty">해당하는 정산 건이 없어요.</p>'}
     </div>`;
   }
@@ -675,6 +675,12 @@
     }
     if (a === 'rev-skip') return act(() => patch('ops_settlements', id, { revenue_skipped: true }), '건너뛰었어요.');
     if (a === 'rev-del') { if (confirm('이 매출 입력을 삭제할까요? 되돌릴 수 없습니다.')) act(() => remove('ops_revenue', id), '삭제했어요.'); return; }
+    if (a === 'set-exclude') {
+      const s = S.settlements.find((x) => x.id === id);
+      if (s && confirm(`"${s.title || ''}"을 정산 목록에서 뺄까요?\n입력한 금액·메모도 함께 지워지고, 캘린더 동기화로 다시 생기지 않습니다.`))
+        act(() => rest('rpc/ops_exclude_settlement', { method: 'POST', body: { p_id: id } }), '정산 목록에서 뺐어요.');
+      return;
+    }
     if (a === 'set-filter') { S.setFilter = btn.dataset.k; return renderSettlements(); }
     if (a === 'set-month') { S.setMonth = btn.dataset.m; return renderSettlements(); }
     if (a === 'set-month-shift') { S.setMonth = shiftMonth(S.setMonth === 'all' ? monthOf() : S.setMonth, Number(btn.dataset.n)); return renderSettlements(); }
