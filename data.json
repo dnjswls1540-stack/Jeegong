@@ -69,7 +69,32 @@
           "done": false
         }
       ],
-      "todomateTodos": [],
+      "todomateTodos": [
+        {
+          "id": "t-20261215-1",
+          "text": "상품 소싱 톡톡",
+          "title": "상품 소싱 톡톡",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-2",
+          "text": "네이버 블로그 업로드",
+          "title": "네이버 블로그 업로드",
+          "category": "사업or수익",
+          "done": false,
+          "isDone": false
+        },
+        {
+          "id": "t-20261215-3",
+          "text": "듀오링고 일본어 2개",
+          "title": "듀오링고 일본어 2개",
+          "category": "자기계발",
+          "done": false,
+          "isDone": false
+        }
+      ],
       "calendar": [],
       "calendarEvents": [
         {
