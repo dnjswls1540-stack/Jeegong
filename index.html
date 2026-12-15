@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css?v=20261213_muse">
   <link rel="stylesheet" href="ops.css?v=20261213_alert">
   <link rel="stylesheet" href="paynote.css?v=20261215_home">
-  <link rel="stylesheet" href="todo.css?v=20261215_todo4">
+  <link rel="stylesheet" href="todo.css?v=20261215_home">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/todo-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,7 +56,7 @@
         <li class="nav-item" data-view="todo-view">
           <span class="nav-icon">📝</span>
           <span class="nav-label">TO DO LIST</span>
-          <span class="nav-badge" id="side-todo-badge">5</span>
+          <span class="nav-badge" id="side-todo-badge" style="display:none">0</span>
         </li>
         <li class="nav-item" data-view="inquiry-view">
           <span class="nav-icon">💬</span>
@@ -200,10 +200,10 @@
                 <span class="metric-title">할 일</span>
                 <span class="metric-pill pill-warning">✓ 오늘 마감</span>
               </div>
-              <div class="metric-value" id="stat-todo-count">5</div>
+              <div class="metric-value" id="stat-todo-count">0</div>
               <div class="metric-footer">
-                <span class="metric-sub">기한 지남 0 · 오늘까지 5</span>
-                <span class="metric-cat">투두메이트</span>
+                <span class="metric-sub" id="stat-todo-sub">밀린 할 일 0 · 오늘 남은 0</span>
+                <span class="metric-cat">TO DO LIST</span>
               </div>
             </div>
 
@@ -301,45 +301,15 @@
             </div>
           </div>
 
-          <!-- 3. 하단 섹션: ✓ 할 일 · 표 (Table Format) -->
+          <!-- 3. 오늘 할 일 (TO DO LIST 데이터, todo.js 가 채움) -->
           <div class="panel-card panel-todo-table-section">
             <div class="panel-header">
               <div class="panel-title">
                 <span>✓</span>
-                <span>할 일 · 표</span>
-              </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="section-badge" id="todomate-count-badge">5건 대기</span>
-                <button class="btn-subtle" onclick="window.refreshTodomateOnly()" title="투두메이트 실시간 새로고침">🔄 새로고침</button>
+                <span>오늘 할 일</span>
               </div>
             </div>
-
-            <!-- Quick Add Bar -->
-            <div class="todo-quick-add-bar">
-              <div class="todo-quick-add-input-wrap">
-                <span class="quick-add-icon">＋</span>
-                <input type="text" id="input-quick-add-todo" class="todo-quick-input" placeholder="새로운 할 일 입력 후 Enter..." autocomplete="off">
-                <button type="button" class="btn-quick-add" onclick="window.handleQuickAddTodo()">추가</button>
-              </div>
-            </div>
-
-            <!-- Modern Table Layout for Tasks -->
-            <div class="todo-table-responsive">
-              <table class="todo-modern-table">
-                <thead>
-                  <tr>
-                    <th style="width: 44px; text-align: center;">상태</th>
-                    <th>할 일 내용</th>
-                    <th style="width: 140px;">카테고리</th>
-                    <th style="width: 110px;">출처</th>
-                    <th style="width: 100px; text-align: right;">관리</th>
-                  </tr>
-                </thead>
-                <tbody id="todo-table-body">
-                  <!-- Dynamically rendered via JS -->
-                </tbody>
-              </table>
-            </div>
+            <div id="todo-home"></div>
           </div>
 
           <!-- 4. 중요 메일 & 실시간 문의 & 업무 참고 자료 카드 섹션 -->
@@ -432,41 +402,6 @@
         <!-- VIEW 4: 할 일 전용 뷰 -->
         <section class="view-section" id="todo-view">
           <div id="todo-app"></div>
-          <details class="todo-legacy" style="margin-top:40px">
-            <summary style="cursor:pointer;font-size:13px;color:var(--text-tertiary)">에이전트 추천 · 이전 브리핑 할 일</summary>
-          <div class="panel-card">
-            <div class="panel-header">
-              <div class="panel-title">
-                <span>📝</span>
-                <span>오늘의 할 일 & 우선순위 관리</span>
-              </div>
-              <span class="section-badge" id="todo-view-badge">0건 남음</span>
-            </div>
-            <div class="todo-quick-add-bar">
-              <div class="todo-quick-add-input-wrap">
-                <span class="quick-add-icon">＋</span>
-                <input type="text" class="todo-quick-input" id="todo-view-quick-input" placeholder="새로운 할 일 입력 후 Enter...">
-                <button class="btn-quick-add" onclick="window.addTodoFromViewInput()">추가</button>
-              </div>
-            </div>
-            <div class="todo-table-responsive">
-              <table class="todo-modern-table">
-                <thead>
-                  <tr>
-                    <th style="width: 44px; text-align: center;">상태</th>
-                    <th>할 일 내용</th>
-                    <th style="width: 125px; text-align: center;">카테고리</th>
-                    <th style="width: 110px; text-align: center;">출처</th>
-                    <th style="width: 60px; text-align: center;">관리</th>
-                  </tr>
-                </thead>
-                <tbody id="todo-full-table-body">
-                  <!-- Injected via JS -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-          </details>
         </section>
 
         <!-- VIEW 5: 실시간 문의 전용 뷰 -->
@@ -676,9 +611,9 @@
 
   <div class="toast-notice" id="toast-notice">클립보드에 복사되었습니다.</div>
 
-  <script src="app.js?v=20261214_soseup192"></script>
+  <script src="app.js?v=20261215_home"></script>
   <script src="ops.js?v=20261215_exclude"></script>
   <script src="paynote.js?v=20261215_home"></script>
-  <script src="todo.js?v=20261215_todo2"></script>
+  <script src="todo.js?v=20261215_home"></script>
 </body>
 </html>

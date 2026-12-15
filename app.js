@@ -1005,112 +1005,7 @@ function renderWeeklyCalendar() {
   }
 }
 
-function renderTodoTable() {
-  const tbody = document.getElementById('todo-table-body');
-  const fullTbody = document.getElementById('todo-full-table-body');
-  if (!appData || !appData.briefings) return;
-  
-  const b = appData.briefings.find(item => item.id === currentBriefingId) || appData.briefings[0];
-  const todos = b.todomateTodos || b.todos || [];
-  const priorities = b.agentPriorities || b.priorities || [];
-  
-  const pendingTodos = todos.filter(t => !t.done && !t.excluded);
-  const doneTodos = todos.filter(t => t.done && !t.excluded);
-  const pendingPriorities = priorities.filter(p => !p.done && !p.excluded);
-  const donePriorities = priorities.filter(p => p.done && !p.excluded);
-
-  const totalPending = pendingTodos.length + pendingPriorities.length;
-  const totalDone = doneTodos.length + donePriorities.length;
-
-  const sideTodoBadge = document.getElementById('side-todo-badge');
-  if (sideTodoBadge) {
-    if (totalPending > 0) {
-      sideTodoBadge.style.display = 'inline-flex';
-      sideTodoBadge.textContent = totalPending;
-      sideTodoBadge.title = `오늘 남은 할 일 ${totalPending}건`;
-    } else {
-      sideTodoBadge.style.display = 'none';
-    }
-  }
-
-  const todoViewBadge = document.getElementById('todo-view-badge');
-  if (todoViewBadge) todoViewBadge.textContent = `${totalPending}건 남음`;
-
-  const todoBannerCount = document.getElementById('todo-view-banner-count');
-  if (todoBannerCount) todoBannerCount.textContent = `${totalPending}건 (완료 ${totalDone}건)`;
-
-  const statTodoEl = document.getElementById('stat-todo-count');
-  if (statTodoEl) statTodoEl.textContent = totalPending;
-
-  const todomateCountBadge = document.getElementById('todomate-count-badge');
-  if (todomateCountBadge) todomateCountBadge.textContent = `${totalPending}건 대기`;
-
-  function buildTableRows() {
-    let rowsHtml = '';
-    
-    // 1. Todomate Todos
-    todos.forEach(t => {
-      if (t.excluded) return;
-      let catClass = 'cat-default';
-      if (t.category === '사업or수익') catClass = 'cat-biz';
-      else if (t.category === '자기계발') catClass = 'cat-self';
-      else if (t.category === '해야할일' || t.category === '해야 할 일') catClass = 'cat-todo';
-
-      rowsHtml += `
-        <tr id="todo-row-${t.id}">
-          <td style="text-align: center;">
-            <input type="checkbox" class="todo-check-input" ${t.done ? 'checked' : ''} onchange="toggleTodomateTodo('${t.id}')">
-          </td>
-          <td>
-            <span class="todo-text-main ${t.done ? 'done' : ''}" id="todo-text-${t.id}">${t.text || t.title || '할 일 내용'}</span>
-          </td>
-          <td style="text-align: center;">
-            <span class="cat-tag ${catClass}">${t.category || '사업or수익'}</span>
-          </td>
-          <td style="text-align: center;">
-            <span class="source-tag">${t.id.startsWith('custom-') || t.source === 'dashboard' ? '💻 대시보드' : '📱 투두메이트'}</span>
-          </td>
-          <td style="text-align: center;">
-            <button class="btn-del-todo" onclick="deleteTodomateTodo('${t.id}')" title="삭제">✕</button>
-          </td>
-        </tr>
-      `;
-    });
-    
-    // 2. Agent Priorities (에이전트 추천 핵심 우선순위 통합 행)
-    priorities.forEach(p => {
-      if (p.excluded) return;
-      rowsHtml += `
-        <tr id="todo-row-${p.id}" class="todo-agent-row" style="background-color: rgba(59, 130, 246, 0.02);">
-          <td style="text-align: center;">
-            <input type="checkbox" class="todo-check-input" ${p.done ? 'checked' : ''} onchange="toggleAgentPriorityDone('${p.id}')">
-          </td>
-          <td>
-            <div class="todo-text-main ${p.done ? 'done' : ''}" id="todo-text-${p.id}">
-              <strong style="color: var(--accent-blue); font-size: 11px; margin-right: 4px;">${p.priority || '우선'}</strong>
-              <span>${p.title}</span>
-              ${(p.detail || p.desc) ? `<div style="font-size: 11.5px; color: var(--text-tertiary); margin-top: 3px; line-height: 1.4; font-weight: normal; text-decoration: none;">💡 ${p.detail || p.desc}</div>` : ''}
-            </div>
-          </td>
-          <td style="text-align: center;">
-            <span class="cat-tag cat-agent">에이전트 추천</span>
-          </td>
-          <td style="text-align: center;">
-            <span class="source-tag">✨ 피클 AI</span>
-          </td>
-          <td style="text-align: center;">
-            <button class="btn-del-todo" onclick="deleteAgentPriority('${p.id}')" title="삭제">✕</button>
-          </td>
-        </tr>
-      `;
-    });
-    return rowsHtml;
-  }
-
-  const tableRows = buildTableRows();
-  if (tbody) tbody.innerHTML = tableRows;
-  if (fullTbody) fullTbody.innerHTML = tableRows;
-}
+function renderTodoTable() {} // 옛 브리핑 할 일 표는 2026-12-15 삭제, 할 일은 TO DO LIST(todo.js)
 
 window.addTodoFromViewInput = function() {
   const input = document.getElementById('todo-view-quick-input');
@@ -1169,8 +1064,7 @@ function renderTodayView() {
   const unhandledEmails = filteredEmails.filter(m => m.status !== 'excluded' && m.status !== 'done' && m.status !== 'sent').length;
   updateNavBadge(document.getElementById('side-email-badge'), unhandledEmails, '조치 필요 메일');
 
-  const pendingTodosCount = b.todomateTodos ? b.todomateTodos.filter(t => !t.done && !t.excluded).length : 0;
-  updateNavBadge(document.getElementById('side-todo-badge'), pendingTodosCount, '오늘 남은 할 일');
+  const pendingTodosCount = b.todomateTodos ? b.todomateTodos.filter(t => !t.done && !t.excluded).length : 0; // 할 일 숫자·배지는 todo.js(TO DO LIST)가 채운다
 
   const filteredInqsForStat = getFilteredInquiries(b);
   const unhandledInqs = filteredInqsForStat.filter(i => i.status !== 'excluded' && i.status !== 'done' && i.status !== 'sent').length;
@@ -1178,8 +1072,6 @@ function renderTodayView() {
 
   const emailCountEl = document.getElementById('stat-email-count');
   if (emailCountEl) emailCountEl.textContent = `${unhandledEmails}건`;
-  const todoCountEl = document.getElementById('stat-todo-count');
-  if (todoCountEl) todoCountEl.textContent = pendingTodosCount;
   const inqCountEl = document.getElementById('stat-inquiry-count');
   if (inqCountEl) inqCountEl.textContent = `${unhandledInqs}건`;
   const driveCountEl = document.getElementById('stat-drive-count');

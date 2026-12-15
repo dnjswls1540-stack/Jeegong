@@ -1,7 +1,7 @@
 /* TO DO LIST (2026-12-15) — 이 탭 전용.
    방향: 글자 크기·굵기 위계 중심, 얇은 선 구분, 검은 원형 버튼, 색은 카테고리 칩에만.
    전체 디자인 개편 때 아래 --todo-* 토큰만 바꾸면 된다. 메뉴 창(.td-sheet-wrap)은 body 바로 아래라 같은 토큰을 함께 준다. */
-#todo-app, .td-sheet-wrap {
+#todo-app, #todo-home, .td-sheet-wrap {
   --todo-bg: var(--bg-card, #fff);
   --todo-ink: #161616;
   --todo-text: var(--text-primary, #17181c);
@@ -16,13 +16,13 @@
   color: var(--todo-text);
   font-feature-settings: "tnum";
 }
-[data-theme="dark"] #todo-app, [data-theme="dark"] .td-sheet-wrap {
+[data-theme="dark"] #todo-app, [data-theme="dark"] #todo-home, [data-theme="dark"] .td-sheet-wrap {
   --todo-ink: #f2f2f0; --todo-line: rgba(255,255,255,.09); --todo-line-strong: rgba(255,255,255,.2); --todo-fill: rgba(255,255,255,.06);
 }
-#todo-app *, .td-sheet-wrap * { box-sizing: border-box; }
-#todo-app button, .td-sheet button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-#todo-app svg, .td-sheet svg { width: 16px; height: 16px; display: block; }
-#todo-app :focus-visible, .td-sheet :focus-visible { outline: 2px solid var(--todo-ink); outline-offset: 2px; }
+#todo-app *, #todo-home *, .td-sheet-wrap * { box-sizing: border-box; }
+#todo-app button, #todo-home button, .td-sheet button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+#todo-app svg, #todo-home svg, .td-sheet svg { width: 16px; height: 16px; display: block; }
+#todo-app :focus-visible, #todo-home :focus-visible, .td-sheet :focus-visible { outline: 2px solid var(--todo-ink); outline-offset: 2px; }
 
 /* ---------- 상단 ---------- */
 .td-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 0 28px; }
@@ -198,6 +198,15 @@
   .td-sheet-wrap.is-open .td-sheet { transform: translate(-50%, -50%); opacity: 1; }
   .td-sheet-bar { display: none; }
 }
+
+/* ---------- 홈 '오늘 할 일' 카드 ---------- */
+#todo-home .td-grip { display: none; }
+#todo-home .td-cat { margin-top: 14px; }
+.td-home-progress { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: var(--todo-sub); }
+.td-home-progress .td-bar { flex: 1; background: var(--todo-fill); color: var(--todo-ink); }
+.td-home-od { margin: 10px 0 0; font-size: 12px; color: var(--todo-today); }
+.td-home-add { margin-top: 14px; }
+.td-home-more { display: block; margin: 14px 0 0 auto; font-size: 13px; font-weight: 600; color: var(--todo-sub); }
 
 /* 휴대폰 */
 @media (max-width: 768px) {

@@ -88,7 +88,7 @@
     try {
       const [a, b] = gridRange();
       const t = todayStr();
-      const or = `or=(and(date.gte.${a},date.lte.${b}),and(routine_date.gte.${a},routine_date.lte.${b}),and(done.is.false,date.lt.${t}))`;
+      const or = `or=(and(date.gte.${a},date.lte.${b}),and(routine_date.gte.${a},routine_date.lte.${b}),and(done.is.false,date.lt.${t}),date.eq.${t},routine_date.eq.${t})`;
       const [cats, routines, skips, items] = await Promise.all([
         rest('todo_category?select=*&order=sort.asc,created_at.asc'),
         rest('todo_routine?select=*'),
@@ -117,7 +117,7 @@
       .map((r) => ({ key: `r:${r.id}:${d}`, item: null, text: r.text, cat: r.category_id, done: false, important: r.important, sort: r.sort, routine: r, date: d }));
     return real.concat(virt).sort((x, y) => (y.important - x.important) || (x.sort - y.sort));
   }
-  const findEntry = (key) => entries(S.sel).concat(overdue()).find((e) => e.key === key);
+  const findEntry = (key) => entries(S.sel).concat(entries(todayStr()), overdue()).find((e) => e.key === key);
   function overdue() {
     const t = todayStr();
     return S.items.filter((i) => !i.done && i.date < t).sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -238,7 +238,33 @@
       </div>`;
   }
 
+  // 홈 '오늘 할 일' 카드 + 숫자 카드: 같은 데이터, 오늘만
+  function renderHome() {
+    const box = document.getElementById('todo-home');
+    if (!box) return;
+    if (S.authed === false) { box.innerHTML = '<p class="td-empty">정산·매출 탭에서 로그인하면 오늘 할 일이 보여요.</p>'; return; }
+    if (S.authed === null) { box.innerHTML = '<p class="td-empty">불러오는 중…</p>'; return; }
+    const t = todayStr();
+    const all = entries(t);
+    const left = all.filter((e) => !e.done);
+    const od = overdue().length;
+    const stat = document.getElementById('stat-todo-count');
+    if (stat) stat.textContent = left.length;
+    const sub = document.getElementById('stat-todo-sub');
+    if (sub) sub.textContent = `밀린 할 일 ${od} · 오늘 남은 ${left.length}`;
+    const groups = S.cats.map((c) => {
+      const list = all.filter((e) => e.cat === c.id).sort((a, b) => (a.done - b.done) || (b.important - a.important) || (a.sort - b.sort));
+      return list.length ? `<section class="td-cat" style="--c:${color(c.color)}"><div class="td-cat-head"><i class="td-dot" aria-hidden="true"></i><span class="td-cat-name">${esc(c.name)}</span><span class="td-cat-count">${list.filter((e) => e.done).length}/${list.length}</span></div><ul class="td-rows">${list.map(row).join('')}</ul></section>` : '';
+    }).join('');
+    box.innerHTML = `<div class="td-home-progress"><span>${all.length - left.length} / ${all.length} 완료</span><div class="td-bar"><i style="width:${all.length ? Math.round(((all.length - left.length) / all.length) * 100) : 0}%"></i></div></div>
+      ${od ? `<p class="td-home-od">밀린 할 일 ${od}개는 TO DO LIST에서 옮길 수 있어요.</p>` : ''}
+      ${groups || '<p class="td-empty">오늘 할 일이 없어요.</p>'}
+      ${S.cats.length ? `<form class="td-add-form td-home-add" data-form="home-add"><input name="text" maxlength="200" placeholder="오늘 할 일 추가 (${esc(S.cats[0].name)}) 후 Enter" autocomplete="off" aria-label="오늘 할 일 추가"></form>` : ''}
+      <button type="button" class="td-link td-home-more" data-act="go-todo">TO DO LIST에서 전체 보기 →</button>`;
+  }
+
   function render() {
+    renderHome();
     const root = document.getElementById('todo-app');
     if (!root) return;
     if (S.authed === false) {
@@ -436,6 +462,7 @@
     const cat = catEl ? S.cats.find((c) => c.id === catEl.dataset.cat) : null;
     switch (act) {
       case 'toggle': return e && toggle(e);
+      case 'go-todo': return window.switchNavView && window.switchNavView('todo-view');
       case 'open': return e && itemSheet(e);
       case 'close': return sheet(null);
       case 'day': S.sel = b.dataset.d; if (S.sel.slice(0, 7) !== S.month) { S.month = S.sel.slice(0, 7); return load(true); } return render();
@@ -512,6 +539,14 @@
     if (!f) return;
     ev.preventDefault();
     const kind = f.dataset.form;
+    if (kind === 'home-add') {
+      const text = f.elements.text.value.trim();
+      if (!text || !S.cats.length) return;
+      const t = todayStr(), cat = S.cats[0].id;
+      const item = { id: uuid(), category_id: cat, date: t, text, done: false, done_at: null, important: false, sort: nextSort(cat, t), remind_at: null, reminded: false, routine_id: null, routine_date: null };
+      S.items.push(item);
+      return save(() => ins('todo_item', item)).then(() => { const inp = document.querySelector('[data-form="home-add"] input'); if (inp) inp.focus(); });
+    }
     if (kind === 'add') {
       const text = f.elements.text.value.trim();
       if (!text) { S.adding = null; return render(); }
@@ -579,12 +614,15 @@
       const f = ev.target.closest('[data-form="add"]');
       if (f && !f.elements.text.value.trim() && !f.contains(ev.relatedTarget)) setTimeout(() => { if (S.adding === f.dataset.cat && !document.activeElement.closest('[data-form="add"]')) { S.adding = null; render(); } }, 150);
     });
-    if (document.getElementById('todo-view').classList.contains('active')) load(true);
+    const home = document.getElementById('todo-home');
+    if (home) { home.addEventListener('click', onClick); home.addEventListener('submit', onSubmit); }
+    if (shown()) load(true);
   });
+  const shown = () => ['todo-view', 'today-view'].some((id) => { const v = document.getElementById(id); return v && v.classList.contains('active'); });
   // 알림·홈 화면 아이콘(#todo)으로 열면 TO DO LIST부터: app.js 가 시작할 때 복원하는 '보던 화면'을 미리 맞춘다
   if (location.hash === '#todo') { try { localStorage.setItem('jeegong_current_view', 'todo-view'); } catch (e) {} }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && document.getElementById('todo-view') && document.getElementById('todo-view').classList.contains('active')) load(false);
+    if (!document.hidden && shown()) load(false);
   });
-  window.todoOnView = (viewId) => { if (viewId === 'todo-view') load(false); };
+  window.todoOnView = (viewId) => { if (viewId === 'todo-view' || viewId === 'today-view') load(false); };
 })();
