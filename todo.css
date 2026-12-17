@@ -98,7 +98,8 @@
 .td-text { flex: 1; min-width: 0; display: flex; align-items: center; text-align: left; padding: 10px 0 !important; }
 .td-label { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; font-size: 15px; line-height: 1.4; color: var(--todo-ink); padding: 3px 12px; border: 1px solid var(--c); border-radius: 999px; background: color-mix(in srgb, var(--c) 20%, transparent); }
 .td-label > span:last-child { overflow-wrap: anywhere; }
-.td-label.is-important { border-width: 2px; font-weight: 600; }
+.td-label.is-important { background: var(--c); border-color: var(--c); color: var(--on); font-weight: 600; }
+.td-ico { display: inline-flex; gap: 2px; }
 .td-ico svg { width: 14px !important; height: 14px !important; }
 .td-time { font-weight: 600; }
 .td-row.is-done .td-label { color: var(--todo-faint); text-decoration: line-through; border-color: color-mix(in srgb, var(--c) 35%, transparent); background: color-mix(in srgb, var(--c) 7%, transparent); }

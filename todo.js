@@ -22,6 +22,8 @@
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
   const HEX = /^#[0-9a-f]{6}$/i;
   const color = (c) => PALETTE[c] || (HEX.test(c || '') ? c : PALETTE.gray); // 팔레트 키 또는 직접 입력한 색 코드
+  // 꽉 찬 색 위 글자색: 연분홍처럼 밝은 색이면 검정, 아니면 흰색
+  const onColor = (hex) => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 170 ? '#1a1a1a' : '#fff'; };
   const kstTime = (ts) => (ts ? new Date(new Date(ts).getTime() + 9 * 3600e3).toISOString().slice(11, 16) : '');
   const label = (d) => { const [, m, dd] = d.split('-').map(Number); return `${m}월 ${dd}일 ${DOW[isoDow(d) - 1]}요일`; };
 
@@ -123,6 +125,7 @@
     return S.items.filter((i) => !i.done && i.date < t).sort((a, b) => (a.date < b.date ? -1 : 1))
       .map((i) => ({ key: i.id, item: i, text: i.text, cat: i.category_id, done: false, important: i.important, sort: i.sort, routine: null, date: i.date }));
   }
+  const newItem = (cat, d, text, important = false) => ({ id: uuid(), category_id: cat, date: d, text, done: false, done_at: null, important, sort: nextSort(cat, d), remind_at: null, reminded: false, routine_id: null, routine_date: null });
   const nextSort = (cat, d) => Math.max(0, ...entries(d).filter((e) => e.cat === cat).map((e) => e.sort)) + 1;
 
   // 루틴의 그날 칸을 실제 항목으로 만든다(이미 있으면 그대로)
@@ -154,10 +157,10 @@
   function row(e) {
     const c = color((S.cats.find((x) => x.id === e.cat) || {}).color);
     const t = e.item && e.item.remind_at ? kstTime(e.item.remind_at) : (e.routine && e.routine.remind_time && !e.item ? e.routine.remind_time.slice(0, 5) : '');
-    // 모든 할 일은 같은 원형 테두리, 중요만 카테고리 색 테두리
+    // 중요는 카테고리 색으로 꽉 채우고 별을 붙인다
     const kind = !e.done && e.important ? ' is-important' : '';
-    const icon = e.routine ? ICON.repeat : t ? ICON.bell : '';
-    return `<li class="td-row${e.done ? ' is-done' : ''}" data-key="${esc(e.key)}" style="--c:${c}">
+    const icon = (kind ? ICON.star : '') + (e.routine ? ICON.repeat : t ? ICON.bell : '');
+    return `<li class="td-row${e.done ? ' is-done' : ''}" data-key="${esc(e.key)}" style="--c:${c};--on:${onColor(c)}">
       <span class="td-grip" data-grip aria-hidden="true">${ICON.grip}</span>
       <button type="button" class="td-text" data-act="open" title="${e.routine ? esc('루틴: ' + describe(e.routine)) : ''}">
         <span class="td-label${kind}">${icon && !e.done ? `<span class="td-ico">${icon}</span>` : ''}${t && !e.done ? `<span class="td-time">${t}</span>` : ''}<span>${esc(e.text)}</span></span>
@@ -322,13 +325,13 @@
     sheet(`<h3 class="td-sheet-title">${esc(e.text)}</h3>
       ${e.routine ? `<p class="td-sheet-sub">${ICON.repeat} ${esc(describe(e.routine))}</p>` : ''}
       <div class="td-actions">
-        <button type="button" data-act="tomorrow">내일 하기</button>
-        <label class="td-action-date">다른 날 하기<input type="date" data-change="move" value="${e.date}" aria-label="옮길 날짜"></label>
+        ${e.done ? '<button type="button" data-act="again">내일 또 하기</button>' : '<button type="button" data-act="tomorrow">내일 하기</button>'}
+        <label class="td-action-date" data-act="pick">다른 날 하기<input type="date" data-change="move" value="${e.date}" aria-label="옮길 날짜"></label>
         <button type="button" data-act="routine-form">${e.routine ? '루틴 수정' : '루틴 등록하기'}</button>
-        <label class="td-action-date">시간 알림${tm ? ` · ${tm}` : ''}<input type="time" data-change="remind" value="${tm}" aria-label="알림 시각"></label>
         <button type="button" data-act="important">${e.important ? '중요 해제' : '중요 표시'}</button>
         ${tm ? '<button type="button" data-act="remind-off">알림 끄기</button>' : ''}
       </div>
+      <form class="td-edit" data-form="remind"><input type="time" name="t" value="${tm}" required aria-label="알림 시각"><button type="submit" class="td-btn">${tm ? '알림 바꾸기' : '시간 알림'}</button></form>
       <form class="td-edit" data-form="edit"><input name="text" maxlength="200" value="${esc(e.text)}" aria-label="할 일 내용"><button type="submit" class="td-btn">수정하기</button></form>
       <div class="td-sheet-foot">
         ${e.routine ? `<button type="button" class="td-danger" data-act="del-one">이 날만 삭제</button><button type="button" class="td-danger" data-act="del-routine">루틴 전체 삭제</button>` : `<button type="button" class="td-danger" data-act="del-one">삭제하기</button>`}
@@ -388,6 +391,13 @@
     if (at) { extra.remind_at = `${d}T${kstTime(at)}:00+09:00`; extra.reminded = false; }
     showToast(`${label(d)}로 옮겼어요.`);
     return apply(e, extra);
+  }
+  // 끝낸 기록은 그대로 두고, 다음 날에 체크 안 된 새 할 일로 하나 더 만든다(알림·루틴은 안 옮김)
+  function again(e) {
+    const item = newItem(e.cat, addDays(e.date, 1), e.text, e.important);
+    S.items.push(item);
+    showToast(`${label(item.date)}에 다시 넣었어요.`);
+    return save(() => ins('todo_item', item));
   }
   async function removeOne(e) {
     if (e.routine) {
@@ -482,6 +492,9 @@
       case 'cats': return catSheet();
       case 'go-login': return window.switchNavView && window.switchNavView('sales-view');
       case 'tomorrow': sheet(null); return e && moveTo(e, addDays(e.date, 1));
+      case 'again': sheet(null); return e && again(e);
+      // PC 크롬은 투명 날짜칸을 눌러도 달력이 안 열려서 직접 연다
+      case 'pick': { const i = b.querySelector('input'); try { i.showPicker(); } catch (x) { i.focus(); } return; }
       case 'routine-form': return e && routineSheet(e);
       case 'important': sheet(null); return e && apply(e, { important: !e.important });
       case 'remind-off': sheet(null); return e && apply(e, { remind_at: null, reminded: false });
@@ -512,11 +525,6 @@
     if (!kind) return;
     const e = S.sheetKey ? findEntry(S.sheetKey) : null;
     if (kind === 'move' && e) { sheet(null); return moveTo(e, el.value); }
-    if (kind === 'remind' && e && el.value) {
-      sheet(null);
-      showToast(`${el.value}에 휴대폰으로 알려 드릴게요.`);
-      return apply(e, { remind_at: `${e.date}T${el.value}:00+09:00`, reminded: false });
-    }
     if (kind === 'cat-hex') {
       const cat = S.cats.find((c) => c.id === el.closest('li[data-cat]').dataset.cat);
       let v = el.value.trim();
@@ -543,19 +551,26 @@
       const text = f.elements.text.value.trim();
       if (!text || !S.cats.length) return;
       const t = todayStr(), cat = S.cats[0].id;
-      const item = { id: uuid(), category_id: cat, date: t, text, done: false, done_at: null, important: false, sort: nextSort(cat, t), remind_at: null, reminded: false, routine_id: null, routine_date: null };
+      const item = newItem(cat, t, text);
       S.items.push(item);
       return save(() => ins('todo_item', item)).then(() => { const inp = document.querySelector('[data-form="home-add"] input'); if (inp) inp.focus(); });
     }
     if (kind === 'add') {
       const text = f.elements.text.value.trim();
       if (!text) { S.adding = null; return render(); }
-      const item = { id: uuid(), category_id: f.dataset.cat, date: S.sel, text, done: false, done_at: null, important: false, sort: nextSort(f.dataset.cat, S.sel), remind_at: null, reminded: false, routine_id: null, routine_date: null };
+      const item = newItem(f.dataset.cat, S.sel, text);
       S.items.push(item);
       S.focusAdd = true;
       return save(() => ins('todo_item', item));
     }
     const e = S.sheetKey ? findEntry(S.sheetKey) : null;
+    if (kind === 'remind' && e) {
+      const v = f.elements.t.value;
+      if (!v) return;
+      sheet(null);
+      showToast(`${v}에 휴대폰으로 알려 드릴게요.`);
+      return apply(e, { remind_at: `${e.date}T${v}:00+09:00`, reminded: false });
+    }
     if (kind === 'edit' && e) {
       const text = f.elements.text.value.trim();
       sheet(null);
