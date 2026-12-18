@@ -335,6 +335,7 @@
         ${st('광고로 온 구매자', n0(c.orders) + '명', '매출 ' + won(c.revenue))}
         ${st('구매 1명당 광고비', cpa == null ? '–' : won(cpa), '목표 8.9만 · 손익분기 11.5만', cpa == null ? (c.spend > BREAK_CPA ? tone(false, false) : '') : tone(cpa <= TARGET_CPA, cpa <= BREAK_CPA))}
         ${st('ROAS', roas == null ? '–' : Math.round(roas * 100) + '%', '손익분기 112% · 목표 145%', roas == null ? '' : tone(roas >= 1.45, roas >= 1.12))}
+        ${st('순수익', c.profit == null ? '–' : won(c.profit), '매출 - 부가세·수수료 - 광고비', c.profit == null ? '' : tone(roas >= 1.45, c.profit >= 0))}
       </div></div>`;
   }
 
