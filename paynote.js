@@ -272,7 +272,7 @@
       ${kpi('광고로 온 구매자', n0(cc.orders) + '명', `최근 7일 CLASS 전체 ${n0(d.w.orders)}건 ${won(d.w.revenue)}`)}
       ${kpi('구매 1명당 광고비', cpa == null ? '–' : won(cpa), '목표 8.9만 · 손익분기 11.5만', cpa == null ? (cc.spend > BREAK_CPA ? tone(false, false) : '') : tone(cpa <= TARGET_CPA, cpa <= BREAK_CPA))}
       ${kpi('클릭률', pct(clk, imp), `노출 ${n0(imp)} · 링크 클릭 ${n0(clk)} · 클릭당 ${clk ? won(cc.spend / clk) : '–'}`)}
-      ${kpi('도착 1명당 광고비', arr ? won(cc.spend / arr) : '–', `CLASS 도착 ${n0(arr)}명 · 클릭→도착 ${pct(arr, clk)}`)}
+      ${kpi('도착 1명당 광고비', arr ? won(cc.spend / arr) : '–', `CLASS 도착 ${n0(arr)}명(중복 제외) · 클릭→도착 ${pct(arr, clk)} (참고)`)}
     </div>`;
     const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
 
