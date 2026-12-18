@@ -268,10 +268,10 @@
       ${kpi(`누적 광고비${c ? ` · ${c.day}일 차` : ''}`, won(cc.spend), c ? `<span class="pn-bar-track pn-cap"><span class="pn-bar-fill" style="width:${Math.min(100, capPct)}%"></span></span>1차 상한 ${won(c.cap)}의 ${capPct}%` : '게시 후 채워져요')}
       ${kpi('광고 매출', won(cc.revenue), '아임웹 주문(UTM) 기준')}
       ${kpi('ROAS', roas == null ? '–' : Math.round(roas * 100) + '%', '손익분기 112% · 목표 145%', roas == null ? '' : tone(roas >= 1.45, roas >= 1.12))}
+      ${kpi('순수익', cc.profit == null ? '–' : won(cc.profit), '광고 매출 - 부가세·결제 수수료 - 광고비', cc.profit == null ? '' : tone(roas >= 1.45, cc.profit >= 0))}
       ${kpi('광고로 온 구매자', n0(cc.orders) + '명', `최근 7일 CLASS 전체 ${n0(d.w.orders)}건 ${won(d.w.revenue)}`)}
       ${kpi('구매 1명당 광고비', cpa == null ? '–' : won(cpa), '목표 8.9만 · 손익분기 11.5만', cpa == null ? (cc.spend > BREAK_CPA ? tone(false, false) : '') : tone(cpa <= TARGET_CPA, cpa <= BREAK_CPA))}
-      ${kpi('클릭률', pct(clk, imp), `노출 ${n0(imp)} · 링크 클릭 ${n0(clk)}`)}
-      ${kpi('클릭당 비용', clk ? won(cc.spend / clk) : '–', '광고비 ÷ 링크 클릭')}
+      ${kpi('클릭률', pct(clk, imp), `노출 ${n0(imp)} · 링크 클릭 ${n0(clk)} · 클릭당 ${clk ? won(cc.spend / clk) : '–'}`)}
       ${kpi('도착 1명당 광고비', arr ? won(cc.spend / arr) : '–', `CLASS 도착 ${n0(arr)}명 · 클릭→도착 ${pct(arr, clk)}`)}
     </div>`;
     const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
