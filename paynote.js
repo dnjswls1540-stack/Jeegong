@@ -276,7 +276,9 @@
       ${kpi('클릭률', pct(clk, imp), `노출 ${n0(imp)} · 링크 클릭 ${n0(clk)} · 클릭당 ${clk ? won(cc.spend / clk) : '–'}`)}
       ${kpi('도착 1명당 광고비', arr ? won(cc.spend / arr) : '–', `CLASS 도착 ${n0(arr)}명(중복 제외) · 클릭→도착 ${pct(arr, clk)} (참고)`)}
     </div>`;
-    const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
+    // 오늘 할 일 3개(brief/run.mjs todo(), 2026-12-21): [할 일, 근거]
+    const todos = d.todos && d.todos.length ? `<ol class="pn-todos" aria-label="오늘 할 일">${d.todos.map(([t, why]) => `<li><b>${esc(t)}</b><span>${esc(why)}</span></li>`).join('')}</ol><p class="pn-todo-note">예산·켜고 끄기는 원진님이 광고관리자에서</p>` : '';
+    const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>${todos}` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
 
     const steps = c
       ? [['광고 링크 클릭', clk], ['CLASS 도착', arr], ['구매 버튼', sumK('buyClicks')], ['결제', c.orders]]
