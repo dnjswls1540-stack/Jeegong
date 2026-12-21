@@ -281,12 +281,17 @@
     const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>${todos}` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
 
     const steps = c
-      ? [['광고 링크 클릭', clk], ['CLASS 도착', arr], ['구매 버튼', sumK('buyClicks')], ['결제', c.orders]]
+      ? [['광고 링크 클릭', clk], ['CLASS 도착', arr], ['구매 버튼', sumK('buyClicks')], ...(c.checkouts != null ? [['결제 시작', c.checkouts]] : []), ['결제', c.orders]]
       : [['CLASS 방문', d.period.summary.visits], ['구매 버튼', d.period.summary.buy_clicks], ['결제', d.period.summary.orders]];
     const fmax = Math.max(1, ...steps.map((s) => s[1]));
     const funnel = `<div class="pn-bars">${steps.map(([n, v], i) => `<div class="pn-bar-row pn-funnel">
         <span class="pn-bar-name">${n}</span><span class="pn-bar-track"><span class="pn-bar-fill" style="width:${(v / fmax) * 100}%"></span></span>
-        <span class="pn-bar-num">${n0(v)}${i ? ' · ' + pct(v, steps[i - 1][1]) : ''}</span></div>`).join('')}</div>`;
+        <span class="pn-bar-num">${n0(v)}${i ? ' · ' + pct(v, steps[i - 1][1]) : ''}</span></div>`).join('')}</div>`
+      // 결제 시작(결제 화면 도착) → 결제 비율과 기준선 40%(보통)·50%(건강) (2026-12-21)
+      + (c && c.checkouts ? ((r) => `<div class="pn-gauge pn-gauge--${r >= 0.5 ? 'ok' : r >= 0.4 ? 'warn' : 'bad'}">
+        <p class="pn-gauge-head">결제 시작 → 결제 <b>${pct(c.orders, c.checkouts)}</b><em>기준 40% 보통 · 50% 이상 건강 · 결제 시작 ${n0(c.checkouts)}명</em></p>
+        <span class="pn-gauge-track" role="img" aria-label="결제 시작 대비 결제 ${pct(c.orders, c.checkouts)}, 기준선 40%와 50%"><span class="pn-gauge-fill" style="width:${Math.min(100, r * 100)}%"></span><i style="left:40%">40</i><i style="left:50%">50</i></span>
+      </div>`)(c.orders / c.checkouts) : '');
 
     const cards = ads.length ? `<div class="pn-adcards">${ads.map((a) => `<div class="pn-adcard${a.signals.length ? ' pn-adcard--warn' : ''}" style="--c:${colorOf(a.ad)}">
         <b>${esc(a.ad)}</b><span class="pn-admemo">${a.memo ? esc(a.memo) : '가설 미기록'}</span>
