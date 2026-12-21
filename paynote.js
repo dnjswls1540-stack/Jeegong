@@ -260,15 +260,17 @@
     const cc = c || { spend: 0, orders: 0, revenue: 0, cap: 1, day: 0 };
     const imp = sumK('impressions'), clk = sumK('clicks'), arr = sumK('visits');
     const cpa = cc.orders ? cc.spend / cc.orders : null, roas = cc.spend ? cc.revenue / cc.spend : null;
+    // 실결제 = 광고 매출 - 아임웹 취소·미입금(brief/취소주문.csv). 판정·순수익은 실결제 기준(2026-12-21). 옛 스냅숏엔 값이 없어 광고 매출로 대체
+    const realRev = cc.realRevenue ?? cc.revenue, realRoas = cc.spend ? realRev / cc.spend : null;
     const judge = cc.day >= 7;
     const tone = (good, warn) => (!judge ? '' : good ? 'ok' : warn ? 'warn' : 'bad');
     const kpi = (l, v, s, t) => `<div class="ops-stat pn-kpi${t ? ' pn-kpi--' + t : ''}"><span>${l}</span><strong>${v}</strong>${s ? `<em class="pn-prod">${s}</em>` : ''}</div>`;
     const capPct = Math.round((cc.spend / cc.cap) * 100);
     const kpis = `<div class="ops-stats pn-stats pn-kpis">
       ${kpi(`누적 광고비${c ? ` · ${c.day}일 차` : ''}`, won(cc.spend), c ? `<span class="pn-bar-track pn-cap"><span class="pn-bar-fill" style="width:${Math.min(100, capPct)}%"></span></span>1차 상한 ${won(c.cap)}의 ${capPct}%` : '게시 후 채워져요')}
-      ${kpi('광고 매출', won(cc.revenue), '아임웹 주문(UTM) 기준')}
-      ${kpi('ROAS', roas == null ? '–' : Math.round(roas * 100) + '%', '손익분기 112% · 목표 145%', roas == null ? '' : tone(roas >= 1.45, roas >= 1.12))}
-      ${kpi('순수익', cc.profit == null ? '–' : won(cc.profit), '광고 매출 - 부가세·결제 수수료 - 광고비', cc.profit == null ? '' : tone(roas >= 1.45, cc.profit >= 0))}
+      ${kpi('광고 매출', won(cc.revenue), `아임웹 주문(UTM) 기준 · 실결제 ${won(realRev)}`)}
+      ${kpi('실결제 ROAS', realRoas == null ? '–' : Math.round(realRoas * 100) + '%', `광고 ROAS ${roas == null ? '–' : Math.round(roas * 100) + '%'} · 취소·미입금 ${n0(cc.cancelled || 0)}건 제외<br>손익분기 112% · 목표 145%`, realRoas == null ? '' : tone(realRoas >= 1.45, realRoas >= 1.12))}
+      ${kpi('순수익', cc.profit == null ? '–' : won(cc.profit), '실결제 매출 - 부가세·결제 수수료 - 광고비', cc.profit == null ? '' : tone(realRoas >= 1.45, cc.profit >= 0))}
       ${kpi('광고로 온 구매자', n0(cc.orders) + '명', `최근 7일 CLASS 전체 ${n0(d.w.orders)}건 ${won(d.w.revenue)}`)}
       ${kpi('구매 1명당 광고비', cpa == null ? '–' : won(cpa), '목표 8.9만 · 손익분기 11.5만', cpa == null ? (cc.spend > BREAK_CPA ? tone(false, false) : '') : tone(cpa <= TARGET_CPA, cpa <= BREAK_CPA))}
       ${kpi('클릭률', pct(clk, imp), `노출 ${n0(imp)} · 링크 클릭 ${n0(clk)} · 클릭당 ${clk ? won(cc.spend / clk) : '–'}`)}
