@@ -41,6 +41,16 @@
     S.loading = false; render();
   }
 
+  // TO DO LIST의 AI 추천(todo.js)이 쓰는 최신 광고 브리핑 결과
+  window.paynoteOps = async () => {
+    const token = window.opsAuthToken ? await window.opsAuthToken() : null;
+    if (!token) return null;
+    const t = kstToday();
+    const res = await fetch(REPORT_URL, { method: 'POST', cache: 'no-store', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: t, to: t, include_test: false }) });
+    if (!res.ok) throw new Error('광고 브리핑 ' + res.status);
+    return (await res.json()).ops || null;
+  };
+
   // ---------- 그리기 조각 ----------
   const note = (t) => `<p class="pn-note">${t}</p>`;
   const card = (title, sub, body, foot) => `<section class="pn-card"><div class="pn-card-head"><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}</div>${body}${foot ? note(foot) : ''}</section>`;

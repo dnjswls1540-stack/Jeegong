@@ -55,6 +55,7 @@
     cats: [], routines: [], skips: new Set(), items: [],
     sel: todayStr(), month: todayStr().slice(0, 7), loadedAt: 0, loading: false, authed: null,
     adding: null, overdueOpen: false,
+    alerts: [], adOps: null, adAt: 0, decided: new Map(),
     mode: (() => { try { return localStorage.getItem('jeegong_todo_mode'); } catch (e) { return null; } })() || (matchMedia('(max-width: 768px)').matches ? 'week' : 'month'),
   };
 
@@ -98,12 +99,28 @@
         rest(`todo_item?select=*&${or}&limit=2000`),
       ]);
       Object.assign(S, { cats, routines, items, skips: new Set(skips.map((s) => s.routine_id + s.date)), loadedAt: Date.now() });
+      loadSuggest();
     } catch (e) {
       showToast('TO DO LIST 불러오기 실패: ' + e.message.slice(0, 80));
     } finally {
       S.loading = false;
       render();
     }
+  }
+  // 추천 재료는 따로 받는다: 늦거나 실패해도 할 일 목록은 그대로 보인다
+  async function loadSuggest() {
+    try {
+      const [alerts, decided] = await Promise.all([rest('ops_alerts?select=*&order=due_date.asc'), rest('todo_suggest_decision?select=*')]);
+      S.decided = new Map(decided.map((x) => [x.key, x]));
+      S.alerts = alerts;
+      if (window.paynoteOps && Date.now() - S.adAt > 10 * 60e3) {
+        S.adOps = await window.paynoteOps();
+        S.adAt = Date.now();
+      }
+    } catch (e) { console.warn('AI 추천 불러오기 실패', e); }
+    // 입력 중이면 글자가 지워지지 않게 다음 그리기 때 보여 준다
+    const a = document.activeElement;
+    if (!(a && a.matches('#todo-app input, #todo-home input'))) render();
   }
   // 화면을 먼저 바꾸고 저장. 실패하면 서버 상태로 다시 불러온다.
   async function save(fn) {
@@ -127,6 +144,63 @@
   }
   const newItem = (cat, d, text, important = false) => ({ id: uuid(), category_id: cat, date: d, text, done: false, done_at: null, important, sort: nextSort(cat, d), remind_at: null, reminded: false, routine_id: null, routine_date: null });
   const nextSort = (cat, d) => Math.max(0, ...entries(d).filter((e) => e.cat === cat).map((e) => e.sort)) + 1;
+
+  // ---------- AI 추천 (승인해야 할 일이 된다) ----------
+  // 마감 알림(ops_alerts)과 광고 브리핑의 오늘 할 일·소재 교체 신호를 추천으로 바꾼다.
+  const ALERT_TODO = {
+    settle_due: ['올쓰', (n) => `${n} 정산`, '정산 예정일'], settle_late: ['올쓰', (n) => `${n} 정산`, '정산 예정일'],
+    event_end: ['올쓰', (n) => `${n} 공구 마감 확인`, '공구 종료일'], sourcing_follow: ['올쓰', (n) => `${n} 후속 연락`, '연락 예정일'],
+    withholding: ['운영', (n) => n, '신고 마감일'],
+  };
+  const AD_PASSIVE = ['광고는 그대로 두기', '변경 없이 관찰']; // 할 일이 아니라 '손대지 말라'는 안내
+  function suggestions() {
+    if (!S.cats.length) return [];
+    const t = todayStr();
+    const catOf = (word) => (S.cats.find((c) => c.name.includes(word)) || S.cats[0]).id;
+    const list = [];
+    for (const a of S.alerts) {
+      const k = ALERT_TODO[a.kind];
+      if (!k) continue;
+      const n = toN(a.due_date) - toN(t);
+      list.push({ key: [a.kind, a.ref_id || '', a.due_date].join('|'), cat: catOf(k[0]), text: k[1](a.title), date: n > 0 ? a.due_date : t,
+        why: `${k[2]} ${a.due_date.slice(5).replace('-', '/')} · ${n > 0 ? `${n}일 남음` : n === 0 ? '오늘' : `${-n}일 지남`}` });
+    }
+    const o = S.adOps, c = o && o.data && o.data.campaign;
+    if (c && Date.now() - Date.parse(o.updated_at) < 2 * DAY) { // 브리핑이 멈춘 옛 숫자로는 추천하지 않는다
+      const ads = new Map((o.data.todos || []).filter(([x]) => !AD_PASSIVE.includes(x)));
+      (c.ads || []).filter((x) => (x.signals || []).length).forEach((x) => ads.set(`${x.ad} 소재 교체 검토`, x.signals.join(', ')));
+      ads.forEach((why, text) => list.push({ key: `ad|${c.start}|${text}${text.startsWith('어제') ? '|' + o.data.yday : ''}`, cat: catOf('페이노트'), text, date: t, why: `광고 · ${why}`, ad: true }));
+    }
+    return list.filter((s) => {
+      const d = S.decided.get(s.key);
+      // 광고 신호는 7일 뒤에도 그대로면 다시 추천한다
+      if (d) return !!s.ad && Date.now() - Date.parse(d.decided_at) > 7 * DAY;
+      // 정산 예정일 때 이미 추가했으면 '지남'으로 바뀌어도 다시 띄우지 않는다(제외했던 건은 다시 띄운다)
+      const due = S.decided.get(s.key.replace('settle_late|', 'settle_due|'));
+      return !(due && due.decision === 'accepted');
+    });
+  }
+  function suggestBox() {
+    const list = suggestions();
+    if (!list.length) return '';
+    return `<section class="td-sug" aria-label="AI 추천 할 일"><div class="td-sug-head">AI 추천 <b>${list.length}</b><span>추가를 눌러야 할 일에 올라가요</span></div>
+      <ul>${list.map((s) => `<li data-sug="${esc(s.key)}" style="--c:${color(S.cats.find((c) => c.id === s.cat).color)}"><i class="td-dot" aria-hidden="true"></i>
+        <span class="td-sug-body"><b>${esc(s.text)}</b><small>${esc(s.why)}${s.date > todayStr() ? ` · ${s.date.slice(5).replace('-', '/')} 할 일로 추가` : ''}</small></span>
+        <button type="button" class="td-btn" data-act="sug-no" aria-label="${esc(s.text)} 제외">제외</button><button type="button" class="td-btn is-main" data-act="sug-yes" aria-label="${esc(s.text)} 추가">추가</button></li>`).join('')}</ul></section>`;
+  }
+  function decide(key, yes) {
+    const s = suggestions().find((x) => x.key === key);
+    if (!s) return;
+    const row = { key, decision: yes ? 'accepted' : 'dismissed', decided_at: new Date().toISOString() };
+    S.decided.set(key, row);
+    const item = yes ? newItem(s.cat, s.date, s.text.slice(0, 200)) : null;
+    if (item) S.items.push(item);
+    showToast(yes ? `${label(s.date)} 할 일에 추가했어요.` : '추천에서 뺐어요.');
+    return save(async () => {
+      if (item) await ins('todo_item', item);
+      await rest('todo_suggest_decision', { method: 'POST', body: row, prefer: 'resolution=merge-duplicates,return=minimal' });
+    });
+  }
 
   // 루틴의 그날 칸을 실제 항목으로 만든다(이미 있으면 그대로)
   function materialize(e, extra) {
@@ -207,6 +281,7 @@
     const od = S.sel === t ? overdue() : [];
     const [, m, dd] = S.sel.split('-').map(Number);
     let html = `<div class="td-day-head${S.sel === t ? ' is-today' : ''}"><h2>${m}월 ${dd}일</h2><span>${DOW[isoDow(S.sel) - 1]}요일</span></div>`;
+    if (S.sel === t) html += suggestBox();
     if (od.length) {
       html += `<div class="td-overdue">
         <button type="button" class="td-overdue-head" data-act="overdue" aria-expanded="${S.overdueOpen}"><span>밀린 할 일 <b>${od.length}</b></span><span>${S.overdueOpen ? '접기' : '펼치기'}</span></button>
@@ -260,6 +335,7 @@
       return list.length ? `<section class="td-cat" style="--c:${color(c.color)}"><div class="td-cat-head"><i class="td-dot" aria-hidden="true"></i><span class="td-cat-name">${esc(c.name)}</span><span class="td-cat-count">${list.filter((e) => e.done).length}/${list.length}</span></div><ul class="td-rows">${list.map(row).join('')}</ul></section>` : '';
     }).join('');
     box.innerHTML = `<div class="td-home-progress"><span>${all.length - left.length} / ${all.length} 완료</span><div class="td-bar"><i style="width:${all.length ? Math.round(((all.length - left.length) / all.length) * 100) : 0}%"></i></div></div>
+      ${suggestBox()}
       ${od ? `<p class="td-home-od">밀린 할 일 ${od}개는 TO DO LIST에서 옮길 수 있어요.</p>` : ''}
       ${groups || '<p class="td-empty">오늘 할 일이 없어요.</p>'}
       ${S.cats.length ? `<form class="td-add-form td-home-add" data-form="home-add"><input name="text" maxlength="200" placeholder="오늘 할 일 추가 (${esc(S.cats[0].name)}) 후 Enter" autocomplete="off" aria-label="오늘 할 일 추가"></form>` : ''}
@@ -475,6 +551,7 @@
       case 'go-todo': return window.switchNavView && window.switchNavView('todo-view');
       case 'open': return e && itemSheet(e);
       case 'close': return sheet(null);
+      case 'sug-yes': case 'sug-no': return decide(b.closest('[data-sug]').dataset.sug, act === 'sug-yes');
       case 'day': S.sel = b.dataset.d; if (S.sel.slice(0, 7) !== S.month) { S.month = S.sel.slice(0, 7); return load(true); } return render();
       case 'move': {
         const n = Number(b.dataset.n);
