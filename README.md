@@ -51,7 +51,7 @@
 - 재료 1 `ops_alerts`: 정산 예정(3일 전부터)·정산 지연·공구 종료·소싱 후속 연락·원천징수. 날짜가 남았으면 그 날짜, 지났으면 오늘 할 일로 들어간다.
 - 재료 2 광고 브리핑(매일 10:30 결과): '오늘 할 일'과 소재 교체 신호. 2일 넘게 갱신이 없으면 쓰지 않는다. '그대로 두기·관찰'은 뺀다.
 - 추가·제외 기록만 `todo_suggest_decision`에 남긴다(`supabase/migrations/20261222_todo_suggest.sql`). 광고 신호는 7일 뒤에도 그대로면 다시 뜨고, 제외한 정산은 예정일이 지나면 다시 뜬다.
-- 휴대폰 알림(ntfy): 새로 뜬 추천만 제목으로 한 번 보낸다. 마감 쪽은 pg_cron `todo-suggest`(09:10~20:40, 30분마다), 광고 쪽은 PC 광고 브리핑(`지공의페이노트 마케팅/brief/run.mjs`)이 끝날 때. 보낸 기록은 `todo_suggest_notified`, 정의는 `supabase/migrations/20261222_todo_suggest_push.sql`. 매일 09:05 마감 건수 알림(`ops-alerts`)과는 별개다.
+- 휴대폰 알림(ntfy): 새로 뜬 추천만 제목으로 한 번 보낸다. 마감 쪽은 pg_cron `todo-suggest`(09:10~20:40, 30분마다), 광고 쪽은 PC 광고 브리핑(`지공의페이노트 마케팅/brief/run.mjs`)이 끝날 때. 보낸 기록은 `todo_suggest_notified`, 정의는 `supabase/migrations/20261222_todo_suggest_push.sql`. 매일 09:05 마감 건수 알림(`ops-alerts`)은 2026-12-22에 껐다(예약만 비활성, 다시 켜려면 `cron.alter_job(..., active := true)`).
 - 광고 쪽 연결 비밀키 원문은 PC `radar/.env`의 `TODO_SUGGEST_KEY`에만 있고, DB `ops_meta`에는 확인용 해시만 둔다.
 - 규칙을 바꾸는 곳: `todo.js`의 `ALERT_TODO`·`suggestions()`. 문구·키를 바꾸면 위 SQL과 `brief/run.mjs`도 함께 바꾼다.
 
