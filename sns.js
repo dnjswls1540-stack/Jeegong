@@ -189,7 +189,11 @@
       <div id="sns-list">${refList()}</div>`;
   }
 
-  // ---------- 2. 업로드 달력 ----------
+  const RULE = '운영 기준: 월~금 20:00 릴스 · 화~토 12:00 전날 릴스 주제 캐러셀 · 일요일 휴무';
+  const DONE = ['발행', '보류'];
+  const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
+  const planLine = (c) => `${esc(dayLabel(c.body.upload_date + 'T12:00:00+09:00'))} · ${esc(c.title)} · <span class="sns-st">${esc(c.status || '아이디어')}</span>`;
+  // ---------- 03. 업로드 달력 ----------
   const mine = () => S.posts.filter((p) => p.owner === 'me');
   function calView() {
     const [y, m] = S.month.split('-').map(Number);
@@ -198,19 +202,26 @@
     const byDay = {};
     for (const p of mine()) if (p.posted_at && kstDate(p.posted_at).startsWith(S.month)) (byDay[kstDate(p.posted_at)] = byDay[kstDate(p.posted_at)] || []).push(p);
     const today = todayStr();
+    const planned = {};
+    for (const c of plansDated()) if (!DONE.includes(c.status)) (planned[c.body.upload_date] = planned[c.body.upload_date] || []).push(c);
     let count = 0, empty = 0, cells = '';
     for (let i = 0; i < lead; i++) cells += '<div class="sns-day sns-day--pad"></div>';
     for (let d = 1; d <= days; d++) {
       const ds = `${S.month}-${String(d).padStart(2, '0')}`, ps = (byDay[ds] || []).sort((a, b) => a.posted_at.localeCompare(b.posted_at));
       count += ps.length; if (!ps.length && ds <= today) empty++;
-      cells += `<div class="sns-day${ps.length ? '' : ' sns-day--empty'}${ds === today ? ' sns-day--today' : ''}"><span class="sns-dnum">${d}</span>
+      cells += `<div class="sns-day${ps.length ? '' : ' sns-day--empty'}${ds === today ? ' sns-day--today' : ''}"><span class="sns-dnum">${d}${planned[ds] ? `<i class="sns-dot" title="${esc(planned[ds].map((c) => c.title).join(', '))}" aria-label="기획 예정 ${planned[ds].length}건"></i>` : ''}</span>
         ${ps.map((p) => `<a class="sns-post${p.is_ad ? ' sns-post--ad' : ''}" href="${esc(p.permalink || '#')}" target="_blank" rel="noopener" title="${esc(first(p.caption))}">
           ${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sns-thumb-x',textContent:'${esc(p.kind || '')}'}))">` : `<span class="sns-thumb-x">${esc(p.kind || '')}</span>`}
           <span class="sns-pm">조회 ${fmt(p.views)} · 저장 ${fmt(p.saves)} · 공유 ${fmt(p.shares)} · 댓글 ${fmt(p.comments)}</span></a>`).join('')}</div>`;
     }
     const mv = (k) => `<button type="button" class="ops-btn" data-sns="month" data-k="${k}">${k < 0 ? '◀ 이전 달' : '다음 달 ▶'}</button>`;
-    return head('03', '메타 업로드 달력', '날마다 올린 게시물과 숫자를 봐요. 빈 날이 한눈에 보여요. 자동으로 다시 올리거나 예약하지 않아요.')
-      + `<div class="ops-toolbar"><div class="sns-row">${mv(-1)}<b class="sns-month">${y}년 ${m}월</b>${mv(1)}</div>
+    const open = plansDated().filter((c) => !DONE.includes(c.status));
+    const todays = open.filter((c) => c.body.upload_date === today), late = open.filter((c) => c.body.upload_date < today);
+    return head('03', '메타 업로드 달력', '실제 업로드는 썸네일로, 기획 중인 건 예정일에 점으로 보여요. 자동으로 다시 올리거나 예약하지 않아요.')
+      + `<div class="sns-duo"><div class="panel-card ops-card"><h4 class="sns-h">오늘 할 일 · ${esc(dayLabel(Date.now()))}</h4>${todays.length ? todays.map((c) => `<p class="sns-line">${planLine(c)}</p>`).join('') : '<p class="ops-muted">오늘 예정된 기획이 없어요.</p>'}</div>
+        <div class="panel-card ops-card"><h4 class="sns-h">밀린 일정 ${late.length}건</h4>${late.length ? late.map((c) => `<p class="sns-line">${planLine(c)}</p>`).join('') : '<p class="ops-muted">밀린 일정이 없어요.</p>'}</div></div>
+      <p class="ops-muted">${RULE}. 예정일은 기획실 카드에서 직접 넣어요. 실제 업로드 ${mine().length}건.</p>
+      <div class="ops-toolbar"><div class="sns-row">${mv(-1)}<b class="sns-month">${y}년 ${m}월</b>${mv(1)}</div>
         <div class="ops-muted">게시물 <b>${count}</b>개 · 비어 있는 날 <b>${empty}</b>일${S.month === today.slice(0, 7) ? '(오늘까지)' : ''}</div></div>
       <div class="sns-cal">${DOW.map((w) => `<div class="sns-dow">${w}</div>`).join('')}${cells}</div>
       <p class="ops-muted">썸네일을 누르면 인스타 원본이 열려요. 숫자가 '–'이면 아직 안 읽은 값이에요. 흐린 칸은 광고 게시물이에요.</p>
@@ -303,7 +314,7 @@
   // ---------- 05. 스레드 ----------
   function threadView() {
     const cs = S.cards.filter((c) => c.kind === 'thread');
-    return head('05', '릴스·게시물 → 스레드 글', '최근 내 게시물 숫자를 근거로 매일 8시 반에 초안 1개를 만들어요. 초안만 두고 게시·예약은 하지 않아요.')
+    return head('05', '릴스·게시물 → 스레드 글', '이미 만든 콘텐츠를 스레드 글로 바꿔요. 매일 8시 반에 초안 1개가 들어오고, 원글은 원진님이 직접 게시해요.')
       + (cs.length ? cs.map((c) => { const b = c.body || {}; return `<article class="sns-item sns-item--text"><div class="sns-item-body">
           <div class="sns-item-meta"><span>${esc(c.for_date || kstDate(c.created_at))}</span><span class="sns-grow"></span>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 게시물 ↗</a>` : ''}</div>
           <h4 class="sns-item-title">${esc(c.title)}</h4>
@@ -323,6 +334,9 @@
     return top + `<div class="sns-score"><div><span>점수</span><b>${fmt(pf.score)}<small>/100</small></b></div><div><span>고친 뒤 예상</span><b>${fmt(pf.expect)}<small>/100</small></b></div>
         <div><span>게시물</span><b>${fmt(now.posts)}</b></div><div><span>팔로워</span><b>${fmt(now.followers)}</b></div></div>
       <p class="ops-muted">점검일 ${esc(pf.checked)} · ${esc(pf.source || '')}</p>
+      ${pf.after ? `<div class="sns-duo"><div class="panel-card ops-card"><h4 class="sns-h">지금 프로필</h4><p class="sns-pname">${esc(now.name)}</p><pre class="sns-pre">${esc(pf.bio_now || '')}</pre><p class="ops-muted">${esc(now.link || '')}</p></div>
+        <div class="panel-card ops-card sns-after"><h4 class="sns-h">바꾼 뒤 프로필 (수정안)</h4><p class="sns-pname">${esc(pf.after.name)}</p><pre class="sns-pre">${esc(pf.after.bio)}</pre>
+          <button type="button" class="ops-btn ops-btn--primary" data-sns="copy-profile">수정안 복사</button></div></div>` : ''}
       <div class="panel-card ops-card"><h4 class="sns-h">고칠 순서 (점수를 많이 잃은 순)</h4>
         <ol class="sns-fixes">${(pf.fixes || []).map((x) => `<li><b>${esc(x.title)}</b>${x.gain ? ` <span class="sns-chip">${esc(x.gain)}</span>` : ''}<p>${esc(x.detail)}</p></li>`).join('')}</ol></div>
       <div class="panel-card ops-card"><h4 class="sns-h">항목별 점수</h4>
@@ -340,6 +354,10 @@
       .filter((r) => r.n).sort((a, b) => (b.saves || 0) - (a.saves || 0) || (b.views || 0) - (a.views || 0));
     return head('07', '팔로워 관심사 분석하기', '내 게시물에 어떤 주제가 저장·공유를 많이 받는지로 관심사를 봐요(광고 게시물 제외).')
       + `<p class="ops-muted">팔로워 ${fol == null ? '–' : fmt(fol) + '명'}${S.profile ? `(${esc(S.profile.checked)} 기준)` : ''}. 인스타 인사이트의 팔로워 나이·지역 자료는 팔로워 100명부터 보여서, 지금은 게시물 반응(팔로워와 처음 본 사람 합산)으로 판단해요.</p>
+      <div class="sns-trio">${[['A', '직장인 월 +100만 원', '퇴근 후 부업·무자본 시작 순서'], ['B', '육아·경단맘', '집에서 할 수 있는 일·시간 쪼개기'], ['C', 'N잡러·1인 사업자', 'AI 활용·업무 자동화·수익 구조']]
+        .map(([k, n, w]) => `<div class="panel-card ops-card"><h4 class="sns-h">타깃 ${k} · ${n}</h4><p class="ops-muted">${w}에 반응하는 층</p><p>${need} · 댓글 원문</p></div>`).join('')}</div>
+      <p class="ops-muted">댓글 원문이 있어야 타깃별 반응을 나눌 수 있어요. 근거 없는 비율 추정은 하지 않아요. 댓글 캡처나 텍스트를 클로드에게 주면 정리해요.</p>
+      <h4 class="sns-h">주제별 반응</h4>
       ${rows.length ? `<div class="panel-card ops-card"><div class="sns-table-wrap"><table class="sns-table"><thead><tr><th>주제</th><th>게시물</th><th>평균 조회</th><th>평균 저장</th><th>평균 공유</th><th>평균 댓글</th></tr></thead><tbody>
         ${rows.map((r, i) => `<tr${i === 0 ? ' class="sns-best"' : ''}><td>${esc(r.t)}${i === 0 ? ' <span class="sns-chip">저장 1위</span>' : ''}</td><td>${r.n}</td><td>${fmt(r.views)}</td><td>${fmt(r.saves)}</td><td>${fmt(r.shares)}</td><td>${fmt(r.comments)}</td></tr>`).join('')}
         </tbody></table></div><p class="ops-muted">주제는 캡션 낱말로 묶었어요. 저장이 많은 주제 = 다시 보려고 모아 두는 주제예요.</p></div>` : '<p class="ops-empty">내 게시물 기록이 아직 없어요.</p>'}`;
@@ -349,6 +367,8 @@
     ${S.cards.some((x) => x.kind === 'plan' && x.body && x.body.from === c.id) ? '<span class="ops-muted">기획 보드에 있음</span>' : `<button type="button" class="ops-btn" data-sns="to-plan" data-id="${c.id}">기획에 추가 (${SUGGEST})</button>`}`;
 
   // ---------- 02. 기획실 (기획 보드 · 첫 멘트 만들기) ----------
+  const CAROUSEL = [['과정 공개형', '표지 영상 → 과정·전환 장 → 결과 장 → 프로필 CTA'], ['비교표 저장형', '표지 영상 → 비교표 정적 장 → 판단 기준 → CTA'],
+    ['체크리스트 복붙형', '표지 영상 → 복붙 문장·체크리스트 정적 장 → CTA'], ['실수·손실 회피형', '표지 영상(실수 장면) → 왜 손해인지 → 올바른 순서 → CTA']];
   function planView() {
     const pill = (k, label) => `<button type="button" class="sns-pill${S.planMode === k ? ' on' : ''}" data-sns="plan-mode" data-k="${k}" aria-pressed="${S.planMode === k}">${label}</button>`;
     return head('02', '콘텐츠 기획실', '추천 아이디어는 \'제안·미확정\' 칸에만 들어가요. 날짜·예약·게시는 자동으로 하지 않아요.')
@@ -360,14 +380,20 @@
     const plans = S.cards.filter((c) => c.kind === 'plan');
     const col = (st) => { const cs = plans.filter((c) => (c.status || '아이디어') === st); return `<div class="sns-col${st === SUGGEST ? ' sns-col--suggest' : ''}"><h5>${st} <span>${cs.length}</span></h5>
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
-        ${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}
+        <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
+        ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
+        <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
         <div class="sns-row"><select data-sns="stage" data-id="${c.id}" aria-label="단계 바꾸기">${[SUGGEST].concat(STAGES).map((s) => `<option${s === (c.status || '아이디어') ? ' selected' : ''}>${s}</option>`).join('')}</select>
         <button type="button" class="ops-btn" data-sns="card-del" data-id="${c.id}" aria-label="삭제">✕</button></div></div>`).join('')}</div>`; };
     return `${ideas.length ? `<div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>⭐</span><span>추천 아이디어 ${ideas.length}</span></div></div>
         ${ideas.map((c) => { const b = c.body || {}; return `<div class="sns-remake"><div class="sns-top-head"><b>${esc(c.title)}</b>${b.format ? `<span class="sns-chip">${esc(b.format)}</span>` : ''}<span class="sns-grow"></span>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}</div>${ideaBody(c, b)}</div>`; }).join('')}
         <p class="ops-muted">추가하면 '${SUGGEST}' 칸에만 들어가요. 날짜·예약·게시는 자동으로 하지 않아요.</p></div>` : ''}
       <form class="sns-inline" data-sns-form="plan"><input name="title" placeholder="새 아이디어 제목" required><button class="ops-btn ops-btn--primary">아이디어 칸에 추가</button></form>
-      <div class="sns-board">${[SUGGEST].concat(STAGES).map(col).join('')}</div>`;
+      <p class="ops-muted">${RULE}</p>
+      <div class="sns-board">${[SUGGEST].concat(STAGES).map(col).join('')}</div>
+      <div class="panel-card ops-card"><h4 class="sns-h">캐러셀 템플릿 (뮤즈에서 쓰던 골격)</h4>
+        <ul class="sns-tpl">${CAROUSEL.map(([n, f]) => `<li><b>${n}</b><span>${f}</span></li>`).join('')}</ul>
+        <p class="ops-muted">잘된 릴스는 다음 날 같은 주제 캐러셀로 만들어요. 고를 때는 04 성과 탭을 봐요.</p></div>`;
   }
 
   // ---------- 6. 영상 편집 ----------
@@ -636,6 +662,7 @@
     if (a === 'month') { const [y, m] = S.month.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + Number(b.dataset.k), 1)); S.month = d.toISOString().slice(0, 7); return render(); }
     if (a === 'to-plan') { const bd = card.body || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: card.title, source_url: card.source_url, body: { from: card.id, hook: bd.hook, format: bd.format || bd.kind, direction: bd.direction || bd.change, evidence: bd.evidence || bd.why } })); }
     if (a === 'card-del') { if (!confirm('이 카드를 지울까요?')) return; return act(() => del('sns_card', id)); }
+    if (a === 'copy-profile') { const af = S.profile.after; return copy(af.name + '\n' + af.bio); }
     if (a === 'copy-card') return copy((card.body || {}).text || '');
     if (a === 'mode') { S.edit.mode = b.dataset.k; if (b.dataset.k === 'talking') S.edit.clips = S.edit.clips.slice(0, 1); return render(); }
     if (a === 'clip-del') { S.edit.clips.splice(Number(b.dataset.i), 1); return render(); }
@@ -667,6 +694,7 @@
   });
   document.addEventListener('change', (ev) => {
     const t = ev.target, a = t.dataset && t.dataset.sns;
+    if (a === 'plan-date') { const c = S.cards.find((x) => x.id === t.dataset.id); return act(() => upd('sns_card', c.id, { body: Object.assign({}, c.body, { upload_date: t.value || null }), updated_at: new Date().toISOString() })); }
     if (a === 'stage') return act(() => upd('sns_card', t.dataset.id, { status: t.value, updated_at: new Date().toISOString() }));
     if (a === 'clips') { const fs = Array.from(t.files || []); S.edit.clips = (S.edit.mode === 'vlog' ? S.edit.clips : []).concat(fs.map((file) => ({ file, start: 0, end: '' }))).slice(0, S.edit.mode === 'vlog' ? 20 : 1); return render(); }
     if (a === 'voice') { S.edit.voice = (t.files || [])[0] || null; return render(); }

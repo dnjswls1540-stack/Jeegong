@@ -93,6 +93,22 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-acclist li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border-subtle); font-size: 13px; }
 .sns-acclist a { color: var(--text-primary); text-decoration: none; }
 
+/* 뮤즈 보강: 오늘 할 일·밀린 일정, 지금 vs 수정안, 타깃 3칸, 예정일 점, 템플릿 */
+.sns-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sns-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sns-duo .ops-card, .sns-trio .ops-card { margin: 0 0 10px; }
+.sns-duo .sns-h, .sns-trio .sns-h { margin-top: 0; color: var(--text-primary); font-size: 14px; }
+.sns-line { margin: 4px 0; font-size: 13.5px; }
+.sns-st { color: var(--accent-red); font-weight: 600; }
+.sns-dot { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%; background: var(--accent-red); vertical-align: middle; }
+.sns-date { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 12px; color: var(--text-secondary); }
+.sns-date input { font: inherit; font-size: 12px; padding: 2px 4px; flex: 1; min-width: 0; }
+.sns-tpl { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.sns-tpl li { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border-subtle); }
+.sns-tpl span { color: var(--text-secondary); }
+.sns-pname { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
+.sns-after { border-color: var(--text-primary); }
+
 /* 벤치마킹 */
 .sns-acc { padding: 14px 16px; margin-bottom: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 10px); }
 .sns-acc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
@@ -181,6 +197,8 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .sns-item-thumb, .sns-item-thumb img, .sns-item-thumb .sns-thumb-x { width: 64px; }
   .sns-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sns-notes, .sns-score { grid-template-columns: 1fr 1fr; }
+  .sns-duo, .sns-trio { grid-template-columns: 1fr; }
+  .sns-tpl li { grid-template-columns: 1fr; gap: 2px; }
   .sns-rows { grid-template-columns: 1fr; gap: 0 0; }
   .sns-rows dd { margin-bottom: 6px; }
   .sns-cal { gap: 2px; }
