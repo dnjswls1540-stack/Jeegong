@@ -216,7 +216,7 @@
     return `<div class="panel-card ops-card">
         <p class="ops-muted">같은 경과 시간끼리만 비교해요. '조회자÷조회'는 새로 본 사람 비율로, 릴스끼리만 비교하고 조회자 수(절대값)는 옆에 두지 않아요.
         기준선(최근 릴스 중간값) <b>${base == null ? '–' : base.toFixed(2)}</b> · ▲는 기준선 이상. 한 번 기록한 값은 고치지 않아요.</p>
-        <p class="ops-muted">마지막 수집 ${last ? esc(kst(last).toISOString().slice(0, 16).replace('T', ' ')) : '없음'} · 값이 하나도 없는 릴스 ${without}개 · 자동 수집(24시간·72시간·7일)은 예약 작업 연결 후 돌아가요.</p></div>${groups}`;
+        <p class="ops-muted">마지막 수집 ${last ? esc(kst(last).toISOString().slice(0, 16).replace('T', ' ')) : '없음'} · 값이 하나도 없는 릴스 ${without}개 · 매일 21시에 자동 수집(24시간·72시간·7일)해요.</p></div>${groups}`;
   }
 
   // ---------- 4. 트렌드·아이디어 ----------
@@ -233,7 +233,7 @@
   function trendView() {
     return `<p class="ops-muted">주제는 원진님 게시물로 판단한 분야(공구 중개·1인 사업·AI로 업무 줄이기)로 고정. 초안만 보여 주고 게시·예약하지 않아요.</p>
       <div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>📈</span><span>오늘의 트렌드 릴스</span></div></div>
-        ${cardList('trend', '아직 모은 트렌드가 없어요. 매일 수집하는 예약 작업이 연결되면 해외·국내·같은 분야로 채워져요.', (c, b) => `<dl class="sns-an"><dt>왜 뜨나</dt><dd>${esc(b.why)}</dd><dt>나한테 쓰는 법</dt><dd>${esc(b.apply)}</dd></dl>`)}</div>
+        ${cardList('trend', '아직 모은 트렌드가 없어요. 매일 8시 반에 해외·국내·같은 분야로 채워져요.', (c, b) => `<dl class="sns-an"><dt>왜 뜨나</dt><dd>${esc(b.why)}</dd><dt>나한테 쓰는 법</dt><dd>${esc(b.apply)}</dd></dl>`)}</div>
       <div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>💡</span><span>콘텐츠 아이디어</span></div></div>
         ${cardList('idea', '아이디어가 아직 없어요.', ideaBody)}</div>
       <div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>🧵</span><span>스레드 초안 (최근 내 게시물 기반)</span></div></div>
