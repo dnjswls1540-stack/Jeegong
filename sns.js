@@ -1,13 +1,14 @@
 // =========================================================
 // 지공의 페이노트 > SNS 운영 (2026-12-23, 뮤즈 공간 순서로 재구성)
-//   01 레퍼런스(국내·해외·기간·주제) · 02 기획실(보드·첫 멘트) · 03 달력 · 04 성과(카드) · 05 스레드 · 06 프로필 · 07 팔로워 · 08 편집
+//   오늘(아침 순서·기획 승인) · 01 레퍼런스(국내·해외·기간·주제) · 02 기획실(보드·첫 멘트) · 03 달력 · 04 성과(카드) · 05 스레드 · 06 프로필 · 07 팔로워 · 08 편집
 //   데이터는 Supabase sns_* 표(RLS, 원진님 로그인만). 로그인은 업무관리(ops.js) 세션을 그대로 쓴다.
 //   이 화면은 게시·예약·발송을 하지 않는다. 초안과 기록만 다룬다.
 // =========================================================
 (function () {
   const SUB_KEY = 'jeegong_sns_sub';
   const GROUP_KEY = 'jeegong_paynote_group';
-  const STAGES = ['아이디어', '대본', '촬영', '편집', '예약', '발행', '보류'];
+  // 승인 흐름(세팅/기획-발행-흐름.md): 제안 → 기획 승인(여기 버튼) → 제작 중 → 완성본 확인 → 콘텐츠 승인(채팅) → 예약 → 발행
+  const STAGES = ['기획 승인', '제작 중', '완성본 확인', '콘텐츠 승인', '예약', '발행', '보류'];
   const SUGGEST = '제안·미확정';
   const DOW = ['월', '화', '수', '목', '금', '토', '일'];
   const FONTS = [ // 이름, CSS font-family, 굵기
@@ -50,7 +51,7 @@
   const upd = (t, id, row) => rest(`${t}?id=eq.${id}`, { method: 'PATCH', body: row, prefer: 'return=minimal' });
   const del = (t, id) => rest(`${t}?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
 
-  const TABS = [['ref', '레퍼런스'], ['plan', '기획실'], ['cal', '달력'], ['perf', '성과'], ['thread', '스레드'], ['profile', '프로필'], ['fan', '팔로워'], ['edit', '편집']];
+  const TABS = [['today', '오늘'], ['ref', '레퍼런스'], ['plan', '기획실'], ['cal', '달력'], ['perf', '성과'], ['thread', '스레드'], ['profile', '프로필'], ['fan', '팔로워'], ['edit', '편집']];
   const OLD_SUB = { bench: 'ref', trend: 'ref', hook: 'plan' }; // 예전 탭 이름으로 저장된 값
   const S = {
     group: 'meta', sub: 'ref', loading: false, error: null, loaded: false,
@@ -60,8 +61,8 @@
   };
   try {
     S.group = localStorage.getItem(GROUP_KEY) || 'meta';
-    const sv = localStorage.getItem(SUB_KEY) || 'ref';
-    S.sub = OLD_SUB[sv] || (TABS.some((t) => t[0] === sv) ? sv : 'ref');
+    const sv = localStorage.getItem(SUB_KEY) || 'today';
+    S.sub = OLD_SUB[sv] || (TABS.some((t) => t[0] === sv) ? sv : 'today');
   } catch (e) {}
 
   async function load() {
@@ -78,6 +79,8 @@
       Object.assign(S, { accounts, posts, metrics, cards, jobs, loaded: true });
       const pf = settings.find((x) => x.key === 'profile');
       S.profile = pf ? pf.value : null;
+      const td = settings.find((x) => x.key === 'today');
+      S.today = td ? td.value : null;
       const st = settings.find((x) => x.key === 'edit_style');
       S.style = JSON.parse(JSON.stringify(st ? Object.assign({}, DEFAULT_STYLE, st.value) : DEFAULT_STYLE));
     } catch (e) {
@@ -192,7 +195,7 @@
   const RULE = '운영 기준: 월~금 20:00 릴스 · 화~토 12:00 전날 릴스 주제 캐러셀 · 일요일 휴무';
   const DONE = ['발행', '보류'];
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
-  const planLine = (c) => `${esc(dayLabel(c.body.upload_date + 'T12:00:00+09:00'))} · ${esc(c.title)} · <span class="sns-st">${esc(c.status || '아이디어')}</span>`;
+  const planLine = (c) => `${esc(dayLabel(c.body.upload_date + 'T12:00:00+09:00'))} · ${esc(c.title)} · <span class="sns-st">${esc(c.status || SUGGEST)}</span>`;
   // ---------- 03. 업로드 달력 ----------
   const mine = () => S.posts.filter((p) => p.owner === 'me');
   function calView() {
@@ -369,21 +372,43 @@
   // ---------- 02. 기획실 (기획 보드 · 첫 멘트 만들기) ----------
   const CAROUSEL = [['과정 공개형', '표지 영상 → 과정·전환 장 → 결과 장 → 프로필 CTA'], ['비교표 저장형', '표지 영상 → 비교표 정적 장 → 판단 기준 → CTA'],
     ['체크리스트 복붙형', '표지 영상 → 복붙 문장·체크리스트 정적 장 → CTA'], ['실수·손실 회피형', '표지 영상(실수 장면) → 왜 손해인지 → 올바른 순서 → CTA']];
+  // ---------- 오늘: 아침에 볼 순서 (sns_setting 'today'는 매일 08:30 예약 작업이 채움) ----------
+  function todayView() {
+    const t = S.today || {}, today = todayStr();
+    const plans = S.cards.filter((c) => c.kind === 'plan');
+    const cands = plans.filter((c) => c.status === SUGGEST && c.body && c.body.upload_date === today);
+    const wait = plans.filter((c) => c.status === '완성본 확인' || c.status === '기획 승인' || c.status === '제작 중');
+    const li = (a) => (a && a.length ? `<ul class="sns-today-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="ops-muted">${need}</p>`);
+    const cand = (c) => { const b = c.body || {}; return `<div class="sns-kcard"><div class="sns-row"><b>${esc(c.title)}</b>${b.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}</div>
+      ${b.material ? `<p>자료: ${esc(b.material)}</p>` : ''}${b.keyword ? `<p>댓글 키워드 <b>${esc(b.keyword)}</b></p>` : ''}${b.why ? `<p>${esc(b.why)}</p>` : ''}${b.evidence ? `<p class="ops-muted">근거: ${esc(b.evidence)}</p>` : ''}
+      <div class="sns-row">${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}<span class="sns-grow"></span><button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button></div></div>`; };
+    const sec = (n, title, inner) => `<div class="panel-card ops-card sns-today"><h4 class="sns-h"><span class="sns-today-no">${n}</span>${title}</h4>${inner}</div>`;
+    const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
+    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보 승인은 여기서, 완성본 승인은 제작 채팅창에서 해요.') + stale
+      + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
+        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' → 제작 채팅창에서 완성본 승인' : ''}</li>`).join('')}</ul>` : '')
+        + (!cands.length && !wait.length ? li(t.approve) : ''))
+      + sec(2, '오늘 나갈 것', li(t.today)) + sec(3, '어제 결과', li(t.yesterday)) + sec(4, '문제', li(t.problems)) + sec(5, '블로그·스레드', li(t.blog_thread))
+      + `<p class="ops-muted">${RULE}</p>`;
+  }
+
   function planView() {
     const pill = (k, label) => `<button type="button" class="sns-pill${S.planMode === k ? ' on' : ''}" data-sns="plan-mode" data-k="${k}" aria-pressed="${S.planMode === k}">${label}</button>`;
-    return head('02', '콘텐츠 기획실', '추천 아이디어는 \'제안·미확정\' 칸에만 들어가요. 날짜·예약·게시는 자동으로 하지 않아요.')
+    return head('02', '콘텐츠 기획실', '후보는 \'제안·미확정\' 칸에 들어와요. \'기획 승인\'을 누르면 매시 확인 작업이 제작해요. 예약·게시는 채팅에서 완성본 승인 뒤에만 해요.')
       + `<div class="sns-filters">${pill('board', '기획 보드')}${pill('hook', '첫 멘트 만들기')}</div>`
       + (S.planMode === 'hook' ? hookView() : boardView());
   }
   function boardView() {
     const ideas = S.cards.filter((c) => c.kind === 'idea' && !S.cards.some((x) => x.kind === 'plan' && x.body && x.body.from === c.id));
     const plans = S.cards.filter((c) => c.kind === 'plan');
-    const col = (st) => { const cs = plans.filter((c) => (c.status || '아이디어') === st); return `<div class="sns-col${st === SUGGEST ? ' sns-col--suggest' : ''}"><h5>${st} <span>${cs.length}</span></h5>
+    const col = (st) => { const cs = plans.filter((c) => (c.status || SUGGEST) === st); return `<div class="sns-col${st === SUGGEST ? ' sns-col--suggest' : ''}"><h5>${st} <span>${cs.length}</span></h5>
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
+        ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
+        ${c.status === SUGGEST ? `<button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button>` : ''}${c.status === '완성본 확인' ? '<p class="sns-warn">제작 채팅창에서 완성본을 보고 \'완성본 승인\'이라고 답해 주세요.</p>' : ''}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
-        <div class="sns-row"><select data-sns="stage" data-id="${c.id}" aria-label="단계 바꾸기">${[SUGGEST].concat(STAGES).map((s) => `<option${s === (c.status || '아이디어') ? ' selected' : ''}>${s}</option>`).join('')}</select>
+        <div class="sns-row"><select data-sns="stage" data-id="${c.id}" aria-label="단계 바꾸기">${[SUGGEST].concat(STAGES).map((s) => `<option${s === (c.status || SUGGEST) ? ' selected' : ''}>${s}</option>`).join('')}</select>
         <button type="button" class="ops-btn" data-sns="card-del" data-id="${c.id}" aria-label="삭제">✕</button></div></div>`).join('')}</div>`; };
     return `${ideas.length ? `<div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>⭐</span><span>추천 아이디어 ${ideas.length}</span></div></div>
         ${ideas.map((c) => { const b = c.body || {}; return `<div class="sns-remake"><div class="sns-top-head"><b>${esc(c.title)}</b>${b.format ? `<span class="sns-chip">${esc(b.format)}</span>` : ''}<span class="sns-grow"></span>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}</div>${ideaBody(c, b)}</div>`; }).join('')}
@@ -629,13 +654,13 @@
     const nav = document.getElementById('sns-subnav');
     if (nav) {
       const cnt = S.loaded ? { ref: refItems().length, plan: S.cards.filter((c) => c.kind === 'plan').length, cal: mine().length, perf: mine().length, thread: S.cards.filter((c) => c.kind === 'thread').length, profile: S.profile ? (S.profile.fixes || []).length : 0 } : {};
-      nav.innerHTML = TABS.map(([k, label], i) => `<button type="button" class="sns-tab${S.sub === k ? ' active' : ''}" data-sns-sub="${k}" aria-pressed="${S.sub === k}"><small>${String(i + 1).padStart(2, '0')}</small><span>${label}</span>${cnt[k] ? `<em>${cnt[k]}</em>` : ''}</button>`).join('');
+      nav.innerHTML = TABS.map(([k, label], i) => `<button type="button" class="sns-tab${S.sub === k ? ' active' : ''}" data-sns-sub="${k}" aria-pressed="${S.sub === k}"><small>${i ? String(i).padStart(2, '0') : '아침'}</small><span>${label}</span>${cnt[k] ? `<em>${cnt[k]}</em>` : ''}</button>`).join('');
     }
     if (S.error === 'login') { el.innerHTML = `<div class="ops-login"><strong>🔒 로그인하면 보이는 비공개 정보예요</strong><p>로그인은 정산·매출 탭에서 한 번 하면 여기서도 그대로 쓰입니다.</p><button type="button" class="ops-btn ops-btn--primary" data-pn="goto-login">로그인하러 가기</button></div>`; return; }
     if (S.error === 'not_owner') { el.innerHTML = '<div class="ops-login"><strong>이 계정은 소유자로 등록되지 않아 볼 수 없어요.</strong></div>'; return; }
     if (!S.loaded) { el.innerHTML = `<p class="ops-empty">${S.error ? esc(S.error) + ' · 잠시 뒤 다시 열어 주세요.' : '불러오는 중…'}</p>`; return; }
     const err = S.error ? `<p class="ops-empty">${esc(S.error)}</p>` : '';
-    const views = { ref: refView, plan: planView, cal: calView, perf: perfView, thread: threadView, profile: profileView, fan: fanView, edit: editView };
+    const views = { today: todayView, ref: refView, plan: planView, cal: calView, perf: perfView, thread: threadView, profile: profileView, fan: fanView, edit: editView };
     el.innerHTML = err + (views[S.sub] || refView)();
     if (S.sub === 'edit') { refreshPreview(); if (document.fonts) document.fonts.ready.then(drawPreview); }
   }
@@ -656,6 +681,7 @@
     if (a === 'perf-more') { S.perf.n += 7; const l = document.getElementById('sns-list'); if (l) l.innerHTML = perfList(); return; }
     if (a === 'acc-region') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { region: x.region === '해외' ? '국내' : '해외', updated_at: new Date().toISOString() })); }
     if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} 좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}` } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
+    if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n매시 확인 작업이 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 다음 정시 5분쯤 제작이 시작돼요.')); }
     if (a === 'acc-toggle') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { status: x.status === '지정' ? '후보' : '지정', updated_at: new Date().toISOString() })); }
     if (a === 'acc-del') { if (!confirm(`@${b.dataset.h} 계정을 목록에서 뺄까요? (모아 둔 게시물 기록은 남아요)`)) return; return act(() => del('sns_account', id)); }
     if (a === 'muse-refs') return act(() => rest('sns_account', { method: 'POST', prefer: 'return=minimal,resolution=ignore-duplicates', body: MUSE_REFS.map((h) => ({ handle: h, status: '지정', region: '국내', source: '뮤즈 레퍼런스 계정(2026-12-21)' })) }));
@@ -715,7 +741,7 @@
       const caption = v.caption || '';
       return act(() => ins('sns_post', { owner: v.owner, kind: v.kind, posted_at: v.date + 'T12:00:00+09:00', permalink: v.permalink.trim(), likes: Number(v.likes), comments: Number(v.comments), caption, comment_bait: baitRe.test(caption), source: '직접 입력', checked_at: new Date().toISOString() }));
     }
-    if (kind === 'plan') return act(() => ins('sns_card', { kind: 'plan', status: '아이디어', title: v.title.trim() }));
+    if (kind === 'plan') return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: v.title.trim() }));
   });
 
   function start() {

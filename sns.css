@@ -26,7 +26,7 @@
 .sns-pre { white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 1.6; margin: 6px 0; padding: 10px 12px; background: var(--bg-card-subtle); border-radius: var(--radius-sm); }
 
 /* 공간 탭 01~08 (뮤즈 공간 순서) */
-.sns-tabs { display: grid; grid-template-columns: repeat(8, minmax(84px, 1fr)); gap: 6px; margin: 0 0 18px; overflow-x: auto; padding-bottom: 2px; }
+.sns-tabs { display: grid; grid-template-columns: repeat(9, minmax(84px, 1fr)); gap: 6px; margin: 0 0 18px; overflow-x: auto; padding-bottom: 2px; }
 .sns-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 6px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap; }
 .sns-tab small { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); }
 .sns-tab em { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -191,7 +191,7 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .sns-preview { position: static; max-width: 300px; margin: 0 auto; order: -1; }
 }
 @media (max-width: 640px) {
-  .sns-tabs { grid-template-columns: repeat(8, 76px); }
+  .sns-tabs { grid-template-columns: repeat(9, 76px); }
   .sns-head { flex-direction: column; }
   .sns-item { grid-template-columns: 64px minmax(0, 1fr); padding: 14px; }
   .sns-item-thumb, .sns-item-thumb img, .sns-item-thumb .sns-thumb-x { width: 64px; }
@@ -206,3 +206,10 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .sns-pm { display: none; }
   .sns-style { grid-template-columns: 80px minmax(0, 1fr) 40px; }
 }
+
+/* 오늘: 아침에 볼 순서 */
+.sns-today .sns-h { display: flex; align-items: center; gap: 8px; }
+.sns-today-no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text-primary); color: var(--bg-card, #fff); font-size: 12px; font-weight: 700; }
+.sns-today-list { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14px; }
+.sns-chip--on { border-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
+.sns-warn { color: var(--accent-red-text, var(--warn)); font-size: 12.5px; margin: 4px 0; }
