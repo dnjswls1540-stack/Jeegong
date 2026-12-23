@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css?v=20261213_muse">
   <link rel="stylesheet" href="ops.css?v=20261216_lead2">
   <link rel="stylesheet" href="paynote.css?v=20261215_home">
+  <link rel="stylesheet" href="sns.css?v=20261223_sns">
   <link rel="stylesheet" href="todo.css?v=20261222_sug">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/todo-180.png">
@@ -548,11 +549,30 @@
             <div>📈 <strong>지공의 페이노트</strong> · 판매 페이지(CLASS) 방문·구매 기록</div>
             <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
           </div>
-          <nav class="ops-subnav" id="paynote-subnav" aria-label="지공의 페이노트 하위 메뉴">
-            <button type="button" class="btn-campaign-tab active" data-pn-sub="ads">광고</button>
-            <button type="button" class="btn-campaign-tab" data-pn-sub="ops">광고 운영</button>
+          <!-- 큰 메뉴 2개 (2026-12-23): Meta 광고 = 기존 광고·광고 운영 / SNS 운영 = sns.js -->
+          <nav class="pn-group" id="paynote-group" aria-label="지공의 페이노트 큰 메뉴">
+            <button type="button" class="pn-group-btn active" data-pn-group="meta">Meta 광고</button>
+            <button type="button" class="pn-group-btn" data-pn-group="sns">SNS 운영</button>
           </nav>
-          <div id="paynote-ads"></div>
+          <div id="paynote-meta">
+            <nav class="ops-subnav" id="paynote-subnav" aria-label="Meta 광고 하위 메뉴">
+              <button type="button" class="btn-campaign-tab active" data-pn-sub="ads">광고</button>
+              <button type="button" class="btn-campaign-tab" data-pn-sub="ops">광고 운영</button>
+            </nav>
+            <div id="paynote-ads"></div>
+          </div>
+          <div id="paynote-sns" hidden>
+            <nav class="ops-subnav" id="sns-subnav" aria-label="SNS 운영 하위 메뉴">
+              <button type="button" class="btn-campaign-tab active" data-sns-sub="bench">벤치마킹</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="cal">업로드 달력</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="perf">릴스 성과</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="trend">트렌드·아이디어</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="plan">콘텐츠 기획</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="edit">영상 편집</button>
+              <button type="button" class="btn-campaign-tab" data-sns-sub="hook">첫 멘트 후킹</button>
+            </nav>
+            <div id="sns-body"></div>
+          </div>
         </section>
 
         <!-- VIEW 8: 정산·매출 뷰 (2026-11-25 업무관리 — 로그인 시 ops.js 가 채움) -->
@@ -615,5 +635,6 @@
   <script src="ops.js?v=20261216_lead2"></script>
   <script src="paynote.js?v=20261222_sug"></script>
   <script src="todo.js?v=20261222_sug"></script>
+  <script src="sns.js?v=20261223_sns"></script>
 </body>
 </html>
