@@ -1,0 +1,19 @@
+name: restore-root-data
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name "dnjswls1540-stack"
+          git config user.email "dnjswls1540-stack@users.noreply.github.com"
+          git checkout ba1ff200be12516e2e155c7c6d5b0792ec20a9e0 -- data.json
+          git rm -r --ignore-unmatch assets/2hours-timetable
+          git add data.json assets/2hours-timetable
+          git commit -m "revert: 루트 data.json 복원 (ba1ff20) 및 루트 assets 이미지 제거"
+          git push
