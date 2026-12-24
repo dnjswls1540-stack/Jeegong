@@ -930,7 +930,7 @@ function renderWeeklyCalendar() {
       });
       
       if (dayEvents.length === 0 && !isMonth) {
-        eventsHtml = `<div style="font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: 24px;">-</div>`;
+        eventsHtml = `<div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); text-align: center; margin-top: 24px;">-</div>`;
       }
       
       html += `
@@ -992,7 +992,7 @@ function renderWeeklyCalendar() {
               <span class="action-icon">📅</span>
               <div>
                 <div class="action-text">${titleText}</div>
-                <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 2px;">
+                <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); margin-top: 2px;">
                   ${dateText} · ${ev.time || '종일'} · ${ev.location || '온라인'}
                 </div>
               </div>
@@ -1135,7 +1135,7 @@ function renderTodayView() {
             ${isDone ? '✓' : ''}
           </div>
           <div class="todo-text">${todo.text}</div>
-          <span class="section-badge" style="font-size: 11px;">${todo.category || '투두메이트'}</span>
+          <span class="section-badge" style="font-size: calc(11px + var(--fs-up, 0px));">${todo.category || '투두메이트'}</span>
           <button class="todo-delete-btn" onclick="event.stopPropagation(); window.deleteTodomateTodo('${todo.id}')" title="할 일 삭제">✕</button>
         </div>
       `;
@@ -1268,14 +1268,14 @@ function renderEmailList(b, containerId, badgeId, bannerCountId) {
         <div class="inline-draft-box ${window.activeDraftBoxIds && window.activeDraftBoxIds.has(`draft-box-${containerId}-${mail.id}`) ? 'active' : ''}" id="draft-box-${containerId}-${mail.id}">
           <div class="draft-header">
             <span>✍️ 구름이 답장 초안 (복사하거나 메일함에서 열어 직접 발송)</span>
-            <span style="font-size: 11.5px; color: var(--text-tertiary);">수신: ${mail.from}</span>
+            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${mail.from}</span>
           </div>
           <textarea class="draft-textarea" id="draft-text-${containerId}-${mail.id}" oninput="onDraftInput('${mail.id}', this.value)">${mail.draft || ''}</textarea>
           <div class="draft-actions">
-            <button class="btn-secondary" onclick="closeProcessDraft('${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: 12px;">닫기</button>
-            <button class="btn-secondary" onclick="copyDraftText('draft-text-${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: 12px;">📋 초안 복사</button>
-            ${(mail.draftUrl || mail.mailUrl) ? `<a class="btn-secondary" href="${mail.draftUrl || mail.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: 12px; text-decoration: none;">${mail.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
-            <button class="btn-approve-send" onclick="approveAndSendEmail('${mail.id}')" style="padding: 7px 16px; font-size: 12.5px;">
+            <button class="btn-secondary" onclick="closeProcessDraft('${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">닫기</button>
+            <button class="btn-secondary" onclick="copyDraftText('draft-text-${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">📋 초안 복사</button>
+            ${(mail.draftUrl || mail.mailUrl) ? `<a class="btn-secondary" href="${mail.draftUrl || mail.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${mail.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
+            <button class="btn-approve-send" onclick="approveAndSendEmail('${mail.id}')" style="padding: 7px 16px; font-size: calc(12.5px + var(--fs-up, 0px));">
               <span>직접 발송 완료</span>
               <span>✓</span>
             </button>
@@ -1397,7 +1397,7 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
             <div class="email-badges-left">
               <span class="badge-tag ${badgeChClass}">${inq.channel} 문의</span>
               <span class="email-sender" title="${sender}">${sender}</span>
-              <span class="email-time" style="font-size: 11.5px; color: var(--text-tertiary);">${inq.time}</span>
+              <span class="email-time" style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">${inq.time}</span>
             </div>
             <div class="email-badges-right">
               ${isDone ? '<span class="badge-tag badge-status-done">직접 답변 완료 ✓</span>' : ''}
@@ -1444,14 +1444,14 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
         <div class="inline-draft-box ${window.activeDraftBoxIds && window.activeDraftBoxIds.has(`inquiry-draft-box-${containerId}-${inq.id}`) ? 'active' : ''}" id="inquiry-draft-box-${containerId}-${inq.id}">
           <div class="draft-header">
             <span>✍️ 구름이 고객 응대 초안 (복사하거나 메일함에서 열어 직접 발송)</span>
-            <span style="font-size: 11.5px; color: var(--text-tertiary);">수신: ${sender}</span>
+            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${sender}</span>
           </div>
           <textarea class="draft-textarea" id="inquiry-draft-text-${containerId}-${inq.id}" oninput="onInquiryDraftInput('${inq.id}', this.value)">${inq.draft || ''}</textarea>
           <div class="draft-actions">
-            <button class="btn-secondary" onclick="closeInquiryProcessDraft('${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: 12px;">닫기</button>
-            <button class="btn-secondary" onclick="copyDraftText('inquiry-draft-text-${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: 12px;">📋 초안 복사</button>
-            ${(inq.draftUrl || inq.mailUrl) ? `<a class="btn-secondary" href="${inq.draftUrl || inq.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: 12px; text-decoration: none;">${inq.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
-            <button class="btn-approve-send" onclick="approveAndSendInquiry('${inq.id}', '${containerId}-${inq.id}')" style="padding: 7px 16px; font-size: 12.5px;">
+            <button class="btn-secondary" onclick="closeInquiryProcessDraft('${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">닫기</button>
+            <button class="btn-secondary" onclick="copyDraftText('inquiry-draft-text-${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">📋 초안 복사</button>
+            ${(inq.draftUrl || inq.mailUrl) ? `<a class="btn-secondary" href="${inq.draftUrl || inq.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${inq.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
+            <button class="btn-approve-send" onclick="approveAndSendInquiry('${inq.id}', '${containerId}-${inq.id}')" style="padding: 7px 16px; font-size: calc(12.5px + var(--fs-up, 0px));">
               <span>직접 발송 완료</span>
               <span>✓</span>
             </button>
@@ -1757,11 +1757,11 @@ function renderArchiveView() {
           <div class="archive-date-title">${b.date} (${b.dayOfWeek})</div>
           <div class="archive-headline-badge">${b.headline}</div>
         </div>
-        <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">${b.summary}</p>
+        <p style="font-size: calc(13.5px + var(--fs-up, 0px)); color: var(--text-secondary); line-height: 1.5;">${b.summary}</p>
       </div>
 
       <div class="card-section" style="margin-bottom: 20px;">
-        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">📬 주요 수신 메일</h4>
+        <h4 style="font-size: calc(15px + var(--fs-up, 0px)); font-weight: 700; margin-bottom: 12px;">📬 주요 수신 메일</h4>
         <div class="email-list">
           ${b.emails.map(e => `
             <div class="email-item p2">
@@ -1790,8 +1790,8 @@ function renderHistoryView() {
   container.innerHTML = appData.history.map(h => `
     <div class="stat-card" style="margin-bottom: 12px;">
       <div class="stat-info">
-        <div style="font-size: 14px; font-weight: 700;">${h.trigger}</div>
-        <div style="font-size: 12px; color: var(--text-tertiary);">${h.timestamp} · 소요시간 ${h.duration}</div>
+        <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 700;">${h.trigger}</div>
+        <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-tertiary);">${h.timestamp} · 소요시간 ${h.duration}</div>
       </div>
       <span class="section-badge" style="background-color: var(--accent-green-light); color: var(--accent-green);">완료</span>
     </div>
@@ -3167,7 +3167,7 @@ function renderGongguCampaign() {
     let progressHtml = `<div class="gonggu-stage-chips">${chip('all', '전체', withStage.length)}${GONGGU_STAGES.map(s => chip(s.key, s.label, stageCount[s.key] || 0)).join('')}</div>`;
 
     if (shown.length === 0) {
-      progressHtml += `<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: 13px;">해당 단계의 셀러가 없습니다.</div>`;
+      progressHtml += `<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: calc(13px + var(--fs-up, 0px));">해당 단계의 셀러가 없습니다.</div>`;
     } else {
       progressHtml += shown.map(p => `
         <div class="gonggu-progress-row">
@@ -3175,7 +3175,7 @@ function renderGongguCampaign() {
             <a href="${escapeHtml(p.inf.url || 'https://www.instagram.com/' + p.inf.id)}" target="_blank" class="gonggu-handle">@${escapeHtml(p.inf.id)}</a>
             <span class="gonggu-meta-pill">${escapeHtml(p.campaignTitle)}</span>
             ${p.inf.follow ? `<span class="gonggu-meta-pill">👥 ${escapeHtml(p.inf.follow)}</span>` : ''}
-            ${p.stageRec.handledDate ? `<span style="font-size: 11px; color: var(--text-tertiary);">${escapeHtml(p.stageRec.handledDate)} 변경</span>` : ''}
+            ${p.stageRec.handledDate ? `<span style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary);">${escapeHtml(p.stageRec.handledDate)} 변경</span>` : ''}
           </div>
           <div class="gonggu-stage-buttons">
             ${GONGGU_STAGES.map(s => `<button class="gonggu-stage-btn ${p.stageRec.stage === s.key ? 'active' : ''}" data-id="${escapeHtml(p.inf.id)}" data-stage="${s.key}">${s.label}</button>`).join('')}
@@ -3229,9 +3229,9 @@ function renderGongguCampaign() {
     if (completedQueue.length === 0) {
       container.innerHTML = `
         <div style="padding: 56px 24px; text-align: center; color: var(--text-tertiary);">
-          <div style="font-size: 32px; margin-bottom: 12px;">📭</div>
-          <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">현재 대기 중인 발송 완료건이 없습니다.</div>
-          <div style="font-size: 13px; color: var(--text-tertiary);">각 상품 탭에서 [✓ 발송 완료]를 누르면 여기에 차곡차곡 쌓입니다!</div>
+          <div style="font-size: calc(32px + var(--fs-up, 0px)); margin-bottom: 12px;">📭</div>
+          <div style="font-size: calc(15px + var(--fs-up, 0px)); font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">현재 대기 중인 발송 완료건이 없습니다.</div>
+          <div style="font-size: calc(13px + var(--fs-up, 0px)); color: var(--text-tertiary);">각 상품 탭에서 [✓ 발송 완료]를 누르면 여기에 차곡차곡 쌓입니다!</div>
         </div>
       `;
       return;
@@ -3240,10 +3240,10 @@ function renderGongguCampaign() {
     let completedHtml = `
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
-          <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+          <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
             📝 마스터 시트 기재 대기: 총 <span style="color: var(--accent-green-text); font-weight: 800;">${completedQueue.length}</span>건
           </div>
-          <div style="font-size: 12px; color: var(--text-secondary);">
+          <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-secondary);">
             하단 목록을 확인하신 뒤 앱에서 요청하시거나 우측 버튼을 누르시면 시트 반영 후 탭이 초기화됩니다.
           </div>
         </div>
@@ -3273,16 +3273,16 @@ function renderGongguCampaign() {
       return `
         <tr>
           <td style="text-align: center; color: var(--text-tertiary); font-weight: 600;">${idx + 1}</td>
-          <td><span class="section-badge" style="background: var(--accent-blue-light); color: var(--accent-blue-text); font-size: 11px;">${escapeHtml(item.productTitle || '공동구매')}</span></td>
+          <td><span class="section-badge" style="background: var(--accent-blue-light); color: var(--accent-blue-text); font-size: calc(11px + var(--fs-up, 0px));">${escapeHtml(item.productTitle || '공동구매')}</span></td>
           <td>
             <a href="${escapeHtml(item.url || 'https://www.instagram.com/' + item.id)}" target="_blank" style="color: var(--accent-blue); font-weight: 600; text-decoration: none;">
               @${escapeHtml(item.id)}
             </a>
-            ${item.follow ? `<span style="font-size: 11px; color: var(--text-tertiary); margin-left: 6px;">👥 ${escapeHtml(item.follow)}</span>` : ''}
+            ${item.follow ? `<span style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); margin-left: 6px;">👥 ${escapeHtml(item.follow)}</span>` : ''}
           </td>
-          <td style="font-size: 11.5px; color: var(--text-secondary);">${escapeHtml(dateStr)}</td>
+          <td style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-secondary);">${escapeHtml(dateStr)}</td>
           <td style="text-align: right;">
-            <button class="btn-cancel-sent" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-red-text); cursor: pointer;" title="발송 취소하고 대기 목록으로 복구">
+            <button class="btn-cancel-sent" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: calc(11px + var(--fs-up, 0px)); padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-red-text); cursor: pointer;" title="발송 취소하고 대기 목록으로 복구">
               취소
             </button>
           </td>
@@ -3359,9 +3359,9 @@ function renderGongguCampaign() {
     if (excludedList.length === 0) {
       container.innerHTML = `
         <div style="padding: 56px 24px; text-align: center; color: var(--text-tertiary);">
-          <div style="font-size: 32px; margin-bottom: 12px;">✨</div>
-          <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">현재 제외된 인플루언서가 없습니다.</div>
-          <div style="font-size: 13px; color: var(--text-tertiary);">상품 탭에서 [✕ 제외]를 누르시면 제외 사유 분석과 함께 이곳에 체계적으로 모입니다!</div>
+          <div style="font-size: calc(32px + var(--fs-up, 0px)); margin-bottom: 12px;">✨</div>
+          <div style="font-size: calc(15px + var(--fs-up, 0px)); font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">현재 제외된 인플루언서가 없습니다.</div>
+          <div style="font-size: calc(13px + var(--fs-up, 0px)); color: var(--text-tertiary);">상품 탭에서 [✕ 제외]를 누르시면 제외 사유 분석과 함께 이곳에 체계적으로 모입니다!</div>
         </div>
       `;
       return;
@@ -3414,10 +3414,10 @@ function renderGongguCampaign() {
     let excludedHtml = `
       <div style="background: var(--bg-card); border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
-          <div style="font-size: 14px; font-weight: 700; color: #991b1b; margin-bottom: 4px;">
+          <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 700; color: #991b1b; margin-bottom: 4px;">
             🚫 제외 계정 정밀 분석 큐: 총 <span style="font-weight: 800;">${excludedList.length}</span>건
           </div>
-          <div style="font-size: 12px; color: var(--text-secondary);">
+          <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-secondary);">
             쿠팡파트너스, 타깃 불일치, 반응도 미달 등의 실패 패턴을 날짜별로 정밀 분석하여 다음 발굴의 100% 필터링 규칙으로 축적합니다.
           </div>
         </div>
@@ -3439,7 +3439,7 @@ function renderGongguCampaign() {
     if (filteredExcludedList.length === 0) {
       excludedHtml += `
         <div style="padding: 40px 20px; text-align: center; color: var(--text-tertiary); background: var(--bg-card); border-radius: 8px; border: 1px solid var(--border-subtle); margin-top: 12px;">
-          <div style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">해당 날짜에 제외된 계정이 없습니다.</div>
+          <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 600; color: var(--text-secondary);">해당 날짜에 제외된 계정이 없습니다.</div>
         </div>
       `;
     } else {
@@ -3461,21 +3461,21 @@ function renderGongguCampaign() {
               ${filteredExcludedList.map((item, idx) => `
                 <tr>
                   <td style="text-align: center; color: var(--text-tertiary); font-weight: 600;">${idx + 1}</td>
-                  <td><span class="section-badge" style="background: var(--bg-secondary); color: var(--text-secondary); font-size: 11px;">${escapeHtml(item.campaignTitle || '공동구매')}</span></td>
+                  <td><span class="section-badge" style="background: var(--bg-secondary); color: var(--text-secondary); font-size: calc(11px + var(--fs-up, 0px));">${escapeHtml(item.campaignTitle || '공동구매')}</span></td>
                   <td>
                     <a href="${escapeHtml(item.url || 'https://www.instagram.com/' + item.id)}" target="_blank" style="color: var(--accent-blue); font-weight: 600; text-decoration: none;">
                       @${escapeHtml(item.id)}
                     </a>
-                    ${item.follow ? `<span style="font-size: 11px; color: var(--text-tertiary); margin-left: 6px;">👥 ${escapeHtml(item.follow)}</span>` : ''}
+                    ${item.follow ? `<span style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); margin-left: 6px;">👥 ${escapeHtml(item.follow)}</span>` : ''}
                   </td>
-                  <td style="text-align: center; font-size: 11.5px; color: #ef4444; font-weight: 600;">📅 ${formatItemDateBadge(item.excludeDate)}</td>
+                  <td style="text-align: center; font-size: calc(11.5px + var(--fs-up, 0px)); color: #ef4444; font-weight: 600;">📅 ${formatItemDateBadge(item.excludeDate)}</td>
                   <td>
-                    <span style="display: inline-block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600; line-height: 1.4;">
+                    <span style="display: inline-block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-size: calc(11.5px + var(--fs-up, 0px)); font-weight: 600; line-height: 1.4;">
                       ${escapeHtml(item.excludeReason || '타깃 불일치')}
                     </span>
                   </td>
                   <td style="text-align: right;">
-                    <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
+                    <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: calc(11px + var(--fs-up, 0px)); padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
                       ↩️ 복구
                     </button>
                   </td>
@@ -3494,7 +3494,7 @@ function renderGongguCampaign() {
                   <span class="excluded-campaign-badge">${escapeHtml(item.campaignTitle || '공동구매')}</span>
                   <span class="excluded-date-badge">📅 ${formatItemDateBadge(item.excludeDate)}</span>
                 </div>
-                <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
+                <button class="btn-restore-excluded" data-id="${item.id}" data-cid="${item.campaignId || ''}" style="font-size: calc(11px + var(--fs-up, 0px)); padding: 4px 8px; background: transparent; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--accent-blue); cursor: pointer;" title="제외 취소하고 대기 목록으로 복구">
                   ↩️ 복구
                 </button>
               </div>
@@ -3582,7 +3582,7 @@ function renderGongguCampaign() {
     list.sort((a, b) => a.num - b.num);
 
     if (list.length === 0) {
-      container.innerHTML = '<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: 14px; font-weight: 500;">' + (allInfluencers.length ? '🎉 모든 인플루언서 제안 발송이 완료되었습니다! [완료 탭]에서 확인하실 수 있습니다.' : '아직 등록된 후보가 없습니다. 인플루언서를 발굴해 올리면 여기에 표시됩니다.') + '</div>';
+      container.innerHTML = '<div style="padding: 48px 24px; text-align: center; color: var(--text-tertiary); font-size: calc(14px + var(--fs-up, 0px)); font-weight: 500;">' + (allInfluencers.length ? '🎉 모든 인플루언서 제안 발송이 완료되었습니다! [완료 탭]에서 확인하실 수 있습니다.' : '아직 등록된 후보가 없습니다. 인플루언서를 발굴해 올리면 여기에 표시됩니다.') + '</div>';
       updateGongguGlobalBadges();
       return;
     }
@@ -3598,7 +3598,7 @@ function renderGongguCampaign() {
 
     container.innerHTML = list.map(inf => {
       const customDm = localStorage.getItem('jeegong_gonggu_custom_dm_' + inf.id) || inf.dmText || '';
-      const noteBadge = inf.note ? `<span class="section-badge" style="background: var(--accent-red-light); color: var(--accent-red-text); font-size: 10px;">${escapeHtml(inf.note)}</span>` : '';
+      const noteBadge = inf.note ? `<span class="section-badge" style="background: var(--accent-red-light); color: var(--accent-red-text); font-size: calc(10px + var(--fs-up, 0px));">${escapeHtml(inf.note)}</span>` : '';
 
       return `
         <div class="gonggu-card" id="gonggu-card-${inf.id}">
@@ -3618,7 +3618,7 @@ function renderGongguCampaign() {
           <div class="gonggu-dm-editor-wrapper">
             <div class="gonggu-dm-editor-label">
               <span>📝 맞춤 DM 발송문 (실시간 수정 가능)</span>
-              <span style="font-size: 10px; color: var(--text-tertiary);">수정 시 자동 보존됩니다</span>
+              <span style="font-size: calc(10px + var(--fs-up, 0px)); color: var(--text-tertiary);">수정 시 자동 보존됩니다</span>
             </div>
             <textarea class="gonggu-dm-textarea" data-id="${inf.id}" placeholder="맞춤 DM 문안...">${escapeHtml(customDm)}</textarea>
           </div>

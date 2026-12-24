@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>지공 출근 에이전트 | 업무 현황 대시보드</title>
-  <link rel="stylesheet" href="styles.css?v=20261213_muse">
-  <link rel="stylesheet" href="ops.css?v=20261216_lead2">
-  <link rel="stylesheet" href="paynote.css?v=20261215_home">
-  <link rel="stylesheet" href="sns.css?v=20261223_sns5">
-  <link rel="stylesheet" href="todo.css?v=20261222_sug">
-  <link rel="stylesheet" href="layout.css?v=20261224_lay2">
+  <link rel="stylesheet" href="styles.css?v=20261224_fs1">
+  <link rel="stylesheet" href="ops.css?v=20261224_fs1">
+  <link rel="stylesheet" href="paynote.css?v=20261224_fs1">
+  <link rel="stylesheet" href="sns.css?v=20261224_fs1">
+  <link rel="stylesheet" href="todo.css?v=20261224_fs1">
+  <link rel="stylesheet" href="layout.css?v=20261224_fs1">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/todo-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -256,17 +256,17 @@
           <!-- [중요] 오늘 공동구매 실무 핵심 하이라이트 배너 -->
           <div class="today-gonggu-highlight-banner" onclick="if(window.switchNavView){window.switchNavView('gonggu-view');}else{document.querySelector('[data-view=\'gonggu-view\']').click();}">
             <div class="banner-text-area">
-              <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+              <div style="font-size: calc(13px + var(--fs-up, 0px)); font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                 <span>🤝</span>
                 <span>[올쓰컴퍼니 공동구매] 신규 인플루언서 제안 큐</span>
               </div>
-              <div id="banner-gonggu-products" style="font-size: 11px; color: var(--text-secondary); margin-top: 3px;">
+              <div id="banner-gonggu-products" style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-secondary); margin-top: 3px;">
                 맞춤 제안문 원클릭 발송기
               </div>
             </div>
             <div class="banner-action-area">
-              <span class="cat-tag cat-biz" style="font-size: 11px; font-weight: 600;">발송 대기 <span id="banner-gonggu-pending-count">83</span>건</span>
-              <span style="font-size: 12px; color: var(--accent-blue); font-weight: 600; display: inline-flex; align-items: center; gap: 2px;">
+              <span class="cat-tag cat-biz" style="font-size: calc(11px + var(--fs-up, 0px)); font-weight: 600;">발송 대기 <span id="banner-gonggu-pending-count">83</span>건</span>
+              <span style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--accent-blue); font-weight: 600; display: inline-flex; align-items: center; gap: 2px;">
                 <span>제안 관리 센터 열기</span>
                 <span>→</span>
               </span>
@@ -350,7 +350,7 @@
         <section class="view-section" id="email-view">
           <div class="view-summary-banner">
             <div>✉️ 조치 필요 <strong id="email-view-banner-count">0건</strong> · 온세스 스튜디오(`onsessdesign@gmail.com`), 개인(`dnjswls1540@gmail.com`), 네이버(`dnjsrns123@naver.com`) 3개 메일함 실시간 감지 중</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">5분 주기 자동 동기화</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">5분 주기 자동 동기화</div>
           </div>
           <div class="panel-card">
             <div class="panel-header">
@@ -370,7 +370,7 @@
         <section class="view-section" id="calendar-view">
           <div class="view-summary-banner">
             <div>📅 이번 주 구글 캘린더 일정 <strong id="calendar-view-banner-count">0건</strong> · dnjswls1540@gmail.com</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">공동구매 런칭 및 개인 일정</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">공동구매 런칭 및 개인 일정</div>
           </div>
           <div class="panel-card" style="margin-bottom: 16px;">
             <div class="panel-header">
@@ -409,7 +409,7 @@
         <section class="view-section" id="inquiry-view">
           <div class="view-summary-banner">
             <div>💬 실시간 고객 문의 <strong id="inquiry-view-banner-count">0건</strong> · 크몽('아닥사' 비즈) · 아임웹 채널톡 · 네이버 메일</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">실시간 감시 및 승인 발송</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">실시간 감시 및 승인 발송</div>
           </div>
           <div class="panel-card">
             <div class="panel-header">
@@ -429,7 +429,7 @@
         <section class="view-section" id="work-status-view">
           <div class="view-summary-banner">
             <div>📊 <strong>지원진 님 멀티 비즈니스 현황판</strong> · 올쓰컴퍼니 · 온세스 스튜디오 · 지공J</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">에이전트 통합 관제</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">에이전트 통합 관제</div>
           </div>
           <div class="dashboard-mid-grid" style="grid-template-columns: 1fr 1fr 1fr;">
             <!-- 올쓰컴퍼니 -->
@@ -441,7 +441,7 @@
                 </div>
                 <span class="section-badge" style="background: var(--accent-green-light); color: var(--accent-green-text);">11월 진행</span>
               </div>
-              <div style="font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: calc(12.5px + var(--fs-up, 0px)); line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
                 <div>• <strong>아넬라 퓨레</strong>: 짱빵실(11/2~6), 손뽀니(11/8~12)</div>
                 <div>• <strong>울렌 부츠</strong>: 데이원(11/3~10), 제이백(11/11~15)</div>
                 <div>• <strong>로지오가닉</strong>: 챔맘(11/9~12), 짱빵실(11/10~14)</div>
@@ -457,7 +457,7 @@
                 </div>
                 <span class="section-badge" style="background: var(--accent-blue-light); color: var(--accent-blue-text);">외주 대기</span>
               </div>
-              <div style="font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: calc(12.5px + var(--fs-up, 0px)); line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
                 <div>• <strong>켈빈조명 (식스샵)</strong>: 송두혁 대표님 맞춤 견적 답장 발송 완료 (고객 회신 대기)</div>
                 <div>• <strong>아임웹 채널톡</strong>: 실시간 외주 문의 감시 중</div>
                 <div>• <strong>웹 대시보드</strong>: 실시간 동기화 및 Lean-AX B2B SaaS 가동</div>
@@ -472,7 +472,7 @@
                 </div>
                 <span class="section-badge" style="background: var(--accent-yellow-light); color: var(--accent-yellow-text);">상품 운영</span>
               </div>
-              <div style="font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-size: calc(12.5px + var(--fs-up, 0px)); line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px;">
                 <div>• <strong>클래스101</strong>: 상품 페이지 '무자본' 키워드 수정 과제</div>
                 <div>• <strong>크몽 전자책</strong>: #582625 승인 검토 완료 상태</div>
                 <div>• <strong>런쓴 전자책</strong>: 『5일만에 팔리는 전자책 쓰기』 11/15 발송 일정 모니터링</div>
@@ -485,7 +485,7 @@
         <section class="view-section" id="gonggu-view">
           <div class="view-summary-banner">
             <div>🤝 <strong>올쓰컴퍼니 공동구매</strong> · 인플루언서 제안 관리 및 파이프라인</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">인플루언서 발굴 및 맞춤 제안문 원클릭 발송기</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">인플루언서 발굴 및 맞춤 제안문 원클릭 발송기</div>
           </div>
 
           <!-- 공동구매 하위 메뉴 (2026-11-25) -->
@@ -523,13 +523,13 @@
 
             <!-- 캠페인 서머리 바 & 검색 필터 -->
             <div style="padding: 12px 16px; background: var(--bg-card-subtle); border-radius: 8px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;" id="gonggu-active-meta">
+              <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-secondary); line-height: 1.5;" id="gonggu-active-meta">
                 • <strong>타깃</strong>: 리빙, 살림, 청소, 주방, 요리 (팔로워 3만+, 댓글 100+, 최근 1달 활동, 중복 0건)<br>
                 • <strong>안내</strong>: 제안문은 바로 수정할 수 있으며, <strong>[📋 원클릭 복사]</strong> 버튼을 누르면 수정된 최신 내용이 즉시 복사됩니다.
               </div>
               <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="text" id="gonggu-search-input" placeholder="계정 검색 (@라임블리 등)..." style="padding: 6px 12px; font-size: 12px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-card); color: var(--text-primary); width: 170px;">
-                <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-blue); padding: 4px 10px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border-subtle); white-space: nowrap;">
+                <input type="text" id="gonggu-search-input" placeholder="계정 검색 (@라임블리 등)..." style="padding: 6px 12px; font-size: calc(12px + var(--fs-up, 0px)); border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-card); color: var(--text-primary); width: 170px;">
+                <div style="font-size: calc(11.5px + var(--fs-up, 0px)); font-weight: 600; color: var(--accent-blue); padding: 4px 10px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border-subtle); white-space: nowrap;">
                   ⚡ 발송 대기: <span id="gonggu-total-counter" style="color: var(--accent-blue); font-weight: 700;">21</span>명
                 </div>
               </div>
@@ -547,7 +547,7 @@
         <section class="view-section" id="paynote-view">
           <div class="view-summary-banner">
             <div>📈 <strong>지공의 페이노트</strong> · 판매 페이지(CLASS) 방문·구매 기록</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
           </div>
           <!-- 큰 메뉴 2개 (2026-12-23): Meta 광고 = 기존 광고·광고 운영 / SNS 운영 = sns.js -->
           <nav class="pn-group" id="paynote-group" aria-label="지공의 페이노트 큰 메뉴">
@@ -571,7 +571,7 @@
         <section class="view-section" id="sales-view">
           <div class="view-summary-banner">
             <div>💰 <strong>정산·매출</strong> · 내 수수료 매출과 순수익 (공구 · 페이노트 · 온세스)</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
           </div>
           <div id="ops-sales"></div>
         </section>
@@ -580,7 +580,7 @@
         <section class="view-section" id="onsess-view">
           <div class="view-summary-banner">
             <div>📮 <strong>온세스 영업</strong> · 검수 통과한 곳만 하루 10건 (발송은 직접)</div>
-            <div style="font-size: 11px; color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
+            <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); white-space: nowrap;">🔒 로그인해야 보이는 비공개 정보</div>
           </div>
           <div id="ops-onsess"></div>
         </section>
@@ -623,7 +623,7 @@
 
   <div class="toast-notice" id="toast-notice">클립보드에 복사되었습니다.</div>
 
-  <script src="app.js?v=20261215_home"></script>
+  <script src="app.js?v=20261224_fs1"></script>
   <script src="ops.js?v=20261216_lead2"></script>
   <script src="paynote.js?v=20261223_verdict"></script>
   <script src="todo.js?v=20261222_sug"></script>
