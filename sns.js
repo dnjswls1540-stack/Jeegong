@@ -89,6 +89,32 @@
       S.error = e.message === 'login' ? 'login' : (/permission|row-level|42501/.test(e.message) ? 'not_owner' : e.message);
     }
     S.loading = false; render();
+    if (S.loaded) loadIg();
+  }
+  // 인스타 게시물별 판매(사이트 방문 기록 집계). 실패해도 다른 화면은 그대로 나온다.
+  async function loadIg() {
+    try {
+      const t = todayStr(), token = await window.opsAuthToken();
+      const res = await fetch('https://oidudfidjvrydfcopjbm.supabase.co/functions/v1/report', { method: 'POST', cache: 'no-store', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ view: 'ig', from: t, to: t }) });
+      if (!res.ok) throw new Error('판매 집계 ' + res.status);
+      S.ig = await res.json();
+    } catch (e) { S.ig = null; console.error(e); }
+    if (S.sub === 'today' || S.sub === 'perf') render();
+  }
+  // 이름표(card.body.ig_tag)를 붙인 게시물 + 실제로 이름표가 찍힌 게시물. 시험 카드는 뺀다
+  function igRows() {
+    const rows = {};
+    for (const c of S.cards) if (c.kind === 'plan' && c.body && c.body.ig_tag && c.body.test !== true) for (const post of Object.values(c.body.ig_tag)) rows[post] = { post, title: c.title, people: 0, to_sales: 0, sales: 0, consulting: 0 };
+    for (const x of (S.ig && S.ig.posts) || []) rows[x.post] = Object.assign({ title: '' }, rows[x.post], x);
+    return Object.values(rows).sort((a, b) => b.sales - a.sales || b.people - a.people || b.to_sales - a.to_sales || b.post.localeCompare(a.post));
+  }
+  function igTable() {
+    const rows = igRows(), name = (t) => t.replace(/^reel-/, '릴스 ').replace(/^carousel-/, '캐러셀 ');
+    return `<div class="panel-card ops-card"><h4 class="sns-h">게시물별 판매</h4>
+      ${!S.ig ? '<p class="ops-muted">판매 집계를 아직 못 불러왔어요.</p>' : !rows.length ? '<p class="ops-muted">이름표를 붙인 게시물이 아직 없어요. 새로 만드는 릴스·캐러셀부터 여기에 나와요.</p>'
+        : `<div class="sns-table-wrap"><table class="sns-table"><thead><tr><th>게시물</th><th>전자책·VOD 판매</th><th>자료 본 사람</th><th>상세페이지 간 사람</th><th>컨설팅</th></tr></thead><tbody>
+        ${rows.map((x) => `<tr><td class="sns-td-cap">${esc(name(x.post))}${x.title ? ' · ' + esc(x.title) : ''}</td><td>${fmt(x.sales)}</td><td>${fmt(x.people)}</td><td>${fmt(x.to_sales)}</td><td>${fmt(x.consulting)}</td></tr>`).join('')}</tbody></table></div>`}
+      <p class="ops-muted">댓글 DM 링크의 이름표로 세요. 판매는 사기 전 30일 안에 마지막으로 누른 이름표가 이 게시물일 때만 더해요. 다른 브라우저나 PC로 옮겨서 산 건 못 세니 실제보다 적을 수 있고, 취소한 주문은 빠지지 않아요.</p></div>`;
   }
 
   // ---------- 01. 레퍼런스 (뮤즈 '트렌드 레퍼런스 보관함'처럼 국내·해외·기간·주제로 나눠 보기) ----------
@@ -296,7 +322,7 @@
   function perfView() {
     const last = S.metrics.length ? S.metrics.map((m) => m.collected_at).sort().pop() : null;
     return head('04', '콘텐츠 성과 돌아보기', `최근 게시물을 7개씩 넘겨 봐요. 반응률 = (좋아요+댓글+저장+공유) ÷ 조회수. 숫자는 매일 21시에 자동으로 모아요(마지막 ${last ? esc(kst(last).toISOString().slice(0, 16).replace('T', ' ')) : '없음'}).`)
-      + `<p class="ops-muted">잘됐는지는 <b>판매 → 무료자료 받은 수 → 상세페이지로 넘어간 수 → 저장·공유</b> 순으로 봐요. 조회수·팔로워는 참고만 해요. 앞의 세 숫자는 아직 게시물별로 모으지 못해 '자료 필요'예요.</p>
+      + `<p class="ops-muted">잘됐는지는 <b>판매 → 무료자료 받은 수 → 상세페이지로 넘어간 수 → 저장·공유</b> 순으로 봐요. 조회수·팔로워는 참고만 해요.</p>${igTable()}
       <input class="sns-search" type="search" data-sns="perf-q" value="${esc(S.perf.q)}" placeholder="성과 볼 콘텐츠 제목 찾기" aria-label="성과 찾기">
       <div id="sns-list">${perfList()}</div>
       <details class="panel-card ops-card sns-compare"><summary><b>릴스 경과 시간별 비교표</b> <span class="ops-muted">24시간·72시간·7일끼리만 비교</span></summary>${compareView()}</details>`;
@@ -394,7 +420,7 @@
       <div class="sns-row">${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}<span class="sns-grow"></span><button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button></div></div>`; };
     const sec = (n, title, inner) => `<div class="panel-card ops-card sns-today"><h4 class="sns-h"><span class="sns-today-no">${n}</span>${title}</h4>${inner}</div>`;
     const d = S.dir, topic = (d.topics || {})[kst(Date.now()).getUTCDay()];
-    const dirBox = d.goal ? `<div class="sns-score"><div><span>목표</span><b>${esc(d.goal)}</b></div><div><span>이번 달 인스타 판매</span><b>${d.sales == null ? need : esc(d.sales) + '건'}</b></div>
+    const dirBox = d.goal ? `<div class="sns-score"><div><span>목표</span><b>${esc(d.goal)}</b></div><div><span>이번 달 인스타 판매</span><b>${S.ig && igRows().length ? fmt(S.ig.month.sales) + '건' : need}</b></div>
         <div><span>오늘 릴스 주제</span><b>${esc(topic || '없음')}</b></div><div><span>이번 주 캐러셀(기획 카드)</span><b>${carouselWeek()}<small>/3</small></b></div></div>
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
