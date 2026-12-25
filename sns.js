@@ -226,6 +226,12 @@
   const carousels = () => S.cards.filter((c) => c.kind === 'plan' && c.status !== '보류' && c.body && c.body.carousel_date && c.body.test !== true);
   const weekOf = (ds) => { const d = new Date(ds + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
   const carouselWeek = () => carousels().filter((c) => c.body.upload_date && weekOf(c.body.upload_date) === weekOf(todayStr())).length;
+  // 작업 방에서 만드는 편(body.room)은 예약 작업이 집으면 두 번 만들어지므로 여기서 '기획 승인'을 못 하게 한다(릴스 폴더 세팅/작업방-설계.md)
+  const roomOf = (c) => (c.body && c.body.room) || '';
+  const approveHtml = (c) => (roomOf(c) ? `<span class="ops-muted">${esc(roomOf(c))} 방에서 진행 중 · 승인은 그 채팅방에서 해요</span>` : `<button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button>`);
+  const doneRoom = (c) => (roomOf(c) ? '업로드 방' : '제작 채팅창');
+  // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
+  const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
   const planLine = (c) => `${esc(dayLabel(c.body.upload_date + 'T12:00:00+09:00'))} · ${esc(c.title)} · <span class="sns-st">${esc(c.status || SUGGEST)}</span>`;
   // ---------- 03. 업로드 달력 ----------
@@ -412,21 +418,22 @@
   function todayView() {
     const t = S.today || {}, today = todayStr();
     const plans = S.cards.filter((c) => c.kind === 'plan');
-    const cands = plans.filter((c) => c.status === SUGGEST && c.body && c.body.upload_date === today);
+    const cands = plans.filter((c) => (c.status || SUGGEST) === SUGGEST && c.body && c.body.upload_date >= today && c.body.upload_date <= nextWeekday(today))
+      .sort((a, b) => a.body.upload_date.localeCompare(b.body.upload_date));
     const wait = plans.filter((c) => c.status === '완성본 확인' || c.status === '기획 승인' || c.status === '제작 중');
     const li = (a) => (a && a.length ? `<ul class="sns-today-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="ops-muted">${need}</p>`);
-    const cand = (c) => { const b = c.body || {}; return `<div class="sns-kcard"><div class="sns-row"><b>${esc(c.title)}</b>${b.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${b.save_worthy ? '<span class="sns-chip">캐러셀감</span>' : ''}</div>
+    const cand = (c) => { const b = c.body || {}; return `<div class="sns-kcard"><p class="ops-muted">${esc(dayLabel(b.upload_date + 'T12:00:00+09:00'))} 편</p><div class="sns-row"><b>${esc(c.title)}</b>${b.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${b.save_worthy ? '<span class="sns-chip">캐러셀감</span>' : ''}</div>
       ${b.material ? `<p>자료: ${esc(b.material)}</p>` : ''}${b.keyword ? `<p>댓글 키워드 <b>${esc(b.keyword)}</b></p>` : ''}${b.carousel ? `<p>캐러셀: ${esc(b.carousel)}</p>` : ''}${b.why ? `<p>${esc(b.why)}</p>` : ''}${b.evidence ? `<p class="ops-muted">근거: ${esc(b.evidence)}</p>` : ''}
-      <div class="sns-row">${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}<span class="sns-grow"></span><button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button></div></div>`; };
+      <div class="sns-row">${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}<span class="sns-grow"></span>${approveHtml(c)}</div></div>`; };
     const sec = (n, title, inner) => `<div class="panel-card ops-card sns-today"><h4 class="sns-h"><span class="sns-today-no">${n}</span>${title}</h4>${inner}</div>`;
     const d = S.dir, topic = (d.topics || {})[kst(Date.now()).getUTCDay()];
     const dirBox = d.goal ? `<div class="sns-score"><div><span>목표</span><b>${esc(d.goal)}</b></div><div><span>이번 달 인스타 판매</span><b>${S.ig && igRows().length ? fmt(S.ig.month.sales) + '건' : need}</b></div>
         <div><span>오늘 릴스 주제</span><b>${esc(topic || '없음')}</b></div><div><span>이번 주 캐러셀(기획 카드)</span><b>${carouselWeek()}<small>/3</small></b></div></div>
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
-    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보 승인은 여기서, 완성본 승인은 제작 채팅창에서 해요.') + stale + dirBox
+    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보 승인은 여기서, 완성본 승인은 카드에 적힌 채팅방에서 해요.') + stale + dirBox
       + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
-        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' → 제작 채팅창에서 완성본 승인' : ''}</li>`).join('')}</ul>` : '')
+        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ` → ${doneRoom(c)}에서 완성본 승인` : ''}</li>`).join('')}</ul>` : '')
         + (!cands.length && !wait.length ? li(t.approve) : ''))
       + sec(2, '오늘 나갈 것', li(t.today)) + sec(3, '어제 결과', li(t.yesterday)) + sec(4, '문제', li(t.problems)) + sec(5, '블로그·스레드', li(t.blog_thread))
       + `<p class="ops-muted">${RULE}</p>`;
@@ -445,11 +452,11 @@
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
         ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
-        ${c.status === SUGGEST ? `<button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button>` : ''}${c.status === '완성본 확인' ? '<p class="sns-warn">제작 채팅창에서 완성본을 보고 \'완성본 승인\'이라고 답해 주세요.</p>' : ''}
+        ${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? `<p class="sns-warn">${doneRoom(c)}에서 완성본을 보고 '완성본 승인'이라고 답해 주세요.</p>` : ''}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         ${c.body && c.body.carousel_date ? `<p>캐러셀 ${esc(c.body.carousel_date)} 12:00</p>` : ''}
         <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
-        <div class="sns-row"><select data-sns="stage" data-id="${c.id}" aria-label="단계 바꾸기">${[SUGGEST].concat(STAGES).map((s) => `<option${s === (c.status || SUGGEST) ? ' selected' : ''}>${s}</option>`).join('')}</select>
+        <div class="sns-row"><select data-sns="stage" data-id="${c.id}" aria-label="단계 바꾸기">${[SUGGEST].concat(STAGES).filter((s) => !(roomOf(c) && s === '기획 승인' && c.status !== s)).map((s) => `<option${s === (c.status || SUGGEST) ? ' selected' : ''}>${s}</option>`).join('')}</select>
         <button type="button" class="ops-btn" data-sns="card-del" data-id="${c.id}" aria-label="삭제">✕</button></div></div>`).join('')}</div>`; };
     return `${ideas.length ? `<div class="panel-card ops-card"><div class="panel-header"><div class="panel-title"><span>⭐</span><span>추천 아이디어 ${ideas.length}</span></div></div>
         ${ideas.map((c) => { const b = c.body || {}; return `<div class="sns-remake"><div class="sns-top-head"><b>${esc(c.title)}</b>${b.format ? `<span class="sns-chip">${esc(b.format)}</span>` : ''}<span class="sns-grow"></span>${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}</div>${ideaBody(c, b)}</div>`; }).join('')}
@@ -795,7 +802,10 @@
     check();
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', start); else start();
-  window.__snsSelfTest = () => { // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다
+  window.__snsSelfTest = () => {
+    console.assert(nextWeekday('2026-12-24') === '2026-12-25' && ['2026-12-25', '2026-12-26', '2026-12-27'].every((d) => nextWeekday(d) === '2026-12-28'), '다음 평일 계산 틀림');
+    console.assert(!approveHtml({ id: 'x', body: { room: '기획' } }).includes('data-sns="approve"') && approveHtml({ id: 'x', body: {} }).includes('data-sns="approve"'), '방 카드 승인 버튼 틀림');
+    // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다
     const a = makeHooks('info', '공구 정산은 매출이 아니라 수수료부터 봐야 해요', 'jondaet');
     console.assert(a.some((c) => c.name === '부정·반전'), '부정·반전 누락');
     console.assert(!a.some((c) => c.name === '숫자·기간 약속' || c.name === '가격·조건 반전'), '숫자 없는데 숫자 구조가 나옴');
