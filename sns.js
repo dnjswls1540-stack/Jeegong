@@ -233,22 +233,42 @@
   // body.approved가 있어야 예약 작업 reel-publish-approved가 배포한다. 단계 선택 칸으로 바꾼 것은 승인으로 치지 않는다.
   const canFinal = (c) => { const b = c.body || {}; return c.status === '완성본 확인' && !!b.upload_date && !!(b.files && b.files.reel && b.files.pack) && b.test !== true && !b.error; };
   const finalHtml = (c) => (canFinal(c) ? `<button type="button" class="ops-btn ops-btn--primary" data-sns="final" data-id="${c.id}">완성본 승인</button>` : `<span class="sns-warn">${doneRoom(c)}에서 확인해 주세요</span>`);
-  const videoHtml = (c) => (c.body && c.body.preview && c.body.preview.path ? `<button type="button" class="ops-btn" data-sns="video" data-id="${c.id}">영상 보기</button>` : '');
-  // 비공개 보관함이라 볼 때마다 1시간짜리 주소를 받는다
-  async function showVideo(c) {
-    const token = await window.opsAuthToken();
+  const previewHtml = (c) => (c.body && c.body.preview && /\.json$/.test(c.body.preview.path || '') ? `<button type="button" class="ops-btn" data-sns="preview" data-id="${c.id}">완성본 보기</button>` : '');
+  // m = 올린 목록(자동화/preview_upload.py), url(파일) = 1시간짜리 주소
+  const previewBody = (m, url) => {
+    const tabs = [['reel', '영상'], m.carousel.length && ['carousel', `캐러셀 ${m.carousel.length}장`], ['text', '글']].filter(Boolean);
+    const slide = (f, i) => `<figure>${f.ext === 'mp4' ? `<video src="${esc(url(f))}" controls loop muted playsinline preload="metadata" aria-label="캐러셀 ${i + 1}번 장"></video>` : `<img src="${esc(url(f))}" alt="캐러셀 ${i + 1}번 장">`}<figcaption>${i + 1}/${m.carousel.length}</figcaption></figure>`;
+    return `<div class="sns-filters">${tabs.map(([k, l], i) => `<button type="button" class="sns-pill${i ? '' : ' on'}" data-tab="${k}" aria-pressed="${!i}">${l}</button>`).join('')}<span class="sns-grow"></span><form method="dialog"><button class="ops-btn">닫기</button></form></div>
+      <div data-pane="reel"><video class="sns-pv-reel" src="${esc(url(m.reel))}" controls playsinline></video></div>
+      ${m.carousel.length ? `<div data-pane="carousel" class="sns-pv-slides" tabindex="0" aria-label="캐러셀, 옆으로 넘겨 보기" hidden>${m.carousel.map(slide).join('')}</div>` : ''}
+      <div data-pane="text" class="sns-pv-text" tabindex="0" hidden>${m.captions.map((x) => `<h5>${esc(x.title)}</h5><p>${esc(x.text)}</p>`).join('')}</div>`;
+  };
+  // 비공개 보관함이라 볼 때마다 주소를 새로 받는다
+  async function showPreview(c) {
+    const token = await window.opsAuthToken(), fail = '완성본을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.';
     if (!token) throw new Error('login');
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/sns-edit/${c.body.preview.path}`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 3600 }) });
-    if (!res.ok) throw new Error('영상을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-    const d = document.createElement('dialog'), v = document.createElement('video');
-    d.className = 'sns-video'; d.setAttribute('aria-label', c.title + ' 완성본 영상');
-    d.innerHTML = '<form method="dialog"><button class="ops-btn">닫기</button></form>';
-    Object.assign(v, { controls: true, playsInline: true, src: SUPABASE_URL + '/storage/v1' + (await res.json()).signedURL });
-    v.addEventListener('error', () => { if (d.open) toast('영상을 재생하지 못했어요. 닫고 다시 눌러 주세요.'); });
-    d.prepend(v); d.addEventListener('close', () => { v.pause(); d.remove(); });
+    const store = (path, opt) => fetch(`${SUPABASE_URL}/storage/v1/object/${path}`, Object.assign({ headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } }, opt));
+    const got = await store('authenticated/sns-edit/' + c.body.preview.path);
+    if (!got.ok) throw new Error(fail);
+    const m = await got.json(), pathOf = (f) => `preview/${c.id}/${f.sha.slice(0, 16)}.${f.ext}`;
+    const res = await store('sign/sns-edit', { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: [m.reel].concat(m.carousel).map(pathOf) }) });
+    const signed = res.ok ? await res.json() : [];
+    if (!signed.length || signed.some((x) => !x.signedURL)) throw new Error(fail);
+    const urls = Object.fromEntries(signed.map((x) => [x.path, SUPABASE_URL + '/storage/v1' + x.signedURL]));
+    const d = document.createElement('dialog');
+    d.className = 'sns-pv'; d.setAttribute('aria-label', c.title + ' 완성본');
+    d.innerHTML = previewBody(m, (f) => urls[pathOf(f)]);
+    d.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-tab]'); if (!t) return;
+      d.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); });
+      d.querySelectorAll('[data-pane]').forEach((x) => { x.hidden = x.dataset.pane !== t.dataset.tab; });
+      d.querySelectorAll('video').forEach((v) => v.pause());
+    });
+    d.addEventListener('error', (ev) => { if (d.open && /^(VIDEO|IMG)$/.test(ev.target.tagName)) toast('일부 파일이 안 보여요. 닫고 다시 눌러 주세요.'); }, true);
+    d.addEventListener('close', () => { d.querySelectorAll('video').forEach((v) => v.pause()); d.remove(); });
     document.body.append(d); d.showModal();
   }
-  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n영상과 글을 다 보셨을 때만 눌러 주세요(글·캐러셀은 ${doneRoom(c)}에 있어요).\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
+  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n완성본을 다 보셨을 때만 눌러 주세요(${b.preview ? '무료자료·스레드 글은' : '영상과 글은'} ${doneRoom(c)}에 있어요).\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
   // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
   const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
@@ -450,9 +470,9 @@
         <div><span>오늘 릴스 주제</span><b>${esc(topic || '없음')}</b></div><div><span>이번 주 캐러셀(기획 카드)</span><b>${carouselWeek()}<small>/3</small></b></div></div>
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
-    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. 완성본은 \'영상 보기\'로 확인하고, 글과 캐러셀은 채팅방에서 보고 눌러 주세요.') + stale + dirBox
+    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. \'완성본 보기\'로 영상·캐러셀·글을 확인하고 눌러 주세요.') + stale + dirBox
       + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
-        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' ' + videoHtml(c) + ' ' + finalHtml(c) : ''}</li>`).join('')}</ul>` : '')
+        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' ' + previewHtml(c) + ' ' + finalHtml(c) : ''}</li>`).join('')}</ul>` : '')
         + (!cands.length && !wait.length ? li(t.approve) : ''))
       + sec(2, '오늘 나갈 것', li(t.today)) + sec(3, '어제 결과', li(t.yesterday)) + sec(4, '문제', li(t.problems)) + sec(5, '블로그·스레드', li(t.blog_thread))
       + `<p class="ops-muted">${RULE}</p>`;
@@ -471,7 +491,7 @@
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
         ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
-        ${videoHtml(c)}${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${c.status === '콘텐츠 승인' && c.body && c.body.approved && !c.body.error ? '<p class="ops-muted">승인 완료 · 자동 예약 기다리는 중</p>' : ''}
+        ${previewHtml(c)}${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${c.status === '콘텐츠 승인' && c.body && c.body.approved && !c.body.error ? '<p class="ops-muted">승인 완료 · 자동 예약 기다리는 중</p>' : ''}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         ${c.body && c.body.carousel_date ? `<p>캐러셀 ${esc(c.body.carousel_date)} 12:00</p>` : ''}
         <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
@@ -749,7 +769,7 @@
     if (a === 'acc-region') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { region: x.region === '해외' ? '국내' : '해외', updated_at: new Date().toISOString() })); }
     if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} 좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}` } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
     if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n매시 확인 작업이 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 다음 정시 5분쯤 제작이 시작돼요.')); }
-    if (a === 'video') { b.disabled = true; return showVideo(card).catch((e) => toast(e.message === 'login' ? '로그인이 필요해요.' : e.message)).finally(() => { b.disabled = false; }); }
+    if (a === 'preview') { b.disabled = true; return showPreview(card).catch((e) => toast(e.message === 'login' ? '로그인이 필요해요.' : e.message)).finally(() => { b.disabled = false; }); }
     if (a === 'final') {
       if (!canFinal(card) || !confirm(finalAsk(card))) return;
       const at = new Date().toISOString(), b0 = card.body;
@@ -834,7 +854,10 @@
   window.__snsSelfTest = () => {
     console.assert(nextWeekday('2026-12-24') === '2026-12-25' && ['2026-12-25', '2026-12-26', '2026-12-27'].every((d) => nextWeekday(d) === '2026-12-28'), '다음 평일 계산 틀림');
     console.assert(!approveHtml({ id: 'x', body: { room: '기획' } }).includes('data-sns="approve"') && approveHtml({ id: 'x', body: {} }).includes('data-sns="approve"'), '방 카드 승인 버튼 틀림');
-    console.assert(!videoHtml({ id: 'x', body: {} }) && videoHtml({ id: 'x', body: { preview: { path: 'p' } } }).includes('data-sns="video"'), '영상 보기 버튼 틀림');
+    console.assert(!previewHtml({ id: 'x', body: {} }) && previewHtml({ id: 'x', body: { preview: { path: 'p.json' } } }).includes('data-sns="preview"'), '완성본 보기 버튼 틀림');
+    const pv = previewBody({ reel: { sha: 'r', ext: 'mp4' }, carousel: [{ sha: 'a', ext: 'mp4' }, { sha: 'b', ext: 'jpg' }], captions: [{ title: '틱톡', text: '<b>글' }] }, (f) => f.sha);
+    console.assert(pv.includes('캐러셀 2장') && pv.includes('<img src="b"') && !pv.includes('<b>글'), '완성본 보기 창 틀림');
+    console.assert(!previewBody({ reel: { sha: 'r' }, carousel: [], captions: [] }, (f) => f.sha).includes('캐러셀'), '캐러셀 없는 편 틀림');
     const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
     console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
     // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다

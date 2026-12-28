@@ -214,8 +214,16 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-chip--on { border-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
 .sns-warn { color: var(--accent-red-text, var(--warn)); font-size: 12px; margin: 4px 0; }
 
-/* 완성본 영상 보기 */
-.sns-video { margin: auto; padding: 12px; border: 0; border-radius: 12px; background: var(--bg-card, #fff); }
-.sns-video::backdrop { background: rgba(0, 0, 0, .6); }
-.sns-video video { display: block; width: auto; max-width: 100%; height: min(78vh, 720px); height: min(78dvh, 720px); aspect-ratio: 9 / 16; background: #000; }
-.sns-video form { margin-top: 10px; text-align: center; }
+/* 완성본 보기 */
+.sns-pv { margin: auto; padding: 12px; border: 0; border-radius: 12px; width: min(560px, calc(100vw - 24px)); background: var(--bg-card, #fff); color: var(--text-primary); }
+.sns-pv::backdrop { background: rgba(0, 0, 0, .6); }
+.sns-pv .sns-filters { align-items: center; }
+.sns-pv [hidden] { display: none; }
+.sns-pv-reel { display: block; margin: 0 auto; max-width: 100%; height: min(76vh, 720px); height: min(76dvh, 720px); aspect-ratio: 9 / 16; }
+.sns-pv-slides { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.sns-pv-slides figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; text-align: center; font-size: 12px; }
+.sns-pv-slides img, .sns-pv-slides video { display: block; margin: 0 auto 6px; max-width: 100%; max-height: 70vh; aspect-ratio: 4 / 5; }
+.sns-pv-text { max-height: 74vh; overflow-y: auto; font-size: 14px; line-height: 1.7; }
+.sns-pv-text h5 { margin: 18px 0 6px; font-size: 13px; }
+.sns-pv-text h5:first-child { margin-top: 4px; }
+.sns-pv-text p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
