@@ -213,3 +213,9 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-today-list { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 13.5px; }
 .sns-chip--on { border-color: var(--text-primary); color: var(--text-primary); font-weight: 600; }
 .sns-warn { color: var(--accent-red-text, var(--warn)); font-size: 12px; margin: 4px 0; }
+
+/* 완성본 영상 보기 */
+.sns-video { margin: auto; padding: 12px; border: 0; border-radius: 12px; background: var(--bg-card, #fff); }
+.sns-video::backdrop { background: rgba(0, 0, 0, .6); }
+.sns-video video { display: block; width: auto; max-width: 100%; height: min(78vh, 720px); height: min(78dvh, 720px); aspect-ratio: 9 / 16; background: #000; }
+.sns-video form { margin-top: 10px; text-align: center; }
