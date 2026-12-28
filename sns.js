@@ -7,7 +7,7 @@
 (function () {
   const SUB_KEY = 'jeegong_sns_sub';
   const GROUP_KEY = 'jeegong_paynote_group';
-  // 승인 흐름(세팅/기획-발행-흐름.md): 제안 → 기획 승인(여기 버튼) → 제작 중 → 완성본 확인 → 콘텐츠 승인(채팅) → 예약 → 발행
+  // 승인 흐름(세팅/기획-발행-흐름.md): 제안 → 기획 승인(여기 버튼) → 제작 중 → 완성본 확인 → 콘텐츠 승인(여기 버튼 또는 채팅) → 예약 → 발행
   const STAGES = ['기획 승인', '제작 중', '완성본 확인', '콘텐츠 승인', '예약', '발행', '보류'];
   const SUGGEST = '제안·미확정';
   const DOW = ['월', '화', '수', '목', '금', '토', '일'];
@@ -230,6 +230,10 @@
   const roomOf = (c) => (c.body && c.body.room) || '';
   const approveHtml = (c) => (roomOf(c) ? `<span class="ops-muted">${esc(roomOf(c))} 방에서 진행 중 · 승인은 그 채팅방에서 해요</span>` : `<button type="button" class="ops-btn ops-btn--primary" data-sns="approve" data-id="${c.id}">기획 승인</button>`);
   const doneRoom = (c) => (roomOf(c) ? '업로드 방' : '제작 채팅창');
+  // body.approved가 있어야 예약 작업 reel-publish-approved가 배포한다. 단계 선택 칸으로 바꾼 것은 승인으로 치지 않는다.
+  const canFinal = (c) => { const b = c.body || {}; return c.status === '완성본 확인' && !!b.upload_date && !!(b.files && b.files.reel && b.files.pack) && b.test !== true && !b.error; };
+  const finalHtml = (c) => (canFinal(c) ? `<button type="button" class="ops-btn ops-btn--primary" data-sns="final" data-id="${c.id}">완성본 승인</button>` : `<span class="sns-warn">${doneRoom(c)}에서 확인해 주세요</span>`);
+  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${doneRoom(c)}에서 영상과 글을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
   // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
   const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
@@ -431,9 +435,9 @@
         <div><span>오늘 릴스 주제</span><b>${esc(topic || '없음')}</b></div><div><span>이번 주 캐러셀(기획 카드)</span><b>${carouselWeek()}<small>/3</small></b></div></div>
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
-    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보 승인은 여기서, 완성본 승인은 카드에 적힌 채팅방에서 해요.') + stale + dirBox
+    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. 완성본은 채팅방에서 먼저 보고 눌러 주세요.') + stale + dirBox
       + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
-        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ` → ${doneRoom(c)}에서 완성본 승인` : ''}</li>`).join('')}</ul>` : '')
+        + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' ' + finalHtml(c) : ''}</li>`).join('')}</ul>` : '')
         + (!cands.length && !wait.length ? li(t.approve) : ''))
       + sec(2, '오늘 나갈 것', li(t.today)) + sec(3, '어제 결과', li(t.yesterday)) + sec(4, '문제', li(t.problems)) + sec(5, '블로그·스레드', li(t.blog_thread))
       + `<p class="ops-muted">${RULE}</p>`;
@@ -441,7 +445,7 @@
 
   function planView() {
     const pill = (k, label) => `<button type="button" class="sns-pill${S.planMode === k ? ' on' : ''}" data-sns="plan-mode" data-k="${k}" aria-pressed="${S.planMode === k}">${label}</button>`;
-    return head('02', '콘텐츠 기획실', '후보는 \'제안·미확정\' 칸에 들어와요. \'기획 승인\'을 누르면 매시 확인 작업이 제작해요. 예약·게시는 채팅에서 완성본 승인 뒤에만 해요.')
+    return head('02', '콘텐츠 기획실', '후보는 \'제안·미확정\' 칸에 들어와요. \'기획 승인\'을 누르면 매시 확인 작업이 제작해요. 예약·게시는 \'완성본 승인\' 뒤에만 해요.')
       + `<div class="sns-filters">${pill('board', '기획 보드')}${pill('hook', '첫 멘트 만들기')}</div>`
       + (S.planMode === 'hook' ? hookView() : boardView());
   }
@@ -452,7 +456,7 @@
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
         ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
-        ${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? `<p class="sns-warn">${doneRoom(c)}에서 완성본을 보고 '완성본 승인'이라고 답해 주세요.</p>` : ''}
+        ${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${c.status === '콘텐츠 승인' && c.body && c.body.approved && !c.body.error ? '<p class="ops-muted">승인 완료 · 자동 예약 기다리는 중</p>' : ''}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         ${c.body && c.body.carousel_date ? `<p>캐러셀 ${esc(c.body.carousel_date)} 12:00</p>` : ''}
         <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
@@ -730,6 +734,15 @@
     if (a === 'acc-region') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { region: x.region === '해외' ? '국내' : '해외', updated_at: new Date().toISOString() })); }
     if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} 좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}` } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
     if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n매시 확인 작업이 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 다음 정시 5분쯤 제작이 시작돼요.')); }
+    if (a === 'final') {
+      if (!canFinal(card) || !confirm(finalAsk(card))) return;
+      const at = new Date().toISOString(), b0 = card.body;
+      // updated_at이 화면과 같을 때만 저장: 그사이 완성본이 바뀌었으면 승인되지 않는다
+      return act(async () => {
+        const rows = await rest(`sns_card?id=eq.${id}&status=eq.${encodeURIComponent('완성본 확인')}&updated_at=eq.${encodeURIComponent(card.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { status: '콘텐츠 승인', updated_at: at, body: Object.assign({}, b0, { approved: { by: 'button', at, upload_date: b0.upload_date, carousel_date: b0.carousel_date || null } }) } });
+        toast(rows && rows.length ? '완성본 승인했어요. 다음 자동 작업이 예약해요.' : '그사이 카드가 바뀌었어요. 다시 보고 눌러 주세요.');
+      });
+    }
     if (a === 'acc-toggle') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { status: x.status === '지정' ? '후보' : '지정', updated_at: new Date().toISOString() })); }
     if (a === 'acc-del') { if (!confirm(`@${b.dataset.h} 계정을 목록에서 뺄까요? (모아 둔 게시물 기록은 남아요)`)) return; return act(() => del('sns_account', id)); }
     if (a === 'muse-refs') return act(() => rest('sns_account', { method: 'POST', prefer: 'return=minimal,resolution=ignore-duplicates', body: MUSE_REFS.map((h) => ({ handle: h, status: '지정', region: '국내', source: '뮤즈 레퍼런스 계정(2026-12-21)' })) }));
@@ -805,6 +818,8 @@
   window.__snsSelfTest = () => {
     console.assert(nextWeekday('2026-12-24') === '2026-12-25' && ['2026-12-25', '2026-12-26', '2026-12-27'].every((d) => nextWeekday(d) === '2026-12-28'), '다음 평일 계산 틀림');
     console.assert(!approveHtml({ id: 'x', body: { room: '기획' } }).includes('data-sns="approve"') && approveHtml({ id: 'x', body: {} }).includes('data-sns="approve"'), '방 카드 승인 버튼 틀림');
+    const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
+    console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
     // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다
     const a = makeHooks('info', '공구 정산은 매출이 아니라 수수료부터 봐야 해요', 'jondaet');
     console.assert(a.some((c) => c.name === '부정·반전'), '부정·반전 누락');
