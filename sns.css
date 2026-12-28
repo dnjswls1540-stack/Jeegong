@@ -227,3 +227,4 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-pv-text h5 { margin: 18px 0 6px; font-size: 13px; }
 .sns-pv-text h5:first-child { margin-top: 4px; }
 .sns-pv-text p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sns-pv-text img { display: block; width: 100%; height: auto; margin: 0 0 10px; border-radius: 8px; }

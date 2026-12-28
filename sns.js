@@ -236,12 +236,17 @@
   const previewHtml = (c) => (c.body && c.body.preview && /\.json$/.test(c.body.preview.path || '') ? `<button type="button" class="ops-btn" data-sns="preview" data-id="${c.id}">완성본 보기</button>` : '');
   // m = 올린 목록(자동화/preview_upload.py), url(파일) = 1시간짜리 주소
   const previewBody = (m, url) => {
-    const tabs = [['reel', '영상'], m.carousel.length && ['carousel', `캐러셀 ${m.carousel.length}장`], ['text', '글']].filter(Boolean);
+    const tabs = [['reel', '영상'], m.carousel.length && ['carousel', `캐러셀 ${m.carousel.length}장`], ['text', '글'], m.material && ['material', '무료자료'], m.thread && ['thread', '스레드']].filter(Boolean);
+    const texts = (xs) => xs.map((x) => `<h5>${esc(x.title)}</h5><p>${esc(x.text)}</p>`).join('');
+    // 무료자료 원고의 제목·굵게 표시만 읽기 쉽게 바꾼다(글자는 그대로)
+    const plain = (t) => esc(t).replace(/^```.*\n?/gm, '').replace(/^#{1,4} +(.+)$/gm, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     const slide = (f, i) => `<figure>${f.ext === 'mp4' ? `<video src="${esc(url(f))}" controls loop muted playsinline preload="metadata" aria-label="캐러셀 ${i + 1}번 장"></video>` : `<img src="${esc(url(f))}" alt="캐러셀 ${i + 1}번 장">`}<figcaption>${i + 1}/${m.carousel.length}</figcaption></figure>`;
     return `<div class="sns-filters">${tabs.map(([k, l], i) => `<button type="button" class="sns-pill${i ? '' : ' on'}" data-tab="${k}" aria-pressed="${!i}">${l}</button>`).join('')}<span class="sns-grow"></span><form method="dialog"><button class="ops-btn">닫기</button></form></div>
       <div data-pane="reel"><video class="sns-pv-reel" src="${esc(url(m.reel))}" controls playsinline></video></div>
       ${m.carousel.length ? `<div data-pane="carousel" class="sns-pv-slides" tabindex="0" aria-label="캐러셀, 옆으로 넘겨 보기" hidden>${m.carousel.map(slide).join('')}</div>` : ''}
-      <div data-pane="text" class="sns-pv-text" tabindex="0" hidden>${m.captions.map((x) => `<h5>${esc(x.title)}</h5><p>${esc(x.text)}</p>`).join('')}</div>`;
+      <div data-pane="text" class="sns-pv-text" tabindex="0" hidden>${texts(m.captions)}</div>
+      ${m.material ? `<div data-pane="material" class="sns-pv-text" tabindex="0" hidden><h5>${esc(m.material.title)}</h5>${m.material.images.map((f, i) => `<img src="${esc(url(f))}" alt="무료자료 그림 ${i + 1}">`).join('')}<p>${plain(m.material.text)}</p></div>` : ''}
+      ${m.thread ? `<div data-pane="thread" class="sns-pv-text" tabindex="0" hidden>${texts(m.thread)}</div>` : ''}`;
   };
   // 비공개 보관함이라 볼 때마다 주소를 새로 받는다
   async function showPreview(c) {
@@ -251,7 +256,7 @@
     const got = await store('authenticated/sns-edit/' + c.body.preview.path);
     if (!got.ok) throw new Error(fail);
     const m = await got.json(), pathOf = (f) => `preview/${c.id}/${f.sha.slice(0, 16)}.${f.ext}`;
-    const res = await store('sign/sns-edit', { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: [m.reel].concat(m.carousel).map(pathOf) }) });
+    const res = await store('sign/sns-edit', { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: [m.reel].concat(m.carousel, m.material ? m.material.images : []).map(pathOf) }) });
     const signed = res.ok ? await res.json() : [];
     if (!signed.length || signed.some((x) => !x.signedURL)) throw new Error(fail);
     const urls = Object.fromEntries(signed.map((x) => [x.path, SUPABASE_URL + '/storage/v1' + x.signedURL]));
@@ -268,7 +273,7 @@
     d.addEventListener('close', () => { d.querySelectorAll('video').forEach((v) => v.pause()); d.remove(); });
     document.body.append(d); d.showModal();
   }
-  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n완성본을 다 보셨을 때만 눌러 주세요(${b.preview ? '무료자료·스레드 글은' : '영상과 글은'} ${doneRoom(c)}에 있어요).\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
+  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${b.preview ? "'완성본 보기'에서" : doneRoom(c) + '에서'} 완성본을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
   // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
   const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
@@ -470,7 +475,7 @@
         <div><span>오늘 릴스 주제</span><b>${esc(topic || '없음')}</b></div><div><span>이번 주 캐러셀(기획 카드)</span><b>${carouselWeek()}<small>/3</small></b></div></div>
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
-    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. \'완성본 보기\'로 영상·캐러셀·글을 확인하고 눌러 주세요.') + stale + dirBox
+    return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. \'완성본 보기\'로 영상·캐러셀·글·무료자료·스레드를 확인하고 눌러 주세요.') + stale + dirBox
       + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
         + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' ' + previewHtml(c) + ' ' + finalHtml(c) : ''}</li>`).join('')}</ul>` : '')
         + (!cands.length && !wait.length ? li(t.approve) : ''))
@@ -855,8 +860,8 @@
     console.assert(nextWeekday('2026-12-24') === '2026-12-25' && ['2026-12-25', '2026-12-26', '2026-12-27'].every((d) => nextWeekday(d) === '2026-12-28'), '다음 평일 계산 틀림');
     console.assert(!approveHtml({ id: 'x', body: { room: '기획' } }).includes('data-sns="approve"') && approveHtml({ id: 'x', body: {} }).includes('data-sns="approve"'), '방 카드 승인 버튼 틀림');
     console.assert(!previewHtml({ id: 'x', body: {} }) && previewHtml({ id: 'x', body: { preview: { path: 'p.json' } } }).includes('data-sns="preview"'), '완성본 보기 버튼 틀림');
-    const pv = previewBody({ reel: { sha: 'r', ext: 'mp4' }, carousel: [{ sha: 'a', ext: 'mp4' }, { sha: 'b', ext: 'jpg' }], captions: [{ title: '틱톡', text: '<b>글' }] }, (f) => f.sha);
-    console.assert(pv.includes('캐러셀 2장') && pv.includes('<img src="b"') && !pv.includes('<b>글'), '완성본 보기 창 틀림');
+    const pv = previewBody({ reel: { sha: 'r', ext: 'mp4' }, carousel: [{ sha: 'a', ext: 'mp4' }, { sha: 'b', ext: 'jpg' }], captions: [{ title: '틱톡', text: '<b>글' }], material: { title: '자료', text: '## 소제목\n<i>본문', images: [{ sha: 'm', ext: 'jpg' }] }, thread: [{ title: '1/2 본문', text: '스레드글' }] }, (f) => f.sha);
+    console.assert(pv.includes('캐러셀 2장') && pv.includes('<img src="b"') && !pv.includes('<b>글') && pv.includes('<b>소제목</b>') && !pv.includes('<i>본문') && pv.includes('<img src="m"') && pv.includes('스레드글'), '완성본 보기 창 틀림');
     console.assert(!previewBody({ reel: { sha: 'r' }, carousel: [], captions: [] }, (f) => f.sha).includes('캐러셀'), '캐러셀 없는 편 틀림');
     const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
     console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
