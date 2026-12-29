@@ -291,7 +291,7 @@
     const over = (c ? `<p class="pn-verdict">${esc(c.verdict)}</p>${todos}` : `<p class="pn-verdict pn-muted">광고 게시 전이에요. 어제 CLASS 방문 ${n0(d.y.visits)} · 결제 ${n0(d.y.orders)}건 ${won(d.y.revenue)}</p>`) + kpis;
 
     const steps = c
-      ? [['광고 링크 클릭', clk], ['CLASS 도착', arr], ['구매 버튼', sumK('buyClicks')], ...(c.checkouts != null ? [['결제 시작', c.checkouts]] : []), ['결제', c.orders]]
+      ? [['광고 링크 클릭', clk], ['CLASS 도착', arr], ['구매 버튼', c.buyers ?? sumK('buyClicks')], ...(c.checkouts != null ? [['결제 시작', c.checkouts]] : []), ['결제', c.orders]]
       : [['CLASS 방문', d.period.summary.visits], ['구매 버튼', d.period.summary.buy_clicks], ['결제', d.period.summary.orders]];
     const fmax = Math.max(1, ...steps.map((s) => s[1]));
     const funnel = `<div class="pn-bars">${steps.map(([n, v], i) => `<div class="pn-bar-row pn-funnel">
@@ -326,7 +326,7 @@
       + card('언제 사람이 들어왔나', hrs.length ? `${md(hrs[0].d)} ~ ${md(hrs[hrs.length - 1].d)} · 한국 시간` : '시간대별', heatmap(hrs), 'CLASS 전체 기준(광고 외 유입 포함). 진할수록 많아요. 광고비는 하루 단위로만 입력돼서 시간대별 광고비는 Meta MCP가 열리면 추가해요.')
       + `</div><div class="pn-grid">`
       + card('하루 광고비는 어느 소재로 갔나', '소재별 쌓은 막대', stackChart(d.spendRows, colorOf), '막대 위 숫자 = 그날 전체 광고비. 막대에 마우스를 올리면 소재별 금액이 보여요.')
-      + card('사람이 흘러가는 길', c ? '이 캠페인 광고로 들어온 사람' : '최근 7일 CLASS 전체', funnel, '오른쪽 %는 바로 앞 단계에서 넘어온 비율. 상세페이지에서 바로 산 주문은 구매 버튼을 거치지 않아 100%를 넘을 수 있어요.')
+      + card('사람이 흘러가는 길', c ? '이 캠페인 광고로 들어온 사람' : '최근 7일 CLASS 전체', funnel, '오른쪽 %는 바로 앞 단계에서 넘어온 비율. ' + (c && c.buyers != null ? '구매 버튼은 클릭 횟수가 아니라 사람 수예요(상품 페이지로 바로 간 사람 포함).' : '상세페이지에서 바로 산 주문은 구매 버튼을 거치지 않아 100%를 넘을 수 있어요.'))
       + `</div>`
       + card('소재 카드', '소재별 성적표', cards, '교체 신호: 켠 지 7일 지난 소재가 빈도 3 이상 / 클릭률 3일 연속 30%↓ / 광고비 11.5만 원 넘었는데 구매 0건.')
       + card('타임라인', '운영기록 6-1절', timeline, '태그: [출발] 게시 · [소재] 소재 변경 · [예산] 예산 변경 · [판정] 점검 결과 · [광고외] 광고 아닌 유입 · [지시] 원진님 지시 · [메모] 기타');
