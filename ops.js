@@ -77,6 +77,8 @@
     if (Date.now() / 1000 > S.session.expires_at - 60) { try { await refresh(); } catch (e) { return null; } }
     return S.session ? S.session.access_token : null;
   };
+  // app.js(브리핑)용: 토큰 갱신이 잠깐 실패한 것과 로그아웃을 구분한다
+  window.opsSignedIn = () => Boolean(S.session);
   async function call(url, { method = 'GET', body, prefer } = {}) {
     if (!S.session) throw new Error('로그인이 필요합니다.');
     if (Date.now() / 1000 > S.session.expires_at - 60) await refresh();
@@ -719,7 +721,7 @@
     const btn = ev.target.closest('[data-ops]');
     if (!btn) return;
     const { ops: a, id } = btn.dataset;
-    if (a === 'logout') return logout();
+    if (a === 'logout') { logout(); window.refreshDashboardData(false, true); return; }
     if (a === 'alert-fold') { lsSet(ALERT_FOLD_KEY, lsGet(ALERT_FOLD_KEY) === '1' ? null : '1'); return renderAlerts(); }
     if (a === 'alert-hide') { lsSet(ALERT_HIDE_KEY, JSON.stringify([...hiddenAlerts(), btn.dataset.key])); return renderAlerts(); }
     if (a === 'alert-restore') { lsSet(ALERT_HIDE_KEY, null); return renderAlerts(); }
@@ -804,7 +806,7 @@
     if (kind === 'login') {
       const b = f.querySelector('button[type=submit]');
       b.disabled = true;
-      try { await login(d.email.trim(), d.password); S.owner = null; await loadAll(true); showToast('로그인했어요.'); }
+      try { await login(d.email.trim(), d.password); S.owner = null; await loadAll(true); window.refreshDashboardData(false, true); showToast('로그인했어요.'); }
       catch (e) { showToast(e.message); b.disabled = false; }
       return;
     }

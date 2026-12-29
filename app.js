@@ -18,6 +18,41 @@ async function stateHeaders(extra) {
   return token ? Object.assign({ 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token }, extra || {}) : null;
 }
 
+// 브리핑(일정·메일·문의·우선순위)은 로그인한 소유자만 ops_briefings 에서 읽는다(2026-12-29). data.json 의 briefings 는 쓰지 않는다
+let briefingRows = new Map(); // 날짜 → 원본. 처음 한 번만 전부 받고 다음부터는 바뀐 날만 받는다
+let briefingsSince = '';
+let briefingsState = ''; // 'ok' | 'login'(로그인 전) | 'error'(불러오기 실패·소유자 아님)
+async function loadBriefings() {
+  try {
+    const headers = await stateHeaders();
+    if (headers) {
+      // shortcut: 한 번에 최대 1,000일치(최신순), 브리핑이 1,000일을 넘으면 나눠 받는다
+      const since = briefingsSince ? '&updated_at=gt.' + encodeURIComponent(briefingsSince) : '';
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/ops_briefings?select=date,data,updated_at&order=date.desc${since}`, { headers, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      (await res.json()).forEach(row => {
+        briefingRows.set(row.date, row.data);
+        if (row.updated_at > briefingsSince) briefingsSince = row.updated_at;
+      });
+    }
+  } catch (e) {
+    console.warn('Briefings load error:', e);
+  }
+  const signedIn = Boolean(window.opsSignedIn && window.opsSignedIn());
+  if (!signedIn) { briefingRows = new Map(); briefingsSince = ''; } // 로그아웃하면 화면에서도 지운다
+  briefingsState = !signedIn ? 'login' : briefingRows.size ? 'ok' : 'error';
+  return [...briefingRows.keys()].sort().reverse().map(d => structuredClone(briefingRows.get(d)));
+}
+
+function renderBriefingNotice() {
+  const el = document.getElementById('briefing-notice');
+  if (!el) return;
+  el.hidden = briefingsState === 'ok';
+  el.innerHTML = briefingsState === 'login'
+    ? '🔒 일정·메일·문의·우선순위는 로그인하면 보여요. <button type="button" class="ops-link" onclick="switchNavView(\'sales-view\')">로그인하러 가기</button>'
+    : '⚠️ 브리핑을 불러오지 못했어요. 30초마다 자동으로 다시 시도합니다.';
+}
+
 const SYNC_TOPIC = 'jeegong_sync_dnjswls1540_2026';
 const SYNC_ENDPOINT = 'https://ntfy.sh/' + SYNC_TOPIC;
 let syncEventSource = null;
@@ -482,7 +517,9 @@ async function initApp() {
 
   try {
     const res = await fetch('data.json?v=' + Date.now());
-    appData = await res.json();
+    const next = await res.json();
+    next.briefings = await loadBriefings();
+    appData = next;
   } catch (e) {
     console.error('Failed to load data.json', e);
   }
@@ -976,7 +1013,7 @@ function renderWeeklyCalendar() {
   if (agendaContainer) {
     agendaContainer.innerHTML = '';
     if (visibleEvents.length === 0) {
-      agendaContainer.innerHTML = '<div class="empty-state">이 기간에 예정된 구글 캘린더 일정이 없습니다.</div>';
+      agendaContainer.innerHTML = briefingsState !== 'ok' ? '<div class="empty-state">브리핑을 불러오면 일정이 표시됩니다.</div>' : '<div class="empty-state">이 기간에 예정된 구글 캘린더 일정이 없습니다.</div>';
     } else {
       visibleEvents.forEach(ev => {
         let badgeClass = 'badge-yellow';
@@ -1038,6 +1075,7 @@ window.addTodoFromViewInput = function() {
 // Render Today's Briefing
 function renderTodayView() {
   if (!appData || !appData.briefings) return;
+  renderBriefingNotice();
   const b = appData.briefings.find(item => item.id === currentBriefingId) || appData.briefings[0];
 
   // Stats Counters (Lean-AX Metric Cards: clean numbers)
@@ -1045,7 +1083,7 @@ function renderTodayView() {
   if (calCountEl) {
     const _wk = getWeekDateRange(0);
     const weekEventsCount = b.calendarEvents ? b.calendarEvents.filter(ev => { const s = ev.startDate || ev.date; const e = ev.endDate || s; return !s || (s <= _wk[6].dateStr && e >= _wk[0].dateStr); }).length : (b.calendar ? b.calendar.count : 0);
-    calCountEl.textContent = weekEventsCount || '4';
+    calCountEl.textContent = weekEventsCount || 0;
   }
 
   // Update Sidebar Nav Badges with clear helper
@@ -1199,7 +1237,7 @@ function renderEmailList(b, containerId, badgeId, bannerCountId) {
 
   container.innerHTML = '';
   if (filteredEmails.length === 0) {
-    container.innerHTML = '<div class="empty-state">조치 필요한 신규 메일이 없습니다. 에이전트가 5분 단위로 수신함을 자동 감시 중입니다.</div>';
+    container.innerHTML = briefingsState !== 'ok' ? '<div class="empty-state">브리핑을 불러오면 메일이 표시됩니다.</div>' : '<div class="empty-state">조치 필요한 신규 메일이 없습니다. 에이전트가 5분 단위로 수신함을 자동 감시 중입니다.</div>';
     return;
   }
 
@@ -1367,7 +1405,7 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
 
   container.innerHTML = '';
   if (filteredInquiries.length === 0) {
-    container.innerHTML = '<div class="empty-state">현재 인입된 신규 고객 문의가 없습니다. 에이전트가 크몽·아임웹 채널톡을 실시간 감시 중입니다.</div>';
+    container.innerHTML = briefingsState !== 'ok' ? '<div class="empty-state">브리핑을 불러오면 문의가 표시됩니다.</div>' : '<div class="empty-state">현재 인입된 신규 고객 문의가 없습니다. 에이전트가 크몽·아임웹 채널톡을 실시간 감시 중입니다.</div>';
     return;
   }
 
@@ -1971,10 +2009,12 @@ ${priorityText}
 }
 
 // Refresh Dashboard Data (Manual & Background Auto-sync)
-window.refreshDashboardData = async function(showNotice = true) {
+// force: 로그인·로그아웃 직후처럼 작성 중인 초안이 있어도 바로 다시 불러와야 할 때
+window.refreshDashboardData = async function(showNotice = true, force = false) {
+  if (force && window.activeDraftBoxIds) window.activeDraftBoxIds.clear();
   const hasActiveDraft = (window.activeDraftBoxIds && window.activeDraftBoxIds.size > 0) || document.querySelector('.inline-draft-box.active');
   const isTyping = document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT');
-  if (!showNotice && (hasActiveDraft || isTyping)) {
+  if (!showNotice && !force && (hasActiveDraft || isTyping)) {
     return;
   }
 
@@ -1988,8 +2028,11 @@ window.refreshDashboardData = async function(showNotice = true) {
 
     // 1. Fetch fresh data.json bypassing browser cache
     const res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
-    if (res.ok) {
-      appData = await res.json();
+    const next = res.ok ? await res.json() : appData;
+    const briefings = await loadBriefings();
+    if (next) {
+      next.briefings = briefings;
+      appData = next;
     }
 
     // 2. Harvest handled items from history
@@ -2569,6 +2612,8 @@ async function pushCloudState() {
       handled_registry: handledRegistry || {},
       custom_todos: getCustomAddedTodos(kst.dateStr) || []
     };
+    // 브리핑을 못 불러온 상태의 빈 목록으로 저장된 완료·제외 기록을 덮어쓰지 않는다
+    if (briefingsState !== 'ok') ['done_todos', 'done_priorities', 'excluded_priorities'].forEach(k => delete payload[k]);
 
     // 1. Supabase Cloud DB에 저장(로그인한 소유자만) → 2. ntfy에는 내용 없이 '바뀜' 신호만 보낸다(공개 채널)
     stateHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }).then((h) => {

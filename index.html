@@ -172,6 +172,8 @@
       <main class="content-body">
         <!-- 마감 알림 (로그인 시 ops.js 가 채움) -->
         <div class="ops-alert-bar" id="ops-alert-bar" hidden></div>
+        <!-- 브리핑을 볼 수 없을 때 안내 (app.js renderBriefingNotice) -->
+        <div class="ops-alert-bar" id="briefing-notice" role="status" hidden></div>
 
         <!-- VIEW 1: HOME (오늘의 업무 현황판) -->
         <section class="view-section active" id="today-view">
@@ -623,8 +625,8 @@
 
   <div class="toast-notice" id="toast-notice">클립보드에 복사되었습니다.</div>
 
-  <script src="app.js?v=20261229_esc"></script>
-  <script src="ops.js?v=20261216_lead2"></script>
+  <script src="app.js?v=20261229_brief"></script>
+  <script src="ops.js?v=20261229_brief"></script>
   <script src="paynote.js?v=20261223_verdict"></script>
   <script src="todo.js?v=20261222_sug"></script>
   <script src="sns.js?v=20261228_sns13"></script>
