@@ -921,10 +921,10 @@ function renderWeeklyCalendar() {
 
         const titleText = ev.summary || ev.title || '일정';
         eventsHtml += `
-          <div class="cal-event-card" style="border-left-color: ${ev.color || '#3b82f6'};" title="${titleText} (${ev.time || '종일'})">
-            <div class="cal-event-time">${ev.time || '종일'}</div>
-            <div class="cal-event-title">${titleText}</div>
-            <span class="cal-event-badge ${badgeClass}">${ev.tag || '공구'}</span>
+          <div class="cal-event-card" style="border-left-color: ${escapeHtml(ev.color || '#3b82f6')};" title="${escapeHtml(titleText)} (${escapeHtml(ev.time || '종일')})">
+            <div class="cal-event-time">${escapeHtml(ev.time || '종일')}</div>
+            <div class="cal-event-title">${escapeHtml(titleText)}</div>
+            <span class="cal-event-badge ${badgeClass}">${escapeHtml(ev.tag || '공구')}</span>
           </div>
         `;
       });
@@ -991,13 +991,13 @@ function renderWeeklyCalendar() {
             <div class="action-left">
               <span class="action-icon">📅</span>
               <div>
-                <div class="action-text">${titleText}</div>
+                <div class="action-text">${escapeHtml(titleText)}</div>
                 <div style="font-size: calc(11px + var(--fs-up, 0px)); color: var(--text-tertiary); margin-top: 2px;">
-                  ${dateText} · ${ev.time || '종일'} · ${ev.location || '온라인'}
+                  ${escapeHtml(dateText)} · ${escapeHtml(ev.time || '종일')} · ${escapeHtml(ev.location || '온라인')}
                 </div>
               </div>
             </div>
-            <span class="action-badge ${badgeClass}">${ev.tag || '일정'}</span>
+            <span class="action-badge ${badgeClass}">${escapeHtml(ev.tag || '일정')}</span>
           </div>
         `;
       });
@@ -1091,15 +1091,15 @@ function renderTodayView() {
   if (calContainer) {
     calContainer.innerHTML = '';
     if (b.calendar && b.calendar.count === 0) {
-      calContainer.innerHTML = `<div class="empty-state">${b.calendar.note}</div>`;
+      calContainer.innerHTML = `<div class="empty-state">${escapeHtml(b.calendar.note)}</div>`;
     } else if (b.calendar && b.calendar.items) {
       b.calendar.items.forEach(cal => {
         calContainer.innerHTML += `
           <div class="schedule-item">
-            <div class="schedule-time">${cal.time}</div>
+            <div class="schedule-time">${escapeHtml(cal.time)}</div>
             <div class="schedule-main">
-              <div class="schedule-title">${cal.title}</div>
-              <div class="schedule-meta">${cal.location || '온라인'} · ${cal.attendees || '단독'}</div>
+              <div class="schedule-title">${escapeHtml(cal.title)}</div>
+              <div class="schedule-meta">${escapeHtml(cal.location || '온라인')} · ${escapeHtml(cal.attendees || '단독')}</div>
             </div>
           </div>
         `;
@@ -1134,8 +1134,8 @@ function renderTodayView() {
           <div class="todo-checkbox ${isDone ? 'checked' : ''}">
             ${isDone ? '✓' : ''}
           </div>
-          <div class="todo-text">${todo.text}</div>
-          <span class="section-badge" style="font-size: calc(11px + var(--fs-up, 0px));">${todo.category || '투두메이트'}</span>
+          <div class="todo-text">${escapeHtml(todo.text)}</div>
+          <span class="section-badge" style="font-size: calc(11px + var(--fs-up, 0px));">${escapeHtml(todo.category || '투두메이트')}</span>
           <button class="todo-delete-btn" onclick="event.stopPropagation(); window.deleteTodomateTodo('${todo.id}')" title="할 일 삭제">✕</button>
         </div>
       `;
@@ -1162,11 +1162,11 @@ function renderTodayView() {
           <div class="drive-left">
             <span class="drive-file-icon">${icon}</span>
             <div>
-              <div class="drive-filename">${file.name}</div>
-              <div class="drive-meta">최종 수정: ${file.modified} · Google Drive</div>
+              <div class="drive-filename">${escapeHtml(file.name)}</div>
+              <div class="drive-meta">최종 수정: ${escapeHtml(file.modified)} · Google Drive</div>
             </div>
           </div>
-          <a href="${file.url}" target="_blank" class="btn-open-link">
+          <a href="${escapeHtml(file.url)}" target="_blank" class="btn-open-link">
             <span>열기</span>
             <span>↗</span>
           </a>
@@ -1223,9 +1223,9 @@ function renderEmailList(b, containerId, badgeId, bannerCountId) {
         <div class="email-top">
           <div class="email-badges-row">
             <div class="email-badges-left">
-              <span class="badge-tag ${badgeClass}">${mail.priority}</span>
-              <span class="badge-tag badge-service">${mail.service}</span>
-              <span class="email-from" title="${mail.from}">${mail.from}</span>
+              <span class="badge-tag ${badgeClass}">${escapeHtml(mail.priority)}</span>
+              <span class="badge-tag badge-service">${escapeHtml(mail.service)}</span>
+              <span class="email-from" title="${escapeHtml(mail.from)}">${escapeHtml(mail.from)}</span>
             </div>
             <div class="email-badges-right">
               ${isDone ? '<span class="badge-tag badge-status-done">직접 완료 ✓</span>' : ''}
@@ -1234,8 +1234,8 @@ function renderEmailList(b, containerId, badgeId, bannerCountId) {
             </div>
           </div>
         </div>
-        <div class="email-subject">${mail.subject}</div>
-        <div class="email-summary">${mail.summary || mail.preview || ''}</div>
+        <div class="email-subject">${escapeHtml(mail.subject)}</div>
+        <div class="email-summary">${escapeHtml(mail.summary || mail.preview || '')}</div>
 
         <div class="email-actions-bar">
           <div class="email-status-text">
@@ -1268,13 +1268,13 @@ function renderEmailList(b, containerId, badgeId, bannerCountId) {
         <div class="inline-draft-box ${window.activeDraftBoxIds && window.activeDraftBoxIds.has(`draft-box-${containerId}-${mail.id}`) ? 'active' : ''}" id="draft-box-${containerId}-${mail.id}">
           <div class="draft-header">
             <span>✍️ 구름이 답장 초안 (복사하거나 메일함에서 열어 직접 발송)</span>
-            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${mail.from}</span>
+            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${escapeHtml(mail.from)}</span>
           </div>
-          <textarea class="draft-textarea" id="draft-text-${containerId}-${mail.id}" oninput="onDraftInput('${mail.id}', this.value)">${mail.draft || ''}</textarea>
+          <textarea class="draft-textarea" id="draft-text-${containerId}-${mail.id}" oninput="onDraftInput('${mail.id}', this.value)">${escapeHtml(mail.draft || '')}</textarea>
           <div class="draft-actions">
             <button class="btn-secondary" onclick="closeProcessDraft('${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">닫기</button>
             <button class="btn-secondary" onclick="copyDraftText('draft-text-${containerId}-${mail.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">📋 초안 복사</button>
-            ${(mail.draftUrl || mail.mailUrl) ? `<a class="btn-secondary" href="${mail.draftUrl || mail.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${mail.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
+            ${(mail.draftUrl || mail.mailUrl) ? `<a class="btn-secondary" href="${escapeHtml(mail.draftUrl || mail.mailUrl)}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${mail.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
             <button class="btn-approve-send" onclick="approveAndSendEmail('${mail.id}')" style="padding: 7px 16px; font-size: calc(12.5px + var(--fs-up, 0px));">
               <span>직접 발송 완료</span>
               <span>✓</span>
@@ -1395,9 +1395,9 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
         <div class="email-top">
           <div class="email-badges-row">
             <div class="email-badges-left">
-              <span class="badge-tag ${badgeChClass}">${inq.channel} 문의</span>
-              <span class="email-sender" title="${sender}">${sender}</span>
-              <span class="email-time" style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">${inq.time}</span>
+              <span class="badge-tag ${badgeChClass}">${escapeHtml(inq.channel)} 문의</span>
+              <span class="email-sender" title="${escapeHtml(sender)}">${escapeHtml(sender)}</span>
+              <span class="email-time" style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">${escapeHtml(inq.time)}</span>
             </div>
             <div class="email-badges-right">
               ${isDone ? '<span class="badge-tag badge-status-done">직접 답변 완료 ✓</span>' : ''}
@@ -1407,10 +1407,10 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
           </div>
         </div>
 
-        <div class="email-subject">${subject}</div>
+        <div class="email-subject">${escapeHtml(subject)}</div>
         <div class="inquiry-content-box">
           <div class="inquiry-content-label">💬 고객 문의 내용 전문</div>
-          <div class="inquiry-content-text">${content}</div>
+          <div class="inquiry-content-text">${escapeHtml(content)}</div>
         </div>
 
         <div class="email-actions-bar">
@@ -1444,13 +1444,13 @@ function renderInquiries(b, containerId, badgeId, bannerCountId) {
         <div class="inline-draft-box ${window.activeDraftBoxIds && window.activeDraftBoxIds.has(`inquiry-draft-box-${containerId}-${inq.id}`) ? 'active' : ''}" id="inquiry-draft-box-${containerId}-${inq.id}">
           <div class="draft-header">
             <span>✍️ 구름이 고객 응대 초안 (복사하거나 메일함에서 열어 직접 발송)</span>
-            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${sender}</span>
+            <span style="font-size: calc(11.5px + var(--fs-up, 0px)); color: var(--text-tertiary);">수신: ${escapeHtml(sender)}</span>
           </div>
-          <textarea class="draft-textarea" id="inquiry-draft-text-${containerId}-${inq.id}" oninput="onInquiryDraftInput('${inq.id}', this.value)">${inq.draft || ''}</textarea>
+          <textarea class="draft-textarea" id="inquiry-draft-text-${containerId}-${inq.id}" oninput="onInquiryDraftInput('${inq.id}', this.value)">${escapeHtml(inq.draft || '')}</textarea>
           <div class="draft-actions">
             <button class="btn-secondary" onclick="closeInquiryProcessDraft('${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">닫기</button>
             <button class="btn-secondary" onclick="copyDraftText('inquiry-draft-text-${containerId}-${inq.id}')" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px));">📋 초안 복사</button>
-            ${(inq.draftUrl || inq.mailUrl) ? `<a class="btn-secondary" href="${inq.draftUrl || inq.mailUrl}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${inq.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
+            ${(inq.draftUrl || inq.mailUrl) ? `<a class="btn-secondary" href="${escapeHtml(inq.draftUrl || inq.mailUrl)}" target="_blank" rel="noopener" style="padding: 6px 14px; font-size: calc(12px + var(--fs-up, 0px)); text-decoration: none;">${inq.draftUrl ? '✉️ 초안 열기' : '✉️ 원문 열기'}</a>` : ''}
             <button class="btn-approve-send" onclick="approveAndSendInquiry('${inq.id}', '${containerId}-${inq.id}')" style="padding: 7px 16px; font-size: calc(12.5px + var(--fs-up, 0px));">
               <span>직접 발송 완료</span>
               <span>✓</span>
@@ -1743,7 +1743,7 @@ function renderArchiveView() {
 
   // Dynamically populate options from briefings data
   select.innerHTML = appData.briefings.map(item => `
-    <option value="${item.id}">${item.date} (${item.dayOfWeek}) - ${item.headline}</option>
+    <option value="${item.id}">${escapeHtml(item.date)} (${escapeHtml(item.dayOfWeek)}) - ${escapeHtml(item.headline)}</option>
   `).join('');
 
   function renderSelectedArchive() {
@@ -1754,10 +1754,10 @@ function renderArchiveView() {
     container.innerHTML = `
       <div class="card-section" style="margin-bottom: 20px;">
         <div class="archive-header-row">
-          <div class="archive-date-title">${b.date} (${b.dayOfWeek})</div>
-          <div class="archive-headline-badge">${b.headline}</div>
+          <div class="archive-date-title">${escapeHtml(b.date)} (${escapeHtml(b.dayOfWeek)})</div>
+          <div class="archive-headline-badge">${escapeHtml(b.headline)}</div>
         </div>
-        <p style="font-size: calc(13.5px + var(--fs-up, 0px)); color: var(--text-secondary); line-height: 1.5;">${b.summary}</p>
+        <p style="font-size: calc(13.5px + var(--fs-up, 0px)); color: var(--text-secondary); line-height: 1.5;">${escapeHtml(b.summary)}</p>
       </div>
 
       <div class="card-section" style="margin-bottom: 20px;">
@@ -1766,11 +1766,11 @@ function renderArchiveView() {
           ${b.emails.map(e => `
             <div class="email-item p2">
               <div class="email-top">
-                <span class="badge-tag badge-p2">${e.priority}</span>
-                <span class="email-from">${e.from}</span>
+                <span class="badge-tag badge-p2">${escapeHtml(e.priority)}</span>
+                <span class="email-from">${escapeHtml(e.from)}</span>
               </div>
-              <div class="email-subject">${e.subject}</div>
-              <div class="email-summary">${e.summary}</div>
+              <div class="email-subject">${escapeHtml(e.subject)}</div>
+              <div class="email-summary">${escapeHtml(e.summary)}</div>
             </div>
           `).join('')}
         </div>
@@ -1790,8 +1790,8 @@ function renderHistoryView() {
   container.innerHTML = appData.history.map(h => `
     <div class="stat-card" style="margin-bottom: 12px;">
       <div class="stat-info">
-        <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 700;">${h.trigger}</div>
-        <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-tertiary);">${h.timestamp} · 소요시간 ${h.duration}</div>
+        <div style="font-size: calc(14px + var(--fs-up, 0px)); font-weight: 700;">${escapeHtml(h.trigger)}</div>
+        <div style="font-size: calc(12px + var(--fs-up, 0px)); color: var(--text-tertiary);">${escapeHtml(h.timestamp)} · 소요시간 ${escapeHtml(h.duration)}</div>
       </div>
       <span class="section-badge" style="background-color: var(--accent-green-light); color: var(--accent-green);">완료</span>
     </div>
