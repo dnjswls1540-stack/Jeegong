@@ -273,7 +273,7 @@
     d.addEventListener('close', () => { d.querySelectorAll('video').forEach((v) => v.pause()); d.remove(); });
     document.body.append(d); d.showModal();
   }
-  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${b.preview ? "'완성본 보기'에서" : doneRoom(c) + '에서'} 완성본을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 인스타 ${b.upload_time || '20:00'} 예약, 페이스북·유튜브·틱톡·클립 20:00 예약${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
+  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${b.preview ? "'완성본 보기'에서" : doneRoom(c) + '에서'} 완성본을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 인스타 ${b.upload_time || '20:00'} 예약, 페이스북·유튜브·틱톡·클립 20:00 예약${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장\n· 리틀리 DM 연결(앞에 올라갈 게시물이 있으면 그 직후)${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
   // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
   const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
