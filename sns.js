@@ -220,7 +220,7 @@
       <div id="sns-list">${refList()}</div>`;
   }
 
-  const RULE = '운영 기준: 월~금 20:00 릴스 · 캐러셀 주 3개(화~토 중 12:00, 전날 릴스 주제) · 일요일 휴무';
+  const RULE = '운영 기준: 월~금 릴스(인스타 18:00·20:00 번갈아 시험, 1/26까지) · 캐러셀 주 3개(화~토 중 12:00, 전날 릴스 주제) · 일요일 휴무';
   const DONE = ['발행', '보류'];
   // 캐러셀 만드는 날이면 제작 작업이 body.carousel_date를 넣는다(시험·보류 카드는 세지 않음)
   const carousels = () => S.cards.filter((c) => c.kind === 'plan' && c.status !== '보류' && c.body && c.body.carousel_date && c.body.test !== true);
@@ -273,7 +273,7 @@
     d.addEventListener('close', () => { d.querySelectorAll('video').forEach((v) => v.pause()); d.remove(); });
     document.body.append(d); d.showModal();
   }
-  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${b.preview ? "'완성본 보기'에서" : doneRoom(c) + '에서'} 완성본을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 20:00 예약(인스타·페이스북·유튜브·틱톡·클립)${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
+  const finalAsk = (c) => { const b = c.body, todo = [].concat(b.todo || []).filter(Boolean); return `'${c.title}' 완성본을 승인할까요?\n${b.preview ? "'완성본 보기'에서" : doneRoom(c) + '에서'} 완성본을 다 보셨을 때만 눌러 주세요.\n\n승인하면 자동으로:\n· 무료자료 공개\n· 릴스 ${b.upload_date} 인스타 ${b.upload_time || '20:00'} 예약, 페이스북·유튜브·틱톡·클립 20:00 예약${b.carousel_date ? `\n· 캐러셀 ${b.carousel_date} 12:00 예약` : ''}\n· 스레드 임시저장${todo.length ? '\n\n남은 확인:\n· ' + todo.join('\n· ') : ''}`; };
   // 하루 먼저 만들기: 다음 평일(금·토·일이면 월요일)
   const nextWeekday = (ds) => { const d = new Date(ds + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while (d.getUTCDay() % 6 === 0); return d.toISOString().slice(0, 10); };
   const plansDated = () => S.cards.filter((c) => c.kind === 'plan' && c.body && c.body.upload_date);
@@ -780,7 +780,7 @@
       const at = new Date().toISOString(), b0 = card.body;
       // updated_at이 화면과 같을 때만 저장: 그사이 완성본이 바뀌었으면 승인되지 않는다
       return act(async () => {
-        const rows = await rest(`sns_card?id=eq.${id}&status=eq.${encodeURIComponent('완성본 확인')}&updated_at=eq.${encodeURIComponent(card.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { status: '콘텐츠 승인', updated_at: at, body: Object.assign({}, b0, { approved: { by: 'button', at, upload_date: b0.upload_date, carousel_date: b0.carousel_date || null } }) } });
+        const rows = await rest(`sns_card?id=eq.${id}&status=eq.${encodeURIComponent('완성본 확인')}&updated_at=eq.${encodeURIComponent(card.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { status: '콘텐츠 승인', updated_at: at, body: Object.assign({}, b0, { approved: { by: 'button', at, upload_date: b0.upload_date, upload_time: b0.upload_time || '20:00', carousel_date: b0.carousel_date || null } }) } });
         toast(rows && rows.length ? '완성본 승인했어요. 다음 자동 작업이 예약해요.' : '그사이 카드가 바뀌었어요. 다시 보고 눌러 주세요.');
       });
     }
@@ -865,6 +865,7 @@
     console.assert(!previewBody({ reel: { sha: 'r' }, carousel: [], captions: [] }, (f) => f.sha).includes('캐러셀'), '캐러셀 없는 편 틀림');
     const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
     console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
+    console.assert(finalAsk({ title: 't', body: { upload_date: '2026-12-30', upload_time: '18:00' } }).includes('인스타 18:00') && finalAsk({ title: 't', body: { upload_date: '2026-12-30' } }).includes('인스타 20:00'), '승인 창 업로드 시각 틀림');
     // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다
     const a = makeHooks('info', '공구 정산은 매출이 아니라 수수료부터 봐야 해요', 'jondaet');
     console.assert(a.some((c) => c.name === '부정·반전'), '부정·반전 누락');
