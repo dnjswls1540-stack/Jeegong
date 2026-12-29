@@ -129,6 +129,15 @@
     return url ? `<a class="sns-item-thumb" href="${esc(url)}" target="_blank" rel="noopener" aria-label="원본 열기">${img}</a>` : `<div class="sns-item-thumb">${img}</div>`;
   };
 
+  // 영상 분석(analysis.video)은 아침 작업이 넣는다. 형식 원본: 릴스 폴더 세팅/기획-발행-흐름.md "터진 릴스 영상 분석"
+  const ratioOf = (p) => Number((p.analysis || {}).ratio) || null;
+  const videoHtml = (v, label) => (!v || v.error || !v.first3 ? '' : `<details class="sns-more"><summary>${label}${v.seconds ? ` · ${esc(v.seconds)}초` : ''}${v.cuts != null ? ` · 화면 전환 ${esc(v.cuts)}번` : ''}</summary>
+    <dl class="sns-rows">${[['첫 3초', v.first3], ['장면 흐름', v.flow], ['말 요약', v.script], ['약한 점', v.weak], ['내 릴스에 쓰는 법', v.apply]].map(([k, x]) => `<dt>${k}</dt><dd>${x && x.length ? [].concat(x).map(esc).join('<br>') : need}</dd>`).join('')}</dl></details>`);
+  // 기획 카드에 함께 담는 근거. 나중에 원본 분석이 바뀌어도 카드에는 그때 내용이 남는다
+  const refOf = (p) => { const v = (p.analysis || {}).video; return { post: p.id, handle: p.owner, url: p.permalink, ratio: ratioOf(p), views: p.views ?? null, video: v && !v.error ? v : null }; };
+  const refHtml = (b) => (b && b.ref ? videoHtml(b.ref.video, `참고한 릴스 분석 @${esc(b.ref.handle)}${b.ref.ratio ? ` (평소의 ${esc(b.ref.ratio)}배)` : ''}`) : '');
+  const refSort = (a, b) => (b.ratio || 0) - (a.ratio || 0) || b.score - a.score || b.date.localeCompare(a.date);
+
   function refItems() {
     const accBy = Object.fromEntries(S.accounts.map((a) => [a.handle, a]));
     const out = [];
@@ -136,7 +145,7 @@
       if (p.owner === 'me') continue;
       const an = p.analysis || {};
       out.push({ kind: '벤치마킹', region: (accBy[p.owner] || {}).region || '국내', handle: p.owner, date: p.posted_at ? kstDate(p.posted_at) : '', title: first(p.caption) || '(캡션 없음)',
-        text: p.caption, likes: p.likes, comments: p.comments, url: p.permalink, thumb: p.thumb || thumbOf(p.permalink), bait: isBait(p), post: p.id, fmt: p.kind,
+        text: p.caption, likes: p.likes, comments: p.comments, url: p.permalink, thumb: p.thumb || thumbOf(p.permalink), bait: isBait(p), post: p.id, fmt: p.kind, views: p.views, ratio: ratioOf(p), video: an.video,
         rows: [['첫 3초 후킹', first(p.caption)], ['왜 잘됐나', an.why], ['빌려올 구조', an.structure], ['내 주제로 바꾼 제목', an.my_title], ['내 첫 문장 초안', an.my_hook]] });
     }
     for (const c of S.cards) {
@@ -154,20 +163,21 @@
     const since = f.period === 'all' ? '' : kstDate(Date.now() - Number(f.period) * 864e5);
     return refItems().filter((x) => x.region === f.region && (!since || x.date >= since) && (f.topic === '전체' || x.topic === f.topic)
       && (!q || [x.title, x.handle, x.text].concat(x.rows.map((r) => r[1])).join(' ').toLowerCase().includes(q)))
-      .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date));
+      .sort(refSort);
   }
   function refList() {
     const xs = refFiltered();
     if (!xs.length) return `<p class="ops-empty">이 조건에 맞는 레퍼런스가 없어요. ${S.ref.region === '해외' ? '해외는 매일 8시 반 트렌드 수집 때 2개씩 들어와요.' : '기간을 \'전체 기간\'으로 바꿔 보세요.'}</p>`;
-    return `<p class="ops-muted">${xs.length}개 · 다른 계정은 조회수를 볼 수 없어 <b>좋아요+댓글</b> 순으로 보여 줘요. 비어 있는 칸은 '자료 필요'로 둬요.</p>` + xs.map((x, i) => `<article class="sns-item">
+    return `<p class="ops-muted">${xs.length}개 · <b>그 계정 평소 조회수의 몇 배</b>인지 큰 순서로 보여 줘요. 배수를 아직 못 잰 글은 그 아래에 좋아요+댓글 순으로 나와요. 비어 있는 칸은 '자료 필요'로 둬요.</p>` + xs.map((x, i) => `<article class="sns-item">
       ${thumbHtml(x.thumb, x.url, x.fmt || x.kind)}
       <div class="sns-item-body">
         <div class="sns-item-meta"><span>${String(i + 1).padStart(2, '0')} · ${x.handle ? `<a href="https://www.instagram.com/${esc(x.handle)}/" target="_blank" rel="noopener">@${esc(x.handle)}</a> · ` : ''}${esc(x.topic)} · ${esc(x.date)}</span>
           <span class="sns-chip">${esc(x.kind)}</span>${x.sub ? `<span class="sns-chip">${esc(x.sub)}</span>` : ''}<span class="sns-grow"></span>
-          ${x.likes != null ? `<span class="sns-badge">좋아요 ${fmt(x.likes)} · 댓글 ${fmt(x.comments)}</span>` : ''}</div>
+          ${x.ratio ? `<span class="sns-badge">평소의 ${esc(x.ratio)}배${x.views ? ` · 조회 ${fmt(x.views)}` : ''}</span>` : ''}${x.likes != null ? `<span class="sns-badge">좋아요 ${fmt(x.likes)} · 댓글 ${fmt(x.comments)}</span>` : ''}</div>
         <h4 class="sns-item-title">${esc(x.title)}</h4>
         ${x.bait ? '<p class="sns-flag">댓글 키워드로 자료를 주는 글이라 댓글 수가 부풀려졌을 수 있어요.</p>' : ''}
         <dl class="sns-rows">${x.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : need}</dd>`).join('')}</dl>
+        ${videoHtml(x.video, '영상 분석 보기')}
         <div class="sns-row">${x.url ? `<a class="ops-btn" href="${esc(x.url)}" target="_blank" rel="noopener">원본 열기 ↗</a>` : ''}
           ${x.post ? `<button type="button" class="ops-btn" data-sns="post-plan" data-id="${x.post}">기획실에 넣기</button>` : ''}
           ${x.card ? `<button type="button" class="ops-btn" data-sns="to-plan" data-id="${x.card}">기획실에 넣기</button>` : ''}</div>
@@ -467,7 +477,7 @@
     const wait = plans.filter((c) => c.status === '완성본 확인' || c.status === '기획 승인' || c.status === '제작 중');
     const li = (a) => (a && a.length ? `<ul class="sns-today-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="ops-muted">${need}</p>`);
     const cand = (c) => { const b = c.body || {}; return `<div class="sns-kcard"><p class="ops-muted">${esc(dayLabel(b.upload_date + 'T12:00:00+09:00'))} 편</p><div class="sns-row"><b>${esc(c.title)}</b>${b.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${b.save_worthy ? '<span class="sns-chip">캐러셀감</span>' : ''}</div>
-      ${b.material ? `<p>자료: ${esc(b.material)}</p>` : ''}${b.keyword ? `<p>댓글 키워드 <b>${esc(b.keyword)}</b></p>` : ''}${b.carousel ? `<p>캐러셀: ${esc(b.carousel)}</p>` : ''}${b.why ? `<p>${esc(b.why)}</p>` : ''}${b.evidence ? `<p class="ops-muted">근거: ${esc(b.evidence)}</p>` : ''}
+      ${b.material ? `<p>자료: ${esc(b.material)}</p>` : ''}${b.keyword ? `<p>댓글 키워드 <b>${esc(b.keyword)}</b></p>` : ''}${b.carousel ? `<p>캐러셀: ${esc(b.carousel)}</p>` : ''}${b.why ? `<p>${esc(b.why)}</p>` : ''}${b.evidence ? `<p class="ops-muted">근거: ${esc(b.evidence)}</p>` : ''}${refHtml(b)}
       <div class="sns-row">${c.source_url ? `<a href="${esc(c.source_url)}" target="_blank" rel="noopener">근거 링크</a>` : ''}<span class="sns-grow"></span>${approveHtml(c)}</div></div>`; };
     const sec = (n, title, inner) => `<div class="panel-card ops-card sns-today"><h4 class="sns-h"><span class="sns-today-no">${n}</span>${title}</h4>${inner}</div>`;
     const d = S.dir, topic = (d.topics || {})[kst(Date.now()).getUTCDay()];
@@ -495,7 +505,7 @@
     const col = (st) => { const cs = plans.filter((c) => (c.status || SUGGEST) === st); return `<div class="sns-col${st === SUGGEST ? ' sns-col--suggest' : ''}"><h5>${st} <span>${cs.length}</span></h5>
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
-        ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
+        ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${refHtml(c.body)}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
         ${previewHtml(c)}${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${c.status === '콘텐츠 승인' && c.body && c.body.approved && !c.body.error ? '<p class="ops-muted">승인 완료 · 자동 예약 기다리는 중</p>' : ''}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         ${c.body && c.body.carousel_date ? `<p>캐러셀 ${esc(c.body.carousel_date)} 12:00</p>` : ''}
@@ -772,7 +782,7 @@
     if (a === 'plan-mode') { S.planMode = b.dataset.k; return render(); }
     if (a === 'perf-more') { S.perf.n += 7; const l = document.getElementById('sns-list'); if (l) l.innerHTML = perfList(); return; }
     if (a === 'acc-region') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { region: x.region === '해외' ? '국내' : '해외', updated_at: new Date().toISOString() })); }
-    if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} 좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}` } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
+    if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} ${ratioOf(p) ? `평소의 ${ratioOf(p)}배 · 조회 ${fmt(p.views)} · ` : ''}좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}`, ref: refOf(p) } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
     if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n매시 확인 작업이 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 다음 정시 5분쯤 제작이 시작돼요.')); }
     if (a === 'preview') { b.disabled = true; return showPreview(card).catch((e) => toast(e.message === 'login' ? '로그인이 필요해요.' : e.message)).finally(() => { b.disabled = false; }); }
     if (a === 'final') {
@@ -866,6 +876,10 @@
     const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
     console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
     console.assert(finalAsk({ title: 't', body: { upload_date: '2026-12-30', upload_time: '18:00' } }).includes('인스타 18:00') && finalAsk({ title: 't', body: { upload_date: '2026-12-30' } }).includes('인스타 20:00'), '승인 창 업로드 시각 틀림');
+    const rp = { id: 'p', owner: 'h', permalink: 'u', views: 10, analysis: { ratio: 3.5, video: { seconds: 30, cuts: 2, first3: '<b>', flow: ['가', '나'] } } };
+    console.assert([{ score: 9, date: '1' }, { score: 1, date: '1', ratio: 3 }, { score: 0, date: '1', ratio: 5 }].sort(refSort).map((x) => x.ratio || 0).join() === '5,3,0', '배수 순위 틀림');
+    console.assert(refOf(rp).video && refHtml({ ref: refOf(rp) }).includes('가<br>나') && !refHtml({ ref: refOf(rp) }).includes('<b>'), '기획 카드 분석 틀림');
+    console.assert(!refHtml({}) && !refHtml(null) && !videoHtml({ error: 'x' }, '') && refOf({ id: 'p', analysis: { video: { error: 'x' } } }).video === null, '분석 없는 글 틀림');
     // 후킹 규칙 점검: 재료 없는 구조는 안 나오고, 있는 재료만 쓴다
     const a = makeHooks('info', '공구 정산은 매출이 아니라 수수료부터 봐야 해요', 'jondaet');
     console.assert(a.some((c) => c.name === '부정·반전'), '부정·반전 누락');
