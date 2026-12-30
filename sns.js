@@ -255,7 +255,21 @@
   };
   const hm = (ts) => { const d = new Date(String(ts || '').replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(d) ? '' : kst(d).toISOString().slice(11, 16); };
   const PLACES = [['material', '무료자료 공개'], ['instagram', '인스타'], ['instagram_carousel', '캐러셀'], ['facebook', '페이스북'], ['youtube', '유튜브'], ['tiktok', '틱톡'], ['clip', '클립'], ['thread', '스레드 임시저장'], ['blog', '블로그 초안(지메일)']];
-  const progressHtml = (c, now = Date.now()) => {
+  // 리틀리: 행 번호가 있으면 완료, 없으면 앞 게시물이 올라간 뒤 처음 오는 예약 작업(reel-littly-link) 시각이 예정
+  const postsOf = (c) => { const b = c.body || {}, at = (d, t) => Date.parse(`${d}T${t}:00+09:00`); return [b.upload_date && ['reel', '릴스', at(b.upload_date, b.upload_time || '20:00')], b.carousel_date && ['carousel', '캐러셀', at(b.carousel_date, '12:00')]].filter(Boolean); };
+  const littlyHtml = (c, cards, now) => {
+    const b = c.body || {}, rows = b.littly_rows || {};
+    const all = cards.filter((x) => x.kind === 'plan' && x.body && x.body.test !== true && !['보류', SUGGEST].includes(x.status || SUGGEST)).flatMap(postsOf).map((x) => x[2]);
+    return postsOf(c).map(([k, name, ts]) => {
+      if (rows[k]) return `리틀리 ${name}: <b>세팅 완료</b>`;
+      const from = Math.max(now, ...all.filter((x) => x < ts));
+      for (let i = 0; i < 9; i++) for (const h of [10, 12, 16, 18, 20]) {
+        const day = kstDate(from + i * 864e5), t = Date.parse(`${day}T${h}:47:00+09:00`);
+        if (t > from && kst(t).getUTCDay()) return `리틀리 ${name}: ${+day.slice(5, 7)}/${+day.slice(8)} ${h}:47쯤 세팅 예정`;
+      }
+    }).join('<br>') + (/확인 필요/.test(b.littly || '') ? '<br>리틀리 확인 필요' : '');
+  };
+  const progressHtml = (c, now = Date.now(), cards = S.cards) => {
     const b = c.body || {}, p = b.publish || {}, line = (t) => `<p class="sns-prog">${t}</p>`;
     if (b.error) return '';
     if (c.status === '기획 승인') return line(`⏳ <b>곧 만들기 시작해요</b><br>늦어도 ${nextRun(RUNS.make, now)}쯤`);
@@ -267,7 +281,7 @@
       const left = PLACES.filter(([k]) => !p[k] && (k !== 'instagram_carousel' || b.carousel_date) && (k !== 'blog' || b.gmail_draft));
       return line(`🚀 <b>업로드 중</b> · ${hm(b.publish_started_at)} 시작${ok.length ? `<br>끝남: ${names(ok)}` : ''}${left.length ? `<br>남음: ${names(left)}` : ''}`) + hand;
     }
-    return c.status === '예약' && ok.length ? line(`📅 <b>예약 끝</b><br>${names(ok)}`) + hand : '';
+    return c.status === '예약' && ok.length ? line(`📅 <b>예약 끝</b><br>${names(ok)}<br>${littlyHtml(c, cards, now)}`) + hand : '';
   };
   const isBusy = (c) => c.kind === 'plan' && c.body && c.body.test !== true && !c.body.error && (c.status === '기획 승인' || (c.status === '제작 중' && !c.body.room) || (c.status === '콘텐츠 승인' && !!c.body.approved));
   // 진행 중인 편이 있을 때만 20초마다 카드를 다시 읽는다. 입력 중이거나 창이 열려 있으면 건너뛴다.
@@ -922,6 +936,10 @@
     const up = pg('콘텐츠 승인', { approved: {}, publish_started_at: '2026-12-30 02:27:00+00', publish: { material: '공개 확인', tiktok: '직접 필요: 로그인' } });
     console.assert(up.includes('11:27 시작') && up.includes('끝남: 무료자료 공개') && up.includes('직접 올려야 해요: 틱톡') && up.includes('남음: 인스타, 페이스북') && !up.includes('캐러셀') && !up.includes('블로그'), '업로드 진행 표시 틀림');
     console.assert(pg('콘텐츠 승인', { approved: {}, publish_started_at: 'x', gmail_draft: 'x' }).includes('블로그 초안') && pg('예약', { publish: { blog: '지메일 임시저장 확인' } }).includes('블로그 초안') && !pg('예약', { publish: { thread: '임시저장', blog: '초안 없음' } }).includes('블로그'), '블로그 초안 표시 틀림');
+    const lc = [['12-29', '20:00', '12-30', { reel: '37', carousel: '38' }], ['12-30', '18:00', '12-31'], ['12-31', '20:00']].map(([d, t, cd, rows]) => ({ kind: 'plan', status: '예약', body: { upload_date: '2026-' + d, upload_time: t, carousel_date: cd && '2026-' + cd, littly_rows: rows } }));
+    const lt = lc.map((x) => littlyHtml(x, lc, at));
+    console.assert(lt[0] === '리틀리 릴스: <b>세팅 완료</b><br>리틀리 캐러셀: <b>세팅 완료</b>' && lt[1] === '리틀리 릴스: 12/30 12:47쯤 세팅 예정<br>리틀리 캐러셀: 12/30 18:47쯤 세팅 예정' && lt[2] === '리틀리 릴스: 12/31 12:47쯤 세팅 예정', '리틀리 예정 시각 틀림');
+    console.assert(littlyHtml(lc[2], [lc[2]], Date.parse('2027-01-02T21:00:00+09:00')).includes('1/4 10:47'), '리틀리 일요일 건너뛰기 틀림');
     const rp = { id: 'p', owner: 'h', permalink: 'u', views: 10, analysis: { ratio: 3.5, video: { seconds: 30, cuts: 2, first3: '<b>', flow: ['가', '나'] } } };
     console.assert([{ score: 9, date: '1' }, { score: 1, date: '1', ratio: 3 }, { score: 0, date: '1', ratio: 5 }].sort(refSort).map((x) => x.ratio || 0).join() === '5,3,0', '배수 순위 틀림');
     console.assert(refOf(rp).video && refHtml({ ref: refOf(rp) }).includes('가<br>나') && !refHtml({ ref: refOf(rp) }).includes('<b>'), '기획 카드 분석 틀림');
