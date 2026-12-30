@@ -244,6 +244,44 @@
   const canFinal = (c) => { const b = c.body || {}; return c.status === '완성본 확인' && !!b.upload_date && !!(b.files && b.files.reel && b.files.pack) && b.test !== true && !b.error; };
   const finalHtml = (c) => (canFinal(c) ? `<button type="button" class="ops-btn ops-btn--primary" data-sns="final" data-id="${c.id}">완성본 승인</button>` : `<span class="sns-warn">${doneRoom(c)}에서 확인해 주세요</span>`);
   const previewHtml = (c) => (c.body && c.body.preview && /\.json$/.test(c.body.preview.path || '') ? `<button type="button" class="ops-btn" data-sns="preview" data-id="${c.id}">완성본 보기</button>` : '');
+  // 승인 뒤 진행 상황. 승인하면 바로 시작하고(예약 작업 reel-approval-instant), 놓치면 아래 정해진 시각에 이어서 한다.
+  const RUNS = { make: [[9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 15], publish: [[9, 10, 11, 12, 14, 15, 17, 19], 27] };
+  const nextRun = ([hours, min], now) => {
+    for (let i = 0; i < 9; i++) {
+      const d = kst(now + i * 864e5), wd = d.getUTCDay(), cur = i ? -1 : d.getUTCHours() * 60 + d.getUTCMinutes();
+      const h = wd ? hours.find((x) => x * 60 + min > cur) : undefined;
+      if (h !== undefined) return `${['오늘', '내일'][i] || '월화수목금토'[wd - 1] + '요일'} ${h}:${min}`;
+    }
+  };
+  const hm = (ts) => { const d = new Date(String(ts || '').replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(d) ? '' : kst(d).toISOString().slice(11, 16); };
+  const PLACES = [['material', '무료자료 공개'], ['instagram', '인스타'], ['instagram_carousel', '캐러셀'], ['facebook', '페이스북'], ['youtube', '유튜브'], ['tiktok', '틱톡'], ['clip', '클립'], ['thread', '스레드 임시저장']];
+  const progressHtml = (c, now = Date.now()) => {
+    const b = c.body || {}, p = b.publish || {}, line = (t) => `<p class="sns-prog">${t}</p>`;
+    if (b.error) return '';
+    if (c.status === '기획 승인') return line(`⏳ <b>곧 만들기 시작해요</b><br>늦어도 ${nextRun(RUNS.make, now)}쯤`);
+    if (c.status === '제작 중' && !b.room) return line(`🎬 <b>만드는 중</b>${hm(b.started_at) ? ` · ${hm(b.started_at)} 시작` : ''}`);
+    const byHand = PLACES.filter(([k]) => /직접 필요/.test(p[k] || '')), ok = PLACES.filter(([k]) => p[k] && !/직접 필요/.test(p[k]));
+    const names = (xs) => xs.map((x) => x[1]).join(', '), hand = byHand.length ? `<p class="sns-warn">직접 올려야 해요: ${names(byHand)}</p>` : '';
+    if (c.status === '콘텐츠 승인' && b.approved) {
+      if (!b.publish_started_at) return line(`⏳ <b>곧 업로드를 시작해요</b><br>늦어도 ${nextRun(RUNS.publish, now)}쯤`);
+      const left = PLACES.filter(([k]) => !p[k] && (k !== 'instagram_carousel' || b.carousel_date));
+      return line(`🚀 <b>업로드 중</b> · ${hm(b.publish_started_at)} 시작${ok.length ? `<br>끝남: ${names(ok)}` : ''}${left.length ? `<br>남음: ${names(left)}` : ''}`) + hand;
+    }
+    return c.status === '예약' && ok.length ? line(`📅 <b>예약 끝</b><br>${names(ok)}`) + hand : '';
+  };
+  const isBusy = (c) => c.kind === 'plan' && c.body && c.body.test !== true && !c.body.error && (c.status === '기획 승인' || (c.status === '제작 중' && !c.body.room) || (c.status === '콘텐츠 승인' && !!c.body.approved));
+  // 진행 중인 편이 있을 때만 20초마다 카드를 다시 읽는다. 입력 중이거나 창이 열려 있으면 건너뛴다.
+  async function refreshCards() {
+    const el = document.getElementById('sns-body');
+    const editing = () => document.querySelector('dialog[open]') || (el && el.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName));
+    if (!el || document.hidden || S.group !== 'sns' || !S.loaded || S.loading || !['today', 'plan'].includes(S.sub) || !S.cards.some(isBusy) || editing()) return;
+    const cards = await rest('sns_card?select=*&order=sort.asc,created_at.desc').catch(() => null);
+    if (!cards || S.loading || editing() || JSON.stringify(cards) === JSON.stringify(S.cards)) return;
+    const x = (el.querySelector('.sns-board') || {}).scrollLeft || 0;
+    S.cards = cards; render();
+    const board = el.querySelector('.sns-board'); if (board) board.scrollLeft = x;
+  }
+  setInterval(refreshCards, 20000);
   // m = 올린 목록(자동화/preview_upload.py), url(파일) = 1시간짜리 주소
   const previewBody = (m, url) => {
     const tabs = [['reel', '영상'], m.carousel.length && ['carousel', `캐러셀 ${m.carousel.length}장`], ['text', '글'], m.material && ['material', '무료자료'], m.thread && ['thread', '스레드']].filter(Boolean);
@@ -474,7 +512,7 @@
     const plans = S.cards.filter((c) => c.kind === 'plan');
     const cands = plans.filter((c) => (c.status || SUGGEST) === SUGGEST && c.body && c.body.upload_date >= today && c.body.upload_date <= nextWeekday(today))
       .sort((a, b) => a.body.upload_date.localeCompare(b.body.upload_date));
-    const wait = plans.filter((c) => c.status === '완성본 확인' || c.status === '기획 승인' || c.status === '제작 중');
+    const busy = plans.filter(isBusy), wait = plans.filter((c) => c.status === '완성본 확인' || (['기획 승인', '제작 중'].includes(c.status) && !isBusy(c)));
     const li = (a) => (a && a.length ? `<ul class="sns-today-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="ops-muted">${need}</p>`);
     const cand = (c) => { const b = c.body || {}; return `<div class="sns-kcard"><p class="ops-muted">${esc(dayLabel(b.upload_date + 'T12:00:00+09:00'))} 편</p><div class="sns-row"><b>${esc(c.title)}</b>${b.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${b.save_worthy ? '<span class="sns-chip">캐러셀감</span>' : ''}</div>
       ${b.material ? `<p>자료: ${esc(b.material)}</p>` : ''}${b.keyword ? `<p>댓글 키워드 <b>${esc(b.keyword)}</b></p>` : ''}${b.carousel ? `<p>캐러셀: ${esc(b.carousel)}</p>` : ''}${b.why ? `<p>${esc(b.why)}</p>` : ''}${b.evidence ? `<p class="ops-muted">근거: ${esc(b.evidence)}</p>` : ''}${refHtml(b)}
@@ -486,16 +524,17 @@
       <p class="ops-muted">${esc(d.note || '')}</p>` : '';
     const stale = t.date && t.date !== today ? `<p class="sns-warn">아침 보고가 아직 안 돌았어요(마지막 ${esc(t.date)}). 컴퓨터와 Claude 앱이 켜져 있으면 08:30에 채워져요.</p>` : '';
     return head('오늘', '아침에 볼 순서', '위에서부터 차례로 보면 돼요. 후보와 완성본 모두 여기서 승인할 수 있어요. \'완성본 보기\'로 영상·캐러셀·글·무료자료·스레드를 확인하고 눌러 주세요.') + stale + dirBox
+      + (busy.length ? sec('▶', '지금 진행 중', `<ul class="sns-today-list">${busy.map((c) => `<li>${esc(c.title)}${progressHtml(c)}</li>`).join('')}</ul>`) : '')
       + sec(1, '승인할 것', (cands.length ? `<div class="sns-trio">${cands.map(cand).join('')}</div>` : '')
         + (wait.length ? `<ul class="sns-today-list">${wait.map((c) => `<li>${esc(c.title)} · <b>${esc(c.status)}</b>${c.status === '완성본 확인' ? ' ' + previewHtml(c) + ' ' + finalHtml(c) : ''}</li>`).join('')}</ul>` : '')
-        + (!cands.length && !wait.length ? li(t.approve) : ''))
+        + (!cands.length && !wait.length ? li(busy.length ? ['승인할 것 없음'] : t.approve) : ''))
       + sec(2, '오늘 나갈 것', li(t.today)) + sec(3, '어제 결과', li(t.yesterday)) + sec(4, '문제', li(t.problems)) + sec(5, '블로그·스레드', li(t.blog_thread))
       + `<p class="ops-muted">${RULE}</p>`;
   }
 
   function planView() {
     const pill = (k, label) => `<button type="button" class="sns-pill${S.planMode === k ? ' on' : ''}" data-sns="plan-mode" data-k="${k}" aria-pressed="${S.planMode === k}">${label}</button>`;
-    return head('02', '콘텐츠 기획실', '후보는 \'제안·미확정\' 칸에 들어와요. \'기획 승인\'을 누르면 매시 확인 작업이 제작해요. 예약·게시는 \'완성본 승인\' 뒤에만 해요.')
+    return head('02', '콘텐츠 기획실', '후보는 \'제안·미확정\' 칸에 들어와요. \'기획 승인\'을 누르면 바로 제작을 시작해요. 예약·게시는 \'완성본 승인\' 뒤에만 해요.')
       + `<div class="sns-filters">${pill('board', '기획 보드')}${pill('hook', '첫 멘트 만들기')}</div>`
       + (S.planMode === 'hook' ? hookView() : boardView());
   }
@@ -506,7 +545,7 @@
       ${cs.map((c) => `<div class="sns-kcard"><b>${esc(c.title)}</b>${c.body && c.body.hook ? `<p>${esc(c.body.hook)}</p>` : ''}
         <div class="sns-row">${c.body && c.body.format ? `<span class="sns-chip">${esc(c.body.format)}</span>` : ''}${c.body && c.body.topic ? `<span class="sns-chip">${esc(c.body.topic)}</span>` : ''}</div>
         ${c.body && c.body.recommend ? '<span class="sns-chip sns-chip--on">추천</span>' : ''}${c.body && c.body.why ? `<p>${esc(c.body.why)}</p>` : ''}${refHtml(c.body)}${c.body && c.body.error ? `<p class="sns-warn">막힘: ${esc(c.body.error)}</p>` : ''}
-        ${previewHtml(c)}${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${c.status === '콘텐츠 승인' && c.body && c.body.approved && !c.body.error ? '<p class="ops-muted">승인 완료 · 자동 예약 기다리는 중</p>' : ''}
+        ${previewHtml(c)}${(c.status || SUGGEST) === SUGGEST ? approveHtml(c) : ''}${c.status === '완성본 확인' ? finalHtml(c) : ''}${progressHtml(c)}
         ${c.body && c.body.keyword ? `<p>댓글 키워드 <b>${esc(c.body.keyword)}</b></p>` : ''}${c.body && c.body.material ? `<p>자료: ${esc(c.body.material)}</p>` : ''}
         ${c.body && c.body.carousel_date ? `<p>캐러셀 ${esc(c.body.carousel_date)} 12:00</p>` : ''}
         <label class="sns-date">업로드일 <input type="date" data-sns="plan-date" data-id="${c.id}" value="${esc((c.body && c.body.upload_date) || '')}"></label>
@@ -783,7 +822,7 @@
     if (a === 'perf-more') { S.perf.n += 7; const l = document.getElementById('sns-list'); if (l) l.innerHTML = perfList(); return; }
     if (a === 'acc-region') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { region: x.region === '해외' ? '국내' : '해외', updated_at: new Date().toISOString() })); }
     if (a === 'post-plan') { const p = S.posts.find((x) => x.id === id), an = p.analysis || {}; return act(() => ins('sns_card', { kind: 'plan', status: SUGGEST, title: an.my_title || first(p.caption).slice(0, 60), source_url: p.permalink, body: { from: p.id, hook: an.my_hook, format: p.kind, direction: an.structure, evidence: `@${p.owner} ${ratioOf(p) ? `평소의 ${ratioOf(p)}배 · 조회 ${fmt(p.views)} · ` : ''}좋아요 ${p.likes ?? '–'} · 댓글 ${p.comments ?? '–'}`, ref: refOf(p) } })).then(() => toast("기획실 '제안·미확정' 칸에 넣었어요.")); }
-    if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n매시 확인 작업이 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 다음 정시 5분쯤 제작이 시작돼요.')); }
+    if (a === 'approve') { if (!confirm(`'${card.title}' 기획을 승인할까요?\n바로 제작을 시작해요(게시·예약은 하지 않아요).`)) return; return act(() => upd('sns_card', id, { status: '기획 승인', updated_at: new Date().toISOString() })).then(() => toast('기획 승인했어요. 곧 제작을 시작해요.')); }
     if (a === 'preview') { b.disabled = true; return showPreview(card).catch((e) => toast(e.message === 'login' ? '로그인이 필요해요.' : e.message)).finally(() => { b.disabled = false; }); }
     if (a === 'final') {
       if (!canFinal(card) || !confirm(finalAsk(card))) return;
@@ -791,7 +830,7 @@
       // updated_at이 화면과 같을 때만 저장: 그사이 완성본이 바뀌었으면 승인되지 않는다
       return act(async () => {
         const rows = await rest(`sns_card?id=eq.${id}&status=eq.${encodeURIComponent('완성본 확인')}&updated_at=eq.${encodeURIComponent(card.updated_at)}`, { method: 'PATCH', prefer: 'return=representation', body: { status: '콘텐츠 승인', updated_at: at, body: Object.assign({}, b0, { approved: { by: 'button', at, upload_date: b0.upload_date, upload_time: b0.upload_time || '20:00', carousel_date: b0.carousel_date || null } }) } });
-        toast(rows && rows.length ? '완성본 승인했어요. 다음 자동 작업이 예약해요.' : '그사이 카드가 바뀌었어요. 다시 보고 눌러 주세요.');
+        toast(rows && rows.length ? '완성본 승인했어요. 곧 업로드를 시작해요.' : '그사이 카드가 바뀌었어요. 다시 보고 눌러 주세요.');
       });
     }
     if (a === 'acc-toggle') { const x = S.accounts.find((c) => c.id === id); return act(() => upd('sns_account', id, { status: x.status === '지정' ? '후보' : '지정', updated_at: new Date().toISOString() })); }
@@ -876,6 +915,12 @@
     const fin = (b, status) => canFinal({ id: 'x', status: status || '완성본 확인', body: Object.assign({ upload_date: '2026-12-30', files: { reel: 'r', pack: 'p' } }, b) });
     console.assert(fin({}) && !fin({}, '제작 중') && !fin({ test: true }) && !fin({ error: 'x' }) && !fin({ files: {} }) && !fin({ upload_date: null }), '완성본 승인 버튼 조건 틀림');
     console.assert(finalAsk({ title: 't', body: { upload_date: '2026-12-30', upload_time: '18:00' } }).includes('인스타 18:00') && finalAsk({ title: 't', body: { upload_date: '2026-12-30' } }).includes('인스타 20:00'), '승인 창 업로드 시각 틀림');
+    const at = Date.parse('2026-12-30T11:08:00+09:00'), pg = (status, body) => progressHtml({ status, body }, at);
+    console.assert(nextRun(RUNS.publish, at) === '오늘 11:27' && nextRun(RUNS.publish, Date.parse('2026-12-30T12:30:00+09:00')) === '오늘 14:27' && nextRun(RUNS.publish, Date.parse('2026-12-30T19:30:00+09:00')) === '내일 9:27' && nextRun(RUNS.make, Date.parse('2027-01-02T19:30:00+09:00')) === '월요일 9:15', '다음 시작 시각 틀림');
+    console.assert(hm('2026-12-30 01:14:55.925939+00') === '10:14' && hm('') === '', '시작 시각 읽기 틀림');
+    console.assert(pg('콘텐츠 승인', { approved: {} }).includes('11:27') && !pg('콘텐츠 승인', {}) && !pg('기획 승인', { error: 'x' }) && !pg('제작 중', { room: '제작' }), '진행 상황 조건 틀림');
+    const up = pg('콘텐츠 승인', { approved: {}, publish_started_at: '2026-12-30 02:27:00+00', publish: { material: '공개 확인', tiktok: '직접 필요: 로그인' } });
+    console.assert(up.includes('11:27 시작') && up.includes('끝남: 무료자료 공개') && up.includes('직접 올려야 해요: 틱톡') && up.includes('남음: 인스타, 페이스북') && !up.includes('캐러셀'), '업로드 진행 표시 틀림');
     const rp = { id: 'p', owner: 'h', permalink: 'u', views: 10, analysis: { ratio: 3.5, video: { seconds: 30, cuts: 2, first3: '<b>', flow: ['가', '나'] } } };
     console.assert([{ score: 9, date: '1' }, { score: 1, date: '1', ratio: 3 }, { score: 0, date: '1', ratio: 5 }].sort(refSort).map((x) => x.ratio || 0).join() === '5,3,0', '배수 순위 틀림');
     console.assert(refOf(rp).video && refHtml({ ref: refOf(rp) }).includes('가<br>나') && !refHtml({ ref: refOf(rp) }).includes('<b>'), '기획 카드 분석 틀림');
