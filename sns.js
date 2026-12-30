@@ -254,17 +254,17 @@
     }
   };
   const hm = (ts) => { const d = new Date(String(ts || '').replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(d) ? '' : kst(d).toISOString().slice(11, 16); };
-  const PLACES = [['material', '무료자료 공개'], ['instagram', '인스타'], ['instagram_carousel', '캐러셀'], ['facebook', '페이스북'], ['youtube', '유튜브'], ['tiktok', '틱톡'], ['clip', '클립'], ['thread', '스레드 임시저장']];
+  const PLACES = [['material', '무료자료 공개'], ['instagram', '인스타'], ['instagram_carousel', '캐러셀'], ['facebook', '페이스북'], ['youtube', '유튜브'], ['tiktok', '틱톡'], ['clip', '클립'], ['thread', '스레드 임시저장'], ['blog', '블로그 초안(지메일)']];
   const progressHtml = (c, now = Date.now()) => {
     const b = c.body || {}, p = b.publish || {}, line = (t) => `<p class="sns-prog">${t}</p>`;
     if (b.error) return '';
     if (c.status === '기획 승인') return line(`⏳ <b>곧 만들기 시작해요</b><br>늦어도 ${nextRun(RUNS.make, now)}쯤`);
     if (c.status === '제작 중' && !b.room) return line(`🎬 <b>만드는 중</b>${hm(b.started_at) ? ` · ${hm(b.started_at)} 시작` : ''}`);
-    const byHand = PLACES.filter(([k]) => /직접 필요/.test(p[k] || '')), ok = PLACES.filter(([k]) => p[k] && !/직접 필요/.test(p[k]));
+    const byHand = PLACES.filter(([k]) => /직접 필요/.test(p[k] || '')), ok = PLACES.filter(([k]) => p[k] && !/직접 필요|초안 없음/.test(p[k]));
     const names = (xs) => xs.map((x) => x[1]).join(', '), hand = byHand.length ? `<p class="sns-warn">직접 올려야 해요: ${names(byHand)}</p>` : '';
     if (c.status === '콘텐츠 승인' && b.approved) {
       if (!b.publish_started_at) return line(`⏳ <b>곧 업로드를 시작해요</b><br>늦어도 ${nextRun(RUNS.publish, now)}쯤`);
-      const left = PLACES.filter(([k]) => !p[k] && (k !== 'instagram_carousel' || b.carousel_date));
+      const left = PLACES.filter(([k]) => !p[k] && (k !== 'instagram_carousel' || b.carousel_date) && (k !== 'blog' || b.gmail_draft));
       return line(`🚀 <b>업로드 중</b> · ${hm(b.publish_started_at)} 시작${ok.length ? `<br>끝남: ${names(ok)}` : ''}${left.length ? `<br>남음: ${names(left)}` : ''}`) + hand;
     }
     return c.status === '예약' && ok.length ? line(`📅 <b>예약 끝</b><br>${names(ok)}`) + hand : '';
@@ -920,7 +920,8 @@
     console.assert(hm('2026-12-30 01:14:55.925939+00') === '10:14' && hm('') === '', '시작 시각 읽기 틀림');
     console.assert(pg('콘텐츠 승인', { approved: {} }).includes('11:27') && !pg('콘텐츠 승인', {}) && !pg('기획 승인', { error: 'x' }) && !pg('제작 중', { room: '제작' }), '진행 상황 조건 틀림');
     const up = pg('콘텐츠 승인', { approved: {}, publish_started_at: '2026-12-30 02:27:00+00', publish: { material: '공개 확인', tiktok: '직접 필요: 로그인' } });
-    console.assert(up.includes('11:27 시작') && up.includes('끝남: 무료자료 공개') && up.includes('직접 올려야 해요: 틱톡') && up.includes('남음: 인스타, 페이스북') && !up.includes('캐러셀'), '업로드 진행 표시 틀림');
+    console.assert(up.includes('11:27 시작') && up.includes('끝남: 무료자료 공개') && up.includes('직접 올려야 해요: 틱톡') && up.includes('남음: 인스타, 페이스북') && !up.includes('캐러셀') && !up.includes('블로그'), '업로드 진행 표시 틀림');
+    console.assert(pg('콘텐츠 승인', { approved: {}, publish_started_at: 'x', gmail_draft: 'x' }).includes('블로그 초안') && pg('예약', { publish: { blog: '지메일 임시저장 확인' } }).includes('블로그 초안') && !pg('예약', { publish: { thread: '임시저장', blog: '초안 없음' } }).includes('블로그'), '블로그 초안 표시 틀림');
     const rp = { id: 'p', owner: 'h', permalink: 'u', views: 10, analysis: { ratio: 3.5, video: { seconds: 30, cuts: 2, first3: '<b>', flow: ['가', '나'] } } };
     console.assert([{ score: 9, date: '1' }, { score: 1, date: '1', ratio: 3 }, { score: 0, date: '1', ratio: 5 }].sort(refSort).map((x) => x.ratio || 0).join() === '5,3,0', '배수 순위 틀림');
     console.assert(refOf(rp).video && refHtml({ ref: refOf(rp) }).includes('가<br>나') && !refHtml({ ref: refOf(rp) }).includes('<b>'), '기획 카드 분석 틀림');
