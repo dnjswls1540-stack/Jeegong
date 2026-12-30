@@ -279,8 +279,8 @@
     var chat = state.data.community;
     var cards = [
       ['roadmap', roadmap ? roadmap.url : 'https://litt.ly/jeeallth', 'https://cdn.litt.ly/images/z4bABjtw3bbil3WiEac7vneaI0XMThNZ?s=600x600&f=webp', '무료 PDF', '공동구매 중개 부업 4주 로드맵', '무료로 받기', '→'],
-      ['class', 'https://jeegongpaynote.co.kr/CLASS', BASE + 'assets/_site/class.jpg', '클래스', '공동구매 중개 수익화 클래스', '자세히 보기', '→'],
-      ['chat', chat ? chat.url : 'https://open.kakao.com/o/gx9Qq5wg', BASE + 'assets/_site/chat.png', '오픈카카오톡', '공구 중개 수익화 단톡방', '입장하기', '↗']
+      ['class', 'https://jeegongpaynote.co.kr/CLASS', BASE + 'assets/site/class.jpg', '클래스', '공동구매 중개 수익화 클래스', '자세히 보기', '→'],
+      ['chat', chat ? chat.url : 'https://open.kakao.com/o/gx9Qq5wg', BASE + 'assets/site/chat.png', '오픈카카오톡', '공구 중개 수익화 단톡방', '입장하기', '↗']
     ];
     return '<section class="doc-res doc-res-' + where + '" aria-label="' + (top ? '본문 위 추천 자료' : '본문 아래 추천 자료') + '">' +
       '<p class="doc-res-title">' + (top ? '이 글과 함께 보면 좋은 자료' : '다음 단계로 이어가기') + '</p><div class="doc-res-list">' + cards.map(function(card){
