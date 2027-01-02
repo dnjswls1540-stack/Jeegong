@@ -236,3 +236,4 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-ref-head { display: flex; gap: 14px; align-items: center; margin-top: 12px; } .sns-ref-head p { margin: 0; }
 .sns-ref .sns-item-thumb { flex: 0 0 72px; width: 72px; aspect-ratio: 4 / 5; }
 .sns-ref .sns-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 12px 0 0; } .sns-ref dd { margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
+.sns-ref-head a { color: var(--text-primary); }
