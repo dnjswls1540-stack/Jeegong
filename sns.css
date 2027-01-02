@@ -229,3 +229,10 @@ a.ops-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .sns-pv-text h5:first-child { margin-top: 4px; }
 .sns-pv-text p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sns-pv-text img { display: block; width: 100%; height: auto; margin: 0 0 10px; border-radius: 8px; }
+
+/* 기획 카드: 구조를 빌린 게시물 */
+.sns-ref { padding: 12px 14px; background: var(--bg-card-subtle); border-radius: 10px; }
+.sns-ref summary { line-height: 1.6; } .sns-ref summary b { color: var(--text-primary); }
+.sns-ref-head { display: flex; gap: 14px; align-items: center; margin-top: 12px; } .sns-ref-head p { margin: 0; }
+.sns-ref .sns-item-thumb { flex: 0 0 72px; width: 72px; aspect-ratio: 4 / 5; }
+.sns-ref .sns-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 12px 0 0; } .sns-ref dd { margin: 0 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
